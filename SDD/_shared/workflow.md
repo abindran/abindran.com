@@ -26,11 +26,16 @@ by the rule in [git](skills/git/SKILL.md).
 - `Ready` to `Approved` or `Draft`
 - `Approved` to `Delivered`
 
-Approving the PRD sets that PRD's `status` and the feature status
-file's `status` to `Approved`. Deliver sets the PRD `status`, the
-feature status file's `status`, and the spec `status` to
-`Delivered`. A feature PRD may require its `status` to stay `Draft`
-or `Ready` until another feature is `Delivered`. Follow that PRD.
+The feature status file's `status` matches the PRD `status`.
+A review verdict of `Pass` moves the reviewed PRD, spec, or plan from
+`Draft` to `Ready`, and moves the feature status file with the PRD.
+The owner's approval of the PRD moves the PRD and the feature status
+file from `Ready` to `Approved`. The owner's approval of the spec or
+the plan moves that artifact from `Ready` to `Approved`. Deliver
+moves the PRD, the feature status file, and the spec from `Approved`
+to `Delivered`. A feature PRD may require its `status` to stay
+`Draft` or `Ready` until another feature is `Delivered`. Follow that
+PRD.
 
 MUST read the feature [status](templates/status.md) file first when
 resuming. State lives in files. NEVER in chat.

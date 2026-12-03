@@ -23,7 +23,7 @@ Not pinned.
 - Language and type checker: not pinned.
 - Documentation comments follow `SDD/AI_ROOT.md` (TSDoc on exports
   only) until the owner names another form here and in that file.
-  Do not install a documentation tool until this file pins one.
+- Documentation generator: not pinned.
 
 ## Content
 

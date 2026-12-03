@@ -36,92 +36,106 @@ in this repository.
 
 ## Changes
 
-- `REQ-BLOG-001` added. WHEN `SDD/project/tech-stack.md` pins an
-  Astro version and names a build command, the system shall use that
-  Astro version for the static build in `REQ-HRN-019`. IF either pin
-  is missing, THEN the system shall not invent it and shall not
-  build the site.
-- `REQ-BLOG-002` added. The system shall show Shankaranaarayanan as
-  the only author on every built page.
-- `REQ-BLOG-003` added. WHEN `SDD/project/tech-stack.md` pins a
-  Markdown version, the system shall render a stored Markdown post
-  as a page. WHEN that file pins an MDX version, the system shall
-  render a stored MDX post as a page. IF it pins no Markdown
-  version, THEN the system shall not invent one. IF it pins no MDX
-  version, THEN the system shall not invent one.
-- `REQ-BLOG-004` added. The system shall provide a page that lets a
-  reader open each stored post. Which page is the home page is an
-  open question.
-- `REQ-BLOG-005` added. The system shall record `abindran.com` as the
-  site host in the build. WHEN the owner has connected that host and
-  its DNS, a reader who opens `abindran.com` shall get the site.
+- `REQ-BLOG-001` added. WHEN the build in `REQ-HRN-019` runs and
+  `SDD/project/tech-stack.md` lists an Astro version, the system
+  shall use that version for that build. IF no Astro version is
+  listed, THEN the system shall not invent one. This requirement
+  does not stop `REQ-HRN-019`.
+- `REQ-BLOG-002` added. WHEN the build in `REQ-HRN-019` runs, the
+  system shall show Shankaranaarayanan as the only author on every
+  built page.
+- `REQ-BLOG-003` added. WHEN the build in `REQ-HRN-019` runs and
+  `SDD/project/tech-stack.md` lists a Markdown version, the system
+  shall render a stored Markdown post as a page. WHEN that build
+  runs and that file lists an MDX version, the system shall render a
+  stored MDX post as a page. IF the build does not run, THEN the
+  system shall not render those pages. IF a version is absent, THEN
+  the system shall not invent it.
+- `REQ-BLOG-004` added. WHEN the build in `REQ-HRN-019` runs, the
+  system shall provide a page that lets a reader open each stored
+  post. IF that build does not run, THEN the system shall not invent
+  that page. Which page is the home page is an open question.
+- `REQ-BLOG-005` added. WHEN the build in `REQ-HRN-019` runs, the
+  system shall record `abindran.com` as the site host in that build.
+  WHEN the owner has connected that host and its DNS, a reader who
+  opens `abindran.com` shall get the site. IF that build does not
+  run, THEN the system shall not invent a build.
 - `REQ-BLOG-006` added. WHILE feature 001 is not `Delivered`, IF this
-  PRD's `status` would become `Approved` or `Delivered`, THEN the
-  system shall leave that `status` unchanged.
+  PRD's `status` or the feature status file's `status` would become
+  `Approved` or `Delivered`, THEN the system shall leave both
+  unchanged.
 
 ## Acceptance
 
 ### REQ-BLOG-001
 
-- Given an Astro version and a build command in the tech stack
-- When that build command runs
-- Then the build uses that Astro version and the output is static
-  files
+- Given the `REQ-HRN-019` build is running and an Astro version is
+  listed
+- When that build runs
+- Then it uses that Astro version
 
-- Given no Astro version in the tech stack
-- When a build would run
-- Then no Astro version is invented and the site is not built
-
-- Given an Astro version and no build command in the tech stack
-- When a build would run
-- Then no build command is invented and the site is not built
+- Given no Astro version is listed
+- When the `REQ-HRN-019` build runs
+- Then no Astro version is invented and that build still runs
 
 ### REQ-BLOG-002
 
-- Given a built page
-- When a reader views that page
+- Given the `REQ-HRN-019` build has run
+- When a reader views a built page
 - Then the page shows Shankaranaarayanan and no other author
 
 ### REQ-BLOG-003
 
-- Given a pinned Markdown version and a stored Markdown post
-- When the site is built
+- Given the `REQ-HRN-019` build is running, a Markdown version is
+  listed, and a stored Markdown post exists
+- When that build runs
 - Then that post has its own page
 
-- Given no pinned Markdown version
+- Given no Markdown version is listed
 - When a build would run
-- Then no Markdown version is invented
+- Then no Markdown version is invented and no Markdown page is
+  rendered
 
-- Given a pinned MDX version and a stored MDX post
-- When the site is built
+- Given the `REQ-HRN-019` build is running, an MDX version is listed,
+  and a stored MDX post exists
+- When that build runs
 - Then that post has its own page
 
-- Given no pinned MDX version
+- Given no MDX version is listed
 - When a build would run
-- Then no MDX version is invented
+- Then no MDX version is invented and no MDX page is rendered
 
 ### REQ-BLOG-004
 
-- Given a stored post
-- When a reader uses the page the site provides for opening posts
+- Given the `REQ-HRN-019` build has run and a stored post exists
+- When a reader uses the page that build provides for opening posts
 - Then the reader can open that post
+
+- Given the `REQ-HRN-019` build does not run
+- When the site would be produced
+- Then no post page is invented
 
 ### REQ-BLOG-005
 
-- Given a production build
-- When the build is inspected
+- Given the `REQ-HRN-019` build has run
+- When that build is inspected
 - Then it records `abindran.com` as the site host
 
 - Given the owner has connected that host and its DNS
 - When a reader opens `abindran.com`
 - Then the site is served there
 
+- Given the `REQ-HRN-019` build does not run
+- When a build would be invented
+- Then no build is invented
+
 ### REQ-BLOG-006
 
-- Given feature 001 is not `Delivered` and this PRD is `Draft` or
-  `Ready`
-- When an approval would set this PRD to `Approved`
-- Then the `status` stays unchanged
+- Given feature 001 is not `Delivered` and this PRD and its feature
+  status file are `Draft` or `Ready`
+- When an approval would set either `status` to `Approved` or
+  `Delivered`
+- Then both stay unchanged
 
 ## Owner-only
 

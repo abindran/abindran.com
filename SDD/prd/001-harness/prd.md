@@ -36,36 +36,37 @@ makes that harness feature 001.
 
 ## Changes
 
-- `REQ-HRN-001` added. The system shall install only exact versions
-  listed in `SDD/project/tech-stack.md`. IF that file lists an
-  install command, THEN the system shall commit a lockfile, and WHEN
-  CI installs dependencies, the system shall not change that
-  lockfile. IF that file lists no install command, THEN the system
-  shall not invent one.
-- `REQ-HRN-002` added. WHEN `SDD/project/tech-stack.md` names a type
-  checker, the system shall enable the strict type checking it
-  names. IF that file names no type checker, THEN the system shall
-  not add one.
+- `REQ-HRN-001` added. WHEN `SDD/project/tech-stack.md` lists a
+  framework version, a runtime version, and an install command, the
+  system shall commit a lockfile, and WHEN CI installs dependencies,
+  the system shall not change that lockfile. IF any of those three
+  is absent, THEN the system shall not scaffold and shall not invent
+  the missing pin.
+- `REQ-HRN-002` added. WHEN `SDD/project/tech-stack.md` lists a
+  type-checker version, the system shall enable the strict type
+  checking it names. IF that version is absent, THEN the system
+  shall not add a type checker.
 - `REQ-HRN-003` added. WHEN lint or format runs, the system shall
   fail on any warning.
-- `REQ-HRN-004` added. WHEN `SDD/project/tech-stack.md` names a lint
-  check, the system shall add it and, WHEN a commit is created,
-  shall run it. WHEN that file names a format check, the system
-  shall add it and, WHEN a commit is created, shall run it. IF that
-  file names no lint check, THEN the system shall not invent one. IF
-  that file names no format check, THEN the system shall not invent
-  one.
-- `REQ-HRN-005` added. IF `SDD/project/tech-stack.md` names no unit
-  tests, THEN the system shall not invent them and shall not enforce
-  a coverage threshold. WHEN that file names unit tests and a
-  coverage threshold, the system shall run those tests and shall
-  enforce that threshold. WHEN that file names unit tests and no
-  coverage threshold, the system shall run those tests and shall not
-  invent a threshold.
-- `REQ-HRN-006` added. WHEN `SDD/project/tech-stack.md` names
-  integration tests or an end-to-end runner, the system shall run
-  those checks. IF that file names neither, THEN the system shall
-  not add a runner.
+- `REQ-HRN-004` added. WHEN `SDD/project/tech-stack.md` lists a
+  lint-check version, the system shall add that check and, WHEN a
+  commit is created, shall run it. WHEN that file lists a
+  format-check version, the system shall add that check and, WHEN a
+  commit is created, shall run it. IF a version is absent, THEN the
+  system shall not invent that check.
+- `REQ-HRN-005` added. WHEN `SDD/project/tech-stack.md` lists a
+  unit-test version and a coverage threshold, the system shall run
+  those tests and shall enforce that threshold. WHEN it lists a
+  unit-test version and no coverage threshold, the system shall run
+  those tests and shall not invent a threshold. IF the unit-test
+  version is absent, THEN the system shall not invent tests and
+  shall not enforce a threshold.
+- `REQ-HRN-006` added. WHEN `SDD/project/tech-stack.md` lists an
+  integration-test version, the system shall run those tests. IF
+  that version is absent, THEN the system shall not invent them.
+  WHEN that file lists an end-to-end runner version, the system
+  shall run that runner. IF that version is absent, THEN the system
+  shall not invent a runner.
 - `REQ-HRN-007` added. The system shall run a traceability check that
   reads every feature PRD under `SDD/prd/`.
 - `REQ-HRN-008` added. The system shall fail the traceability check
@@ -77,9 +78,11 @@ makes that harness feature 001.
   `Ready`, the system shall not treat that feature's requirement IDs
   as live. WHILE a feature `status` is `Approved`, the system shall
   treat that feature's PRD as the only live source of requirement
-  IDs. WHILE a feature `status` is `Delivered`, the system shall
+  IDs, unless `REQ-HRN-010` has removed that feature from the live
+  set. WHILE a feature `status` is `Delivered`, the system shall
   treat that feature's spec as the only live source of requirement
-  IDs.
+  IDs, unless `REQ-HRN-010` has removed that feature from the live
+  set.
 - `REQ-HRN-010` added. WHEN a test names an ID that no live source
   lists, the system shall fail the traceability check. WHEN a
   `Delivered` feature's PRD `supersedes` another PRD, the system
@@ -113,16 +116,16 @@ makes that harness feature 001.
   WHEN a feature that is not `Delivered` has no spec.
 - `REQ-HRN-016` added. The system shall not fail the traceability
   check because an ADR is missing.
-- `REQ-HRN-017` added. WHEN `SDD/project/tech-stack.md` names a
-  documentation generator, the system shall run it. IF it names
-  none, THEN the system shall not add one.
+- `REQ-HRN-017` added. WHEN `SDD/project/tech-stack.md` lists a
+  documentation-generator version, the system shall run it. IF that
+  version is absent, THEN the system shall not add one.
 - `REQ-HRN-018` added. WHEN a pull request is opened and
-  `SDD/project/tech-stack.md` names CI checks, the system shall run
-  those checks. IF that file names no CI checks, THEN the system
-  shall not invent a CI workflow.
-- `REQ-HRN-019` added. WHEN `SDD/project/tech-stack.md` names a build
+  `SDD/project/tech-stack.md` lists CI check commands, the system
+  shall run those commands. IF those commands are absent, THEN the
+  system shall not invent a CI workflow.
+- `REQ-HRN-019` added. WHEN `SDD/project/tech-stack.md` lists a build
   command, the system shall build static files with that command. IF
-  it names none, THEN the system shall not invent one.
+  that command is absent, THEN the system shall not invent one.
 - `REQ-HRN-020` added. IF `SDD/project/tech-stack.md` does not list
   the tool, exact version, or command a harness step needs, THEN the
   system shall not scaffold that step and shall not invent a pin.
@@ -283,6 +286,11 @@ makes that harness feature 001.
 - When the traceability check runs
 - Then that feature does not fail for a missing test
 
+- Given a diff that changes only files under `SDD/` and a
+  `Delivered` feature
+- When the traceability check runs
+- Then that feature is checked
+
 ### REQ-HRN-014
 
 - Given a missing `SDD/AI_ROOT.md`
@@ -307,21 +315,21 @@ makes that harness feature 001.
 
 ### REQ-HRN-017
 
-- Given no documentation generator in the tech stack
+- Given no documentation-generator version in the tech stack
 - When the harness step runs
 - Then no documentation generator is added
 
-- Given a documentation generator named in the tech stack
+- Given a documentation-generator version in the tech stack
 - When the harness step runs
 - Then that generator runs
 
 ### REQ-HRN-018
 
-- Given CI checks named in the tech stack
+- Given CI check commands listed in the tech stack
 - When a pull request is opened
-- Then CI runs those checks
+- Then CI runs those commands
 
-- Given no CI checks named in the tech stack
+- Given no CI check commands in the tech stack
 - When a pull request is opened
 - Then no CI workflow is invented
 
@@ -358,7 +366,7 @@ The agent MUST NOT do these.
 ## Open questions
 
 1. Which exact tools, versions, commands, coverage threshold, CI
-   provider, license, and documentation generator should
+   checks, license, and documentation generator should
    `SDD/project/tech-stack.md` pin? Every such line there is
    `not pinned`.
 2. Which host should that file pin? The choices and the proposed
