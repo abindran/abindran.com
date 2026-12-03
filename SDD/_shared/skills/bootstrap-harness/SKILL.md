@@ -14,18 +14,15 @@ Read every tool and version from
 [the tech stack](../../../project/tech-stack.md).
 NEVER name a tool, version, or command that the stack file does not
 list.
-A step that installs a tool or runs a command runs only WHEN the tech
-stack lists that step's exact version, or the command text when the
-step is a command. IF that version or command text is absent, THEN
-stop. Do not invent a pin. Do not run that step.
-The traceability check and the owner-only list do not install a tool
-and do not run a command. Those steps stay required.
+Exact versions are written into the tech stack at the spec gate.
+Do not invent a pin. Do not scaffold a step whose pin is not there yet.
+The traceability check and the owner-only list do not need a pin.
+Those steps stay required.
 
 1. WHEN the stack lists a framework version, a runtime version, and
-   an    install command, MUST scaffold the app with those pins, commit a
+   an install command, MUST scaffold the app with those pins, commit a
    lockfile, and use a frozen install. WHEN CI installs, it MUST NOT
-   change that lockfile. IF any of those three is absent,
-   THEN do not scaffold and do not invent the missing pin.
+   change that lockfile.
 2. WHEN the stack lists a type-checker version, MUST enable the
    strict type checking it names. IF that version is absent, THEN do
    not add a type checker.
@@ -45,7 +42,7 @@ and do not run a command. Those steps stay required.
    them. WHEN the stack lists an end-to-end runner version, MUST add
    that runner and run it. IF that version is absent, THEN do not
    invent a runner.
-6. MUST add a traceability check. Follow
+6. MUST add and run a traceability check. Follow
    [traceability](../../traceability.md). Do not restate it.
 7. WHEN the stack lists a documentation-generator version, MUST add
    it and run it. IF that version is absent, THEN do not add one.
@@ -54,11 +51,10 @@ and do not run a command. Those steps stay required.
    are absent, THEN do not invent a workflow. Merge is governed by
    [git](../git/SKILL.md).
 9. WHEN the stack lists a build command, MUST build static output
-   with that command. IF that command would invoke a tool whose exact
-   version is not listed, THEN do not run that command. IF that
-   command is absent, THEN do not invent one. The owner connects the
-   host named in the stack. Do not connect that host.
-10. MUST list owner-only steps in the pull request, and NEVER work
-    around them: repository merge settings in [git](../git/SKILL.md),
-    connecting the host, and secrets. A feature PRD may list further
-    owner-only steps. NEVER work around those either.
+   with that command. Tool versions that command uses are the pins
+   written at the spec gate. The owner connects the host named in
+   the stack. Do not connect that host.
+10. MUST list owner-only steps in the pull request, including any
+    further steps named in the feature PRD, and NEVER work around
+    them: repository merge settings in [git](../git/SKILL.md),
+    connecting the host, and secrets.

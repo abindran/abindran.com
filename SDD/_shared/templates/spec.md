@@ -4,7 +4,8 @@ status: Draft
 
 # Spec: `<title>`
 
-This file holds shipped behavior only. Follow [workflow](../../_shared/workflow.md).
+Until Deliver, this file records the approved PRD. After Deliver, it
+holds shipped behavior only. Follow [workflow](../../_shared/workflow.md).
 
 ## Source PRD
 

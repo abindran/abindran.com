@@ -27,6 +27,8 @@ by the rule in [git](skills/git/SKILL.md).
 - `Approved` to `Delivered`
 
 The feature status file's `status` matches the PRD `status`.
+The author writes each status change. The reviewer records the
+verdict and does not change `status`.
 A review verdict of `Pass` on the PRD moves the PRD and the feature
 status file from `Draft` to `Ready`. A review verdict of `Pass` on
 the spec moves only the spec from `Draft` to `Ready`. A review

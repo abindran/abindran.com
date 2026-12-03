@@ -5,7 +5,8 @@
 - **Reader.** A person who opens the published site.
 - **Site.** The static pages published for the author.
 - **Domain.** `abindran.com`, registered at Namecheap.
-- **Post.** One piece of writing stored as Markdown or MDX.
+- **Host.** The provider that serves the site. Not the domain.
+- **Post.** One Markdown or MDX file in the repository.
 - **Page.** One HTML document produced by the build.
 - **Tag.** A label on a post. Whether the site ships tags is open in
   `SDD/prd/002-blog/prd.md`.

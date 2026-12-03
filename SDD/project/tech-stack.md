@@ -1,64 +1,69 @@
 # Tech stack
 
 The harness may install or run a tool only when this file lists that
-tool and its exact version, or lists the command text for a command.
-A line that says `not pinned` does not list a value.
-No version is pinned. Do not copy pins from another project.
+tool and its exact version. Exact versions are written here at the
+spec gate, before the spec is approved. A line that says
+`to be pinned at the spec gate` is not a version yet. Do not invent
+one. Do not copy pins from another project.
 
 ## Recorded intent
 
-The owner named the product. These lines are not version pins.
+The owner named the product. The version pin for Astro is the App
+line below, not this section.
 
 - A static site.
-- Astro. Version: not pinned.
-- Posts in Markdown and MDX. See Content for versions.
-- Published at `abindran.com`.
+- Posts in Markdown and MDX. See Content.
+- Domain: `abindran.com`.
 
 ## Runtime
 
-Not pinned.
+To be pinned at the spec gate.
 
 ## App
 
-- Framework: Astro. Version: not pinned.
-- Language and type checker: not pinned.
+- Framework: Astro. Version: to be pinned at the spec gate.
+- Language and type checker: to be pinned at the spec gate.
 - Documentation comments follow `SDD/AI_ROOT.md` (TSDoc on exports
   only) until the owner names another form here and in that file.
-- Documentation generator: not pinned.
+- Documentation generator: to be pinned at the spec gate.
 
 ## Content
 
-- Markdown. Version: not pinned.
-- MDX. Version: not pinned.
+- Markdown. Version: to be pinned at the spec gate.
+- MDX. Version: to be pinned at the spec gate.
 
 ## UI
 
-Not pinned.
+To be pinned at the spec gate.
 
 ## Tests
 
-- Unit tests: not pinned.
-- Coverage threshold: not pinned.
-- Integration tests: not pinned.
-- End-to-end runner: not pinned.
+Names are decided. Versions are to be pinned at the spec gate.
+Layout, cases, locators, and reports are in
+[traceability](../_shared/traceability.md). Do not restate them.
+
+- Unit, property, and golden tests: Vitest.
+- End-to-end: Playwright, Chromium only.
+- Case schema: Zod.
+- Coverage threshold: to be pinned at the spec gate.
 
 ## Lint
 
-- Lint check: not pinned.
-- Format check: not pinned.
-- A future pin must satisfy
-  [the constitution](constitution.md) and the comment rule in
-  `SDD/AI_ROOT.md`.
+- Lint check: to be pinned at the spec gate.
+- Format check: to be pinned at the spec gate.
+- A pin must satisfy [the constitution](constitution.md) and the
+  comment rule in `SDD/AI_ROOT.md`.
 
 ## CI and host
 
-- CI check commands: not pinned.
-- Host: not pinned.
-- Build command: not pinned.
-- Install command: not pinned.
+- CI check commands: to be pinned at the spec gate.
+- Build command: to be pinned at the spec gate.
+- Install command: to be pinned at the spec gate.
+- Host: the provider that serves the site. To be pinned at the spec
+  gate. See the blog PRD hosting question.
 - Domain: `abindran.com`.
 - Registrar: Namecheap. DNS changes are owner-only.
 
 ## License
 
-Not pinned.
+To be pinned at the spec gate.

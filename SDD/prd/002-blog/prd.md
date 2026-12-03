@@ -19,56 +19,39 @@ in this repository.
 
 ## Goals
 
-- One static Astro blog, using the version pinned in
-  [the tech stack](../../project/tech-stack.md).
-- Posts live in the repository as Markdown or MDX.
-- Serving a page does not wait on a server to render it.
-- The published site is served at `abindran.com`.
+- One static Astro blog. The Astro version is the App line in
+  [the tech stack](../../project/tech-stack.md), pinned at the spec
+  gate.
+- Posts are Markdown or MDX files in the repository.
+- The published site is served at the domain `abindran.com`.
 
 ## Non-goals
 
 - A second author, accounts, or a database.
 - Search, pagination, and post series.
-- Lint checks, format checks, tool pins, and CI. Feature 001 owns
-  those. Tests for this feature's live requirement IDs ship with
-  this feature's implementation.
-- A draft or unpublished state. A stored post is published only when
-  the build renders its page.
+- Lint, tool pins, and CI. Feature 001 owns those. Tests for this
+  feature's live requirement IDs ship with this feature's
+  implementation.
+- A draft flag. Every post file in the repository is published.
 
 ## Changes
 
-- `REQ-BLOG-001` added. WHEN the build in `REQ-HRN-019` runs and
-  `SDD/project/tech-stack.md` lists an Astro version, the system
-  shall use that version for that build. IF no Astro version is
-  listed, THEN the system shall not invent one, and `REQ-HRN-019`
-  shall not run a command that invokes Astro.
-- `REQ-BLOG-002` added. WHEN the build in `REQ-HRN-019` runs, the
-  system shall show Shankaranaarayanan as the only author on every
-  built page.
-- `REQ-BLOG-003` added. WHEN the build in `REQ-HRN-019` runs and
-  `SDD/project/tech-stack.md` lists a Markdown version, the system
-  shall render a stored Markdown post as a page. WHEN that build
-  runs and that file lists an MDX version, the system shall render a
-  stored MDX post as a page. IF the build does not run, THEN the
-  system shall not render those pages. IF a version is absent, THEN
-  the system shall not invent it.
-- `REQ-BLOG-004` added. WHEN the build in `REQ-HRN-019` runs and
-  `SDD/project/tech-stack.md` lists a Markdown version, the system
-  shall provide a page that lets a reader open each stored Markdown
-  post. WHEN that build runs and that file lists an MDX version, the
-  system shall provide a page that lets a reader open each stored
-  MDX post. IF the build does not run, THEN the system shall not
-  invent a page. IF the Markdown version is absent, THEN the system
-  shall not invent a page for a stored Markdown post. IF the MDX
-  version is absent, THEN the system shall not invent a page for a
-  stored MDX post. Which page is the home page is an open question.
-- `REQ-BLOG-005` added. WHEN the build in `REQ-HRN-019` runs, the
-  system shall record `abindran.com` as the site host in that build.
-  WHEN that build has run and the owner has connected the host named
-  in `SDD/project/tech-stack.md` and has set that host's DNS for
-  `abindran.com`, the system shall serve the site at `abindran.com`.
-  IF that build does not run, THEN the system shall not invent a
-  build and shall not serve the site.
+- `REQ-BLOG-001` added. The system shall build static files with the
+  Astro version in the App section of `SDD/project/tech-stack.md`.
+  That version is pinned at the spec gate. The build command is
+  `REQ-HRN-019`.
+- `REQ-BLOG-002` added. The system shall show Shankaranaarayanan as
+  the only author on every built page.
+- `REQ-BLOG-003` added. A post is a Markdown or MDX file in the
+  repository. The system shall render every Markdown post as a page
+  and every MDX post as a page. Those versions are pinned at the
+  spec gate.
+- `REQ-BLOG-004` added. The system shall provide a page that lets a
+  reader open every stored post.
+- `REQ-BLOG-005` added. The system shall record the domain
+  `abindran.com` in the build. WHEN the owner has connected the host
+  and set that host's DNS for the domain, the system shall serve the
+  build at `abindran.com`.
 - `REQ-BLOG-006` added. WHILE feature 001 is not `Delivered`, IF this
   PRD's `status` or the feature status file's `status` would become
   `Approved` or `Delivered`, THEN the system shall leave both
@@ -78,94 +61,44 @@ in this repository.
 
 ### REQ-BLOG-001
 
-- Given the `REQ-HRN-019` build is running and an Astro version is
-  listed
-- When that build runs
-- Then it uses that Astro version
-
-- Given no Astro version is listed
-- When a build command would invoke Astro
-- Then no Astro version is invented and a command that would invoke
-  Astro does not run
+- Given the Astro version pinned at the spec gate and the build
+  command from `REQ-HRN-019`
+- When the build runs
+- Then the output is static files built with that Astro version
 
 ### REQ-BLOG-002
 
-- Given the `REQ-HRN-019` build has run
-- When a reader views a built page
-- Then the page shows Shankaranaarayanan and no other author
+- Given the build has run
+- When a reader views the built pages
+- Then every built page shows Shankaranaarayanan and no other author
 
 ### REQ-BLOG-003
 
-- Given the `REQ-HRN-019` build is running, a Markdown version is
-  listed, and a stored Markdown post exists
-- When that build runs
-- Then that post has its own page
-
-- Given no Markdown version is listed
-- When a build would run
-- Then no Markdown version is invented and no Markdown page is
-  rendered
-
-- Given the `REQ-HRN-019` build is running, an MDX version is listed,
-  and a stored MDX post exists
-- When that build runs
-- Then that post has its own page
-
-- Given no MDX version is listed
-- When a build would run
-- Then no MDX version is invented and no MDX page is rendered
-
-- Given the `REQ-HRN-019` build does not run
-- When pages would be rendered
-- Then no Markdown page is rendered and no MDX page is rendered
+- Given Markdown and MDX post files in the repository
+- When the build runs
+- Then every one of those files has its own page
 
 ### REQ-BLOG-004
 
-- Given the `REQ-HRN-019` build has run, a Markdown version is
-  listed, and a stored Markdown post exists
-- When a reader uses the page that build provides for opening posts
-- Then the reader can open that post
-
-- Given the `REQ-HRN-019` build runs and no Markdown version is
-  listed
-- When a reader looks for a Markdown post
-- Then no page for a stored Markdown post is invented
-
-- Given the `REQ-HRN-019` build has run, an MDX version is listed,
-  and a stored MDX post exists
-- When a reader uses the page that build provides for opening posts
-- Then the reader can open that post
-
-- Given the `REQ-HRN-019` build runs and no MDX version is listed
-- When a reader looks for an MDX post
-- Then no page for a stored MDX post is invented
-
-- Given the `REQ-HRN-019` build does not run
-- When a page would be invented
-- Then no page is invented
+- Given those stored posts
+- When a reader uses the page the site provides for opening posts
+- Then the reader can open every stored post
 
 ### REQ-BLOG-005
 
-- Given the `REQ-HRN-019` build has run
-- When that build is inspected
-- Then it records `abindran.com` as the site host
-
-- Given the `REQ-HRN-019` build has run and the owner has connected
-  the host named in the tech stack and has set that host's DNS for
-  `abindran.com`
+- Given the build
+- When the build is inspected
+- Then it records the domain `abindran.com`
+- Given the owner has connected the host and set its DNS for that
+  domain
 - When a reader opens `abindran.com`
-- Then the system serves the site there
-
-- Given the `REQ-HRN-019` build does not run
-- When a build would be invented
-- Then no build is invented and the system does not serve the site
+- Then the system serves that build there
 
 ### REQ-BLOG-006
 
-- Given feature 001 is not `Delivered` and this PRD and its feature
-  status file are `Draft` or `Ready`
-- When an approval would set either `status` to `Approved` or
-  `Delivered`
+- Given feature 001 is not `Delivered`
+- When an approval would set this PRD or its feature status file to
+  `Approved` or `Delivered`
 - Then both stay unchanged
 
 ## Owner-only

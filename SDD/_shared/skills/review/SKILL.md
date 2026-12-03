@@ -24,4 +24,9 @@ Record each finding as Blocker, Should-fix, or Nit, with `file:line`.
 Then give a verdict: Pass or Changes needed.
 Record the findings in the feature status file. Follow
 [status](../../templates/status.md).
+Do not change `status`. The author writes that change. Follow
+[workflow](../../workflow.md).
 A Blocker MUST be fixed before the owner gate or the pull request.
+A change gets at most two fresh-context rounds.
+After the second round, stop. List any remaining findings in the
+pull request. The owner decides.
