@@ -93,6 +93,34 @@ Nit: `SDD/_shared/requirements-format.md:30` lists Requirements, Out of scope, a
 
 Verdict: Changes needed
 
+### Round 4 (2026-12-03)
+
+Should-fix: `SDD/prd/001-harness/prd.md:78` (REQ-HRN-009) keeps an `Approved` feature's PRD as its live source, and `SDD/prd/001-harness/prd.md:80` keeps a `Delivered` feature's spec as its live source. `SDD/prd/001-harness/prd.md:84` (REQ-HRN-010) withdraws that other feature's PRD and its spec when a `Delivered` feature's PRD `supersedes` it. One source is live under REQ-HRN-009 and withdrawn under REQ-HRN-010. The scenario at `SDD/prd/001-harness/prd.md:243` states the withdrawn outcome and does not give the other feature's `status`. `SDD/_shared/workflow.md:90` requires that supersession for a change to shipped behavior.
+
+Should-fix: `SDD/project/tech-stack.md:3` installs or runs a tool only when that file lists the tool and an exact version. `SDD/prd/001-harness/prd.md:126` (REQ-HRN-020) does not scaffold a step when the tool, exact version, or command it needs is absent. `SDD/prd/001-harness/prd.md:45` (REQ-HRN-002), `SDD/prd/001-harness/prd.md:51` (REQ-HRN-004), `SDD/prd/001-harness/prd.md:58` (REQ-HRN-005), `SDD/prd/001-harness/prd.md:65` (REQ-HRN-006), `SDD/prd/001-harness/prd.md:116` (REQ-HRN-017), and `SDD/prd/001-harness/prd.md:119` (REQ-HRN-018) start when the stack names the tool or check and include no version clause. A named type checker, lint check, test tool, end-to-end runner, or documentation generator with no version matches a start rule and the stop rule. `SDD/_shared/skills/bootstrap-harness/SKILL.md:17` stops the step. `SDD/_shared/skills/bootstrap-harness/SKILL.md:24` and the later tool steps still start when the stack names the tool. `SDD/prd/002-blog/prd.md:46` (REQ-BLOG-003) already requires a pinned version.
+
+Should-fix: `SDD/prd/001-harness/prd.md:41` (REQ-HRN-001) commits a lockfile when the stack lists an install command. `SDD/_shared/skills/bootstrap-harness/SKILL.md:20` scaffolds, including that lockfile, only when the framework pins, the runtime pins, and the install command are all listed. `SDD/prd/001-harness/prd.md:126` (REQ-HRN-020) does not scaffold a step whose version is absent. A stack that lists an install command and no framework pin commits a lockfile under REQ-HRN-001 and does not scaffold under step 1 and REQ-HRN-020. `SDD/project/tech-stack.md:22` and `SDD/project/tech-stack.md:57` are the two lines.
+
+Should-fix: `SDD/prd/001-harness/prd.md:65` (REQ-HRN-006) runs integration tests or an end-to-end runner when the stack names either. `SDD/prd/001-harness/prd.md:67` forbids adding a runner only when the stack names neither. A stack that names integration tests and no end-to-end runner has no sentence that forbids adding that runner. A stack that names only an end-to-end runner has no sentence that forbids inventing integration tests. `SDD/_shared/skills/bootstrap-harness/SKILL.md:37` uses the same pair. `SDD/prd/001-harness/prd.md:55` already gives lint and format separate forbid sentences.
+
+Should-fix: `SDD/_shared/workflow.md:25` allows `Draft` to move to `Ready`, and `SDD/_shared/workflow.md:26` allows `Approved` only from `Ready`. No step sets `Ready`. `SDD/_shared/workflow.md:29` sets the PRD and the feature status file to `Approved` when the PRD is approved, which is not a listed transition from `Draft`. `SDD/_shared/templates/spec.md:2` starts a spec at `Draft`. `SDD/_shared/workflow.md:80` sets that spec to `Delivered`, and `Draft` to `Delivered` is not a listed transition. `SDD/_shared/templates/plan.md:2` has `status`. `SDD/_shared/workflow.md:20` has the owner approve the plan, and no step writes the plan `status`.
+
+Should-fix: `SDD/prd/001-harness/prd.md:123` (REQ-HRN-019) builds static files when the stack names a build command. `SDD/_shared/skills/bootstrap-harness/SKILL.md:47` does the same. `SDD/prd/002-blog/prd.md:41` (REQ-BLOG-001) forbids the site build when the Astro version is missing, including when the build command is named. `SDD/project/tech-stack.md:22` and `SDD/project/tech-stack.md:56` are separate lines. Pinning the build command alone makes one requirement build and the other forbid the build. After feature 001 is `Delivered`, `SDD/prd/002-blog/prd.md:58` (REQ-BLOG-006) allows feature 002 to become `Approved`, and both requirements are then live.
+
+Should-fix: `SDD/_shared/traceability.md:10` leaves a pull request that implements no requirement unfailed for a missing test. `SDD/prd/001-harness/prd.md:94` (REQ-HRN-011) checks the single `Approved` feature when a diff changes a file outside `SDD/`, including when its spec directory is absent. `SDD/prd/001-harness/prd.md:101` (REQ-HRN-012) fails that feature when a live requirement has no test. A change to `AGENTS.md` while feature 001 is `Approved` and untested fails the PRD check. Traceability leaves that pull request unfailed. `SDD/_shared/skills/bootstrap-harness/SKILL.md:41` says to follow traceability and not restate it.
+
+Should-fix: `SDD/prd/001-harness/prd.md:103` (REQ-HRN-013) checks a feature on an `SDD/`-only diff when that feature is `Delivered`. The scenario at `SDD/prd/001-harness/prd.md:281` covers a feature that is not `Delivered`. A `Delivered` feature with a live requirement and no test has no scenario, so the failure at `SDD/prd/001-harness/prd.md:101` is not exercised for that diff.
+
+Nit: `SDD/_shared/skills/bootstrap-harness/SKILL.md:51` lists repository merge settings, host connection, and secrets as the pull-request owner-only steps. `SDD/prd/001-harness/prd.md:349` also forbids writing version pins, and `SDD/prd/001-harness/prd.md:354` forbids Namecheap DNS. `SDD/_shared/skills/bootstrap-harness/SKILL.md:53` says not to work around further PRD steps and does not say to list them.
+
+Nit: `SDD/project/constitution.md:3` requires the same inputs to produce the same bytes. No `REQ-HRN` ID states that. `SDD/_shared/skills/bootstrap-harness/SKILL.md:47` builds static output and does not require those bytes to be stable.
+
+Nit: `SDD/prd/001-harness/prd.md:360` asks which CI provider to pin. `SDD/project/tech-stack.md:54` and `SDD/prd/001-harness/prd.md:119` (REQ-HRN-018) say CI checks. The same question asks for a documentation generator, and `SDD/project/tech-stack.md:26` has no line for one.
+
+Nit: Round 3 cites lines that now hold a different sentence. `SDD/_shared/skills/bootstrap-harness/SKILL.md:31` is the format-check forbid sentence. `SDD/_shared/skills/bootstrap-harness/SKILL.md:41` is the traceability step. `SDD/_shared/workflow.md:74` is Verify. `SDD/_shared/workflow.md:84` is the shipped-behavior rule. `SDD/prd/001-harness/prd.md:69` is REQ-HRN-007. `SDD/prd/001-harness/prd.md:344` is the REQ-HRN-020 scenario. `SDD/project/tech-stack.md:55` is the host. `SDD/prd/002-blog/prd.md:36` is blank.
+
+Verdict: Changes needed
+
 ## Validation
 
 Each check is one of `local`, `CI`, `unavailable`, or `not applicable`.

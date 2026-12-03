@@ -76,6 +76,22 @@ Nit: Round 2 cites lines this PRD no longer uses for those claims. `SDD/prd/002-
 
 Verdict: Changes needed
 
+### Round 4 (2026-12-03)
+
+Blocker: `SDD/prd/002-blog/prd.md:52` (REQ-BLOG-004) requires a page that lets a reader open each stored post. `SDD/project/glossary.md:9` defines a page as HTML produced by the build. `SDD/prd/002-blog/prd.md:55` (REQ-BLOG-005) requires that build to record `abindran.com`. `SDD/prd/002-blog/prd.md:41` (REQ-BLOG-001) forbids the build when the Astro version or the build command is missing. `SDD/project/tech-stack.md:22` and `SDD/project/tech-stack.md:56` are both unpinned, so the forbid branch is this stack. The scenario at `SDD/prd/002-blog/prd.md:111` is a production build, which that forbid branch withholds. `SDD/prd/002-blog/prd.md:58` (REQ-BLOG-006) delays approval and leaves the three requirements in force together once this PRD is `Approved`.
+
+Should-fix: `SDD/prd/002-blog/prd.md:41` (REQ-BLOG-001) forbids the site build when the Astro version is missing. `SDD/prd/001-harness/prd.md:123` (REQ-HRN-019) builds static files when a build command is named, and `SDD/_shared/skills/bootstrap-harness/SKILL.md:47` does the same. `SDD/project/tech-stack.md:22` and `SDD/project/tech-stack.md:56` are separate lines. Pinning the build command and leaving Astro unpinned makes the blog requirement forbid the build the harness requirement requires. Both are live after feature 001 is `Delivered` and this PRD is `Approved`.
+
+Should-fix: `SDD/prd/002-blog/prd.md:46` (REQ-BLOG-003) renders a Markdown post when a Markdown version is pinned and an MDX post when an MDX version is pinned. The scenarios at `SDD/prd/002-blog/prd.md:91` and `SDD/prd/002-blog/prd.md:99` only forbid inventing the missing version. `SDD/prd/002-blog/prd.md:52` (REQ-BLOG-004) still requires every stored post to be openable, and `SDD/prd/002-blog/prd.md:35` says every stored post is published. `SDD/project/tech-stack.md:3` forbids running a tool with no exact version. `SDD/project/tech-stack.md:30` leaves both versions unpinned. `SDD/prd/001-harness/prd.md:126` (REQ-HRN-020) forbids inventing the pin. The open questions in this PRD do not ask which Markdown or MDX version to pin.
+
+Should-fix: `SDD/prd/002-blog/prd.md:58` (REQ-BLOG-006) leaves this PRD's `status` unchanged when it would become `Approved` or `Delivered` while feature 001 is not `Delivered`. The requirement does not mention the feature status file. `SDD/_shared/workflow.md:29` sets that file to `Approved` on PRD approval, and `SDD/_shared/workflow.md:80` sets it to `Delivered` at Deliver. `SDD/prd/001-harness/prd.md:71` (REQ-HRN-008) fails the traceability check when the two files differ. The scenario at `SDD/prd/002-blog/prd.md:123` covers an approval to `Approved` and has no `Delivered` case.
+
+Nit: `SDD/prd/002-blog/prd.md:56` (REQ-BLOG-005) says a reader shall get the site. `SDD/_shared/requirements-format.md:16` writes the event-driven form as "the system shall".
+
+Nit: Round 3 cites lines this PRD no longer uses for those claims. `SDD/_shared/skills/bootstrap-harness/SKILL.md:44` is the CI step. `SDD/prd/001-harness/prd.md:125` is the end of REQ-HRN-019. `SDD/prd/002-blog/prd.md:36` is blank. `SDD/prd/002-blog/prd.md:40` is the Astro build sentence. `SDD/prd/002-blog/prd.md:44` is REQ-BLOG-002. `SDD/prd/002-blog/prd.md:51` closes REQ-BLOG-003. `SDD/prd/002-blog/prd.md:88` is the pinned-Markdown scenario. `SDD/prd/002-blog/prd.md:116` is the reader opening `abindran.com`. `SDD/specs/002-blog/status.md:17` names the later approval command.
+
+Verdict: Changes needed
+
 ## Validation
 
 Each check is one of `local`, `CI`, `unavailable`, or `not applicable`.
