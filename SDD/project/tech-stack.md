@@ -37,9 +37,8 @@ Not pinned.
 
 - Unit test runner: not pinned.
 - Coverage threshold: not pinned.
+- Integration tests: not pinned.
 - End-to-end runner: not pinned.
-- `SDD/_shared/traceability.md` names a Playwright tag. That sentence
-  is not a pin.
 
 ## Lint
 

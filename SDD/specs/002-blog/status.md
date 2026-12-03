@@ -31,6 +31,8 @@ No approvals.
 
 ## Findings
 
+### Round 1 (2026-12-03)
+
 Should-fix: `SDD/prd/002-blog/prd.md:37` (REQ-BLOG-001) requires a static site built with Astro at the pinned version. The scenario at `SDD/prd/002-blog/prd.md:50` accepts any static output. A build that does not use Astro meets the scenario.
 
 Should-fix: `SDD/prd/002-blog/prd.md:39` (REQ-BLOG-002) and the scenario at `SDD/prd/002-blog/prd.md:56` require a reader to find that the only author is Shankaranaarayanan. No requirement states where that name is shown. `SDD/prd/002-blog/prd.md:91` leaves the About page undecided, including neither an About page nor a portfolio page.

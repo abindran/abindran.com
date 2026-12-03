@@ -18,6 +18,15 @@ Current phase: `<gate>`
 | --- | --- | --- |
 | YYYY-MM-DD | `<gate>` | `<exact words>` |
 
+## Findings
+
+Record the review verdict here. Each finding is Blocker, Should-fix,
+or Nit, with `file:line`.
+
+| Date | Verdict |
+| --- | --- |
+| YYYY-MM-DD | `<Pass or Changes needed>` |
+
 ## Validation
 
 Each check is one of `local`, `CI`, `unavailable`, or `not applicable`.

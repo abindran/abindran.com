@@ -51,8 +51,10 @@ NEVER open a pull request without this skill and the pull-request template.
    feature status file MUST be `Pass`. Follow
    [status](../../templates/status.md).
 2. Check the branch name against [Branch](#branch).
-3. Run lint and tests locally. Follow
-   [traceability](../../traceability.md).
+3. Run the lint and tests named in
+   [the tech stack](../../../project/tech-stack.md). Follow
+   [traceability](../../traceability.md). IF the tech stack names
+   none, THEN do not invent a run.
 4. Pick the template.
    - `bugfix__` and `hotfix__`: `?template=bugfix.md`.
    - Every other branch: the default template.

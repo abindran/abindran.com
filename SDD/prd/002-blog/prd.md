@@ -8,8 +8,8 @@ supersedes: []
 ## Problem
 
 `abindran.com` is registered at Namecheap and does not publish
-anything. Shankaranaarayanan needs a simple, fast, static blog he can
-edit in this repository.
+anything. Shankaranaarayanan needs a simple static blog he can edit
+in this repository.
 
 ## Users
 
@@ -22,13 +22,16 @@ edit in this repository.
 - One static Astro blog, using the version pinned in
   [the tech stack](../../project/tech-stack.md).
 - Posts live in the repository as Markdown or MDX.
+- Serving a page does not wait on a server to render it.
 - The published site is served at `abindran.com`.
 
 ## Non-goals
 
 - A second author, accounts, or a database.
 - Search, pagination, and post series.
-- Tool pins, lint, tests, and CI. Feature 001 owns those.
+- The test runner, linters, tool pins, and CI. Feature 001 owns
+  those. Tests for this feature's live requirement IDs ship with
+  this feature's implementation.
 - Implementing the site before this PRD is approved and feature 001
   is Delivered.
 
@@ -36,8 +39,8 @@ edit in this repository.
 
 - `REQ-BLOG-001` added. The system shall build a static site with
   Astro at the version pinned in `SDD/project/tech-stack.md`.
-- `REQ-BLOG-002` added. The system shall be the site of one author,
-  Shankaranaarayanan.
+- `REQ-BLOG-002` added. The system shall show Shankaranaarayanan as
+  the only author on every built page.
 - `REQ-BLOG-003` added. The system shall render a post written in
   Markdown or MDX as a page.
 - `REQ-BLOG-004` added. The system shall let a reader open each
@@ -51,13 +54,14 @@ edit in this repository.
 
 - Given the Astro version pinned in the tech stack
 - When the site is built
-- Then the output is a static site
+- Then the build uses that Astro version and the output is static
+  files
 
 ### REQ-BLOG-002
 
-- Given the published site
-- When a reader looks for who writes it
-- Then the only author is Shankaranaarayanan
+- Given a built page
+- When a reader views that page
+- Then the page shows Shankaranaarayanan and no other author
 
 ### REQ-BLOG-003
 
