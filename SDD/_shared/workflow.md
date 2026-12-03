@@ -94,7 +94,8 @@ to `Delivered`. Follow [Shipped behavior](#shipped-behavior).
 
 ## Shipped behavior
 
-Specs under `SDD/specs` describe shipped behavior only.
+After Deliver, specs under `SDD/specs` describe shipped behavior
+only. Before Deliver, the spec records the approved PRD.
 Proposed behavior stays in the PRD `Changes` section until Deliver.
 A PRD whose `status` is `Delivered` MUST NEVER be edited.
 A change to shipped behavior MUST be a new PRD.
