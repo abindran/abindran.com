@@ -68,7 +68,8 @@ makes that harness feature 001.
   shall run that runner. IF that version is absent, THEN the system
   shall not invent a runner.
 - `REQ-HRN-007` added. The system shall run a traceability check that
-  reads every feature PRD under `SDD/prd/`.
+  reads every feature PRD under `SDD/prd/`. WHEN a feature is
+  `Delivered`, the system shall also read that feature's spec.
 - `REQ-HRN-008` added. The system shall fail the traceability check
   WHEN a feature status file's `status` differs from that feature
   PRD's `status`. WHEN a feature is `Delivered`, the system shall
@@ -98,9 +99,10 @@ makes that harness feature 001.
   even when its spec directory is not in the diff. IF more than one
   feature is `Approved` and not `Delivered` and one of those spec
   directories is not in the diff, THEN the system shall fail the
-  check for that feature. The system shall not check a `Draft` or
-  `Ready` feature on that diff, and it shall not fail one for a
-  missing test.
+  check for each such feature. The system shall not check a `Draft`
+  or `Ready` feature on that diff, and it shall not fail one for a
+  missing test. These rules apply only WHEN the diff changes a file
+  outside `SDD/`.
 - `REQ-HRN-012` added. WHEN a checked feature has a live requirement
   with no test, the system shall fail the traceability check.
 - `REQ-HRN-013` added. WHEN a diff changes only files under `SDD/`,
@@ -134,13 +136,16 @@ makes that harness feature 001.
 
 ### REQ-HRN-001
 
-- Given exact versions and an install command in the tech stack
-- When CI installs dependencies
-- Then the lockfile is unchanged and no unlisted version is installed
+- Given a framework version, a runtime version, and an install
+  command in the tech stack
+- When the harness step runs and CI installs dependencies
+- Then the app is scaffolded, a lockfile is committed, and CI does
+  not change that lockfile
 
-- Given no install command in the tech stack
+- Given any one of the framework version, the runtime version, or the
+  install command is absent
 - When the harness step runs
-- Then no install command is invented
+- Then the app is not scaffolded and the missing pin is not invented
 
 ### REQ-HRN-002
 
@@ -189,9 +194,10 @@ makes that harness feature 001.
 
 ### REQ-HRN-006
 
-- Given no integration tests and no end-to-end runner in the tech stack
+- Given no integration-test version and no end-to-end runner version
+  in the tech stack
 - When the harness step runs
-- Then no runner is added
+- Then no integration tests are invented and no runner is invented
 
 - Given an end-to-end runner named in the tech stack
 - When the harness runs end-to-end checks
@@ -206,6 +212,10 @@ makes that harness feature 001.
 - Given feature PRDs under `SDD/prd/`
 - When the traceability check runs
 - Then it reads each of those PRDs
+
+- Given a `Delivered` feature with a spec
+- When the traceability check runs
+- Then it reads that spec
 
 ### REQ-HRN-008
 
@@ -227,9 +237,15 @@ makes that harness feature 001.
 - When the traceability check decides which IDs are live
 - Then that feature's PRD is its only live source
 
-- Given a feature whose `status` is `Delivered`
+- Given a feature whose `status` is `Delivered` and `REQ-HRN-010`
+  has not removed it
 - When the traceability check decides which IDs are live
 - Then that feature's spec is its only live source
+
+- Given a `Delivered` feature that `REQ-HRN-010` has removed from the
+  live set
+- When the traceability check decides which IDs are live
+- Then that feature's spec is not a live source
 
 ### REQ-HRN-010
 
@@ -294,6 +310,12 @@ makes that harness feature 001.
 ### REQ-HRN-014
 
 - Given a missing `SDD/AI_ROOT.md`
+- When the traceability check runs
+- Then the check fails
+
+- Given a missing `SDD/_shared/traceability.md`, a missing
+  `SDD/project/tech-stack.md`, a missing feature PRD, or a missing
+  feature status file
 - When the traceability check runs
 - Then the check fails
 
@@ -366,7 +388,7 @@ The agent MUST NOT do these.
 ## Open questions
 
 1. Which exact tools, versions, commands, coverage threshold, CI
-   checks, license, and documentation generator should
+   check commands, license, and documentation generator should
    `SDD/project/tech-stack.md` pin? Every such line there is
    `not pinned`.
 2. Which host should that file pin? The choices and the proposed

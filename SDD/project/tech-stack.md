@@ -51,7 +51,7 @@ Not pinned.
 
 ## CI and host
 
-- CI checks: not pinned.
+- CI check commands: not pinned.
 - Host: not pinned.
 - Build command: not pinned.
 - Install command: not pinned.

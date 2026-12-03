@@ -14,10 +14,12 @@ Read every tool and version from
 [the tech stack](../../../project/tech-stack.md).
 NEVER name a tool, version, or command that the stack file does not
 list.
-A step runs only WHEN the tech stack lists that step's exact version,
-or the command text when the step is a command. IF that version or
-command text is absent, THEN stop. Do not invent a pin. Do not run
-that step.
+A step that installs a tool or runs a command runs only WHEN the tech
+stack lists that step's exact version, or the command text when the
+step is a command. IF that version or command text is absent, THEN
+stop. Do not invent a pin. Do not run that step.
+The traceability check and the owner-only list do not install a tool
+and do not run a command. Those steps stay required.
 
 1. WHEN the stack lists a framework version, a runtime version, and
    an install command, MUST scaffold the app with those pins, a

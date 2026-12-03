@@ -51,15 +51,20 @@ in this repository.
   stored MDX post as a page. IF the build does not run, THEN the
   system shall not render those pages. IF a version is absent, THEN
   the system shall not invent it.
-- `REQ-BLOG-004` added. WHEN the build in `REQ-HRN-019` runs, the
+- `REQ-BLOG-004` added. WHEN the build in `REQ-HRN-019` runs and
+  `SDD/project/tech-stack.md` lists a Markdown version, the system
+  shall provide a page that lets a reader open each stored Markdown
+  post. WHEN that build runs and that file lists an MDX version, the
   system shall provide a page that lets a reader open each stored
-  post. IF that build does not run, THEN the system shall not invent
-  that page. Which page is the home page is an open question.
+  MDX post. IF the build does not run, or that version is absent,
+  THEN the system shall not invent a page for that format. Which
+  page is the home page is an open question.
 - `REQ-BLOG-005` added. WHEN the build in `REQ-HRN-019` runs, the
   system shall record `abindran.com` as the site host in that build.
-  WHEN the owner has connected that host and its DNS, a reader who
-  opens `abindran.com` shall get the site. IF that build does not
-  run, THEN the system shall not invent a build.
+  WHEN that build has run and the owner has connected the host named
+  in `SDD/project/tech-stack.md`, the system shall serve the site at
+  `abindran.com`. IF that build does not run, THEN the system shall
+  not invent a build and shall not serve the site.
 - `REQ-BLOG-006` added. WHILE feature 001 is not `Delivered`, IF this
   PRD's `status` or the feature status file's `status` would become
   `Approved` or `Delivered`, THEN the system shall leave both
@@ -107,13 +112,15 @@ in this repository.
 
 ### REQ-BLOG-004
 
-- Given the `REQ-HRN-019` build has run and a stored post exists
+- Given the `REQ-HRN-019` build has run, a Markdown version is
+  listed, and a stored Markdown post exists
 - When a reader uses the page that build provides for opening posts
 - Then the reader can open that post
 
-- Given the `REQ-HRN-019` build does not run
-- When the site would be produced
-- Then no post page is invented
+- Given the `REQ-HRN-019` build runs and no Markdown version is
+  listed
+- When a reader looks for a Markdown post
+- Then no page for that format is invented
 
 ### REQ-BLOG-005
 
@@ -121,13 +128,14 @@ in this repository.
 - When that build is inspected
 - Then it records `abindran.com` as the site host
 
-- Given the owner has connected that host and its DNS
+- Given the `REQ-HRN-019` build has run and the owner has connected
+  the host named in the tech stack
 - When a reader opens `abindran.com`
-- Then the site is served there
+- Then the system serves the site there
 
 - Given the `REQ-HRN-019` build does not run
 - When a build would be invented
-- Then no build is invented
+- Then no build is invented and the system does not serve the site
 
 ### REQ-BLOG-006
 

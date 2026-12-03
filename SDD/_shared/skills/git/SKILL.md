@@ -48,8 +48,9 @@ NEVER open a pull request without this skill and the pull-request template.
 
 1. Before a pull request is opened, a fresh-context review MUST return
    `Pass`. Follow [review](../review/SKILL.md). The verdict in the
-   feature status file MUST be `Pass`. Follow
-   [status](../../templates/status.md).
+   feature status file MUST be `Pass`. WHEN the branch includes more
+   than one feature status file, each of those files MUST record
+   `Pass`. Follow [status](../../templates/status.md).
 2. Check the branch name against [Branch](#branch).
 3. Run the lint and tests named in
    [the tech stack](../../../project/tech-stack.md). Follow
