@@ -92,6 +92,22 @@ Nit: Round 3 cites lines this PRD no longer uses for those claims. `SDD/_shared/
 
 Verdict: Changes needed
 
+### Round 5 (2026-12-03)
+
+Should-fix: `SDD/prd/002-blog/prd.md:47` (REQ-BLOG-003) renders a stored Markdown or MDX post only when that format's version is pinned and the `REQ-HRN-019` build runs. Otherwise it does not render the page. `SDD/prd/002-blog/prd.md:54` (REQ-BLOG-004) requires a page that lets a reader open each stored post whenever that build runs, with no version clause. The scenario at `SDD/prd/002-blog/prd.md:110` has a stored post and no version. `SDD/prd/002-blog/prd.md:35` says every stored post is published. `SDD/project/glossary.md:8` defines a post as stored Markdown or MDX, and `SDD/project/glossary.md:9` defines a page as HTML from the build. `SDD/project/tech-stack.md:30`, `SDD/project/tech-stack.md:31`, and `SDD/project/tech-stack.md:56` are separate lines. A pinned build command and an unpinned Markdown version makes the build run, leaves the stored post with no page, and still requires a reader to open it.
+
+Should-fix: `SDD/prd/002-blog/prd.md:59` (REQ-BLOG-005) records `abindran.com` as the site host in the build. `SDD/prd/002-blog/prd.md:60` then says the owner connects that host. `SDD/project/glossary.md:7` defines `abindran.com` as the domain. `SDD/project/tech-stack.md:55` leaves Host unpinned, and `SDD/project/tech-stack.md:58` already sets the domain. `SDD/prd/001-harness/prd.md:360` connects the host recorded in the tech stack, which is the provider, and `SDD/prd/001-harness/prd.md:362` keeps Namecheap DNS for that provider owner-only.
+
+Should-fix: `SDD/prd/002-blog/prd.md:60` (REQ-BLOG-005) says that once the owner has connected the host and its DNS, a reader gets the site. That sentence does not require the `REQ-HRN-019` build to have run. `SDD/prd/002-blog/prd.md:62` forbids inventing a build when that build does not run. `SDD/project/glossary.md:6` defines the site as the static pages, and `SDD/project/glossary.md:9` defines a page as HTML from the build. `SDD/project/tech-stack.md:56` leaves the build command unpinned, so the no-build branch is this stack. The scenario at `SDD/prd/002-blog/prd.md:124` serves the site after DNS connection and does not include a build.
+
+Nit: `SDD/prd/002-blog/prd.md:61` says a reader shall get the site. `SDD/_shared/requirements-format.md:16` writes the event-driven form as "the system shall".
+
+Nit: `SDD/prd/002-blog/prd.md:26` says serving a page does not wait on a server to render it. No `REQ-BLOG` ID states that outcome.
+
+Nit: Round 4 cites lines this PRD no longer uses for those claims. `SDD/prd/002-blog/prd.md:52` is inside REQ-BLOG-003. REQ-BLOG-004 starts at `SDD/prd/002-blog/prd.md:54`. `SDD/prd/002-blog/prd.md:55` is inside REQ-BLOG-004. REQ-BLOG-005 starts at `SDD/prd/002-blog/prd.md:58`. `SDD/prd/002-blog/prd.md:41` does not forbid the build. `SDD/prd/002-blog/prd.md:43` says this requirement does not stop `REQ-HRN-019`. `SDD/prd/002-blog/prd.md:111` is the post-opening scenario. `SDD/prd/002-blog/prd.md:63` is REQ-BLOG-006.
+
+Verdict: Changes needed
+
 ## Validation
 
 Each check is one of `local`, `CI`, `unavailable`, or `not applicable`.
