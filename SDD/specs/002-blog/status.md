@@ -140,6 +140,24 @@ Nit: Round 6 cites lines this PRD no longer uses for those claims. `SDD/prd/002-
 
 Verdict: Changes needed
 
+### Round 8 (2026-12-03)
+
+Should-fix: `SDD/prd/002-blog/prd.md:40` (REQ-BLOG-001) uses the listed Astro version when the `REQ-HRN-019` build runs. `SDD/prd/002-blog/prd.md:43` does not invent an Astro version, and `SDD/prd/002-blog/prd.md:44` says `REQ-HRN-019` shall not run a command that invokes Astro. The scenario at `SDD/prd/002-blog/prd.md:88` says that command does not run. `SDD/_shared/skills/bootstrap-harness/SKILL.md:54` builds whenever a build command is listed and has no clause for an unversioned tool. `SDD/_shared/skills/bootstrap-harness/SKILL.md:17` stops a command step only when its command text is absent. `SDD/prd/001-harness/prd.md:136` (REQ-HRN-019) does not run a command that would invoke a tool whose exact version is not listed. `SDD/project/tech-stack.md:23` leaves Astro's version unpinned, and `SDD/project/tech-stack.md:57` leaves the build command unpinned. A listed build command that invokes Astro makes the skill build and this requirement refuse the run.
+
+Should-fix: `SDD/prd/002-blog/prd.md:46` (REQ-BLOG-002) requires Shankaranaarayanan as the only author on every built page. The scenario at `SDD/prd/002-blog/prd.md:94` views a built page, and `SDD/prd/002-blog/prd.md:95` accepts that page. A build with the name on one page and absent from the others meets the scenario.
+
+Nit: `SDD/prd/002-blog/prd.md:64` says which page is the home page is an open question, inside REQ-BLOG-004. That sentence is not an EARS form. The same question is `SDD/prd/002-blog/prd.md:191`.
+
+Nit: `SDD/prd/002-blog/prd.md:25` says serving a page does not wait on a server to render it. No `REQ-BLOG` ID states that outcome.
+
+Nit: `SDD/prd/002-blog/prd.md:66` records `abindran.com` as the site host. `SDD/project/glossary.md:7` defines that name as the domain. `SDD/project/tech-stack.md:59` already sets the domain. `SDD/project/tech-stack.md:56` leaves Host unpinned. `SDD/prd/002-blog/prd.md:67` then connects the host named in the tech stack, which is that provider line.
+
+Nit: `SDD/prd/002-blog/prd.md:54` (REQ-BLOG-003) says that when a version is absent the system shall not invent it, and that sentence does not mention a page. The scenario at `SDD/prd/002-blog/prd.md:106` says no Markdown page is rendered. That page outcome is `SDD/prd/002-blog/prd.md:61` (REQ-BLOG-004). The no-render sentence at `SDD/prd/002-blog/prd.md:52` applies when the build does not run. The scenario at `SDD/prd/002-blog/prd.md:104` starts from an absent Markdown version while a build would run.
+
+Nit: Round 7 cites lines that now hold a different sentence. `SDD/prd/002-blog/prd.md:44` now says `REQ-HRN-019` shall not run a command that invokes Astro. The "does not run" words are `SDD/prd/002-blog/prd.md:89`. `SDD/prd/001-harness/prd.md:132` is REQ-HRN-018. REQ-HRN-019 starts at `SDD/prd/001-harness/prd.md:134`. The unversioned-tool sentence is `SDD/prd/001-harness/prd.md:136`. `SDD/prd/002-blog/prd.md:52` is the MDX render sentence. The build-does-not-run sentence continues at `SDD/prd/002-blog/prd.md:53`, and the scenario is `SDD/prd/002-blog/prd.md:118`. `SDD/prd/002-blog/prd.md:53` says the system shall not render those pages. The absent-version sentence is `SDD/prd/002-blog/prd.md:54`. `SDD/prd/002-blog/prd.md:105` and `SDD/prd/002-blog/prd.md:115` are When lines. The page Thens start at `SDD/prd/002-blog/prd.md:106` and `SDD/prd/002-blog/prd.md:116`. `SDD/prd/002-blog/prd.md:186` is the dark-mode question. The home-page question is `SDD/prd/002-blog/prd.md:191`.
+
+Verdict: Changes needed
+
 ## Validation
 
 Each check is one of `local`, `CI`, `unavailable`, or `not applicable`.
