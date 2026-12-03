@@ -47,6 +47,28 @@ Nit: `SDD/prd/001-harness/prd.md:60` uses BEFORE and AFTER. `SDD/_shared/require
 
 Verdict: Changes needed
 
+### Round 2 (2026-12-03)
+
+Blocker: `SDD/_shared/skills/bootstrap-harness/SKILL.md:39` requires a build of the static output named in the stack. `SDD/project/tech-stack.md:21` names a static site, and `SDD/project/tech-stack.md:58` leaves the build command unpinned. `SDD/prd/001-harness/prd.md:113` (REQ-HRN-019) requires that build only when the stack names a build command, and otherwise forbids inventing one. `SDD/_shared/skills/bootstrap-harness/SKILL.md:16` stops a step when its exact version is absent. A build command is not a version, so that stop rule leaves step 10 in force. The skill and REQ-HRN-019 assign different actions for this stack.
+
+Blocker: `SDD/prd/001-harness/prd.md:86` (REQ-HRN-011) fails the traceability check when a diff changes a file outside `SDD/` while more than one feature is `Approved` and not `Delivered` and one of those spec directories is absent. When those directories are present, `SDD/prd/001-harness/prd.md:83` checks each such `Approved` feature, and `SDD/prd/001-harness/prd.md:91` (REQ-HRN-012) fails a checked feature that has a live requirement and no test. `SDD/prd/001-harness/prd.md:70` (REQ-HRN-009) makes the PRD the live source while `status` is `Approved`. `SDD/prd/002-blog/prd.md:35` allows that PRD to be approved before feature 001 is `Delivered` and withholds blog implementation until feature 001 is `Delivered`. In that window the harness implementation fails on feature 002, and feature 002 cannot add the missing tests until feature 001 is already `Delivered`.
+
+Should-fix: `SDD/prd/001-harness/prd.md:51` (REQ-HRN-004) requires commit-time checks when the stack names lint and format checks, and the next sentence applies when it names none. `SDD/prd/001-harness/prd.md:55` (REQ-HRN-005) requires unit tests when the stack names unit tests and a coverage threshold, and the next sentence applies when it names neither. A stack that names one side of either pair matches no sentence.
+
+Should-fix: `SDD/prd/001-harness/prd.md:51` (REQ-HRN-004) runs lint and format when a commit is created and the stack names those checks. `SDD/_shared/skills/bootstrap-harness/SKILL.md:25` adds the hook only when the stack names a pre-commit hook. `SDD/project/tech-stack.md:44` has a Lint section and no pre-commit entry, so a later lint pin still does not make the skill run those checks at commit time.
+
+Should-fix: `SDD/prd/001-harness/prd.md:83` requires the check to include every `Delivered` feature and every `Approved` feature whose spec directory is in the diff. The qualifier sits on the second group only. A reader can also attach it to `Delivered` features. `SDD/prd/001-harness/prd.md:84` gives the absent-directory rule for a single `Approved` feature and leaves `Delivered` features unqualified.
+
+Should-fix: Acceptance scenarios omit branches the requirement text requires. `SDD/prd/001-harness/prd.md:225` covers a diff where every feature is `Draft`, and `SDD/prd/001-harness/prd.md:230` covers exactly one `Approved` feature. `SDD/prd/001-harness/prd.md:83` also requires checking every `Delivered` feature, and `SDD/prd/001-harness/prd.md:86` requires a failure when more than one `Approved` feature is missing its spec directory from the diff. `SDD/prd/001-harness/prd.md:258` covers a feature that is not `Delivered` and has no spec. `SDD/prd/001-harness/prd.md:101` also requires a failure when a `Delivered` feature has no spec.
+
+Should-fix: `SDD/_shared/templates/spec.md:2` carries `status`. `SDD/_shared/workflow.md:75` sets `status` to `Delivered` in the same step that updates the spec. `SDD/prd/001-harness/prd.md:65` (REQ-HRN-008) compares the feature status file with the PRD only. The spec front matter can differ from both and the check still passes.
+
+Nit: `SDD/_shared/requirements-format.md:30` lists Requirements, Out of scope, and Open questions for a requirements document. `SDD/_shared/templates/spec.md:11` uses those headings. `SDD/_shared/templates/prd.md:16` uses Changes, and `SDD/_shared/workflow.md:66` keeps proposed behavior in that Changes section. The format doc does not say the section list is for the spec.
+
+Nit: Round 1 in this file cites lines whose current text is the revised rule. `SDD/_shared/skills/bootstrap-harness/SKILL.md:17` is the stop rule. `SDD/prd/001-harness/prd.md:82` is REQ-HRN-011. `SDD/_shared/traceability.md:4` is the `@REQ-...` tag on an end-to-end test.
+
+Verdict: Changes needed
+
 ## Validation
 
 Each check is one of `local`, `CI`, `unavailable`, or `not applicable`.

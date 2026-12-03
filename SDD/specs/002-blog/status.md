@@ -43,6 +43,20 @@ Nit: `SDD/prd/002-blog/prd.md:31` places tests in the same non-goal as tool pins
 
 Verdict: Changes needed
 
+### Round 2 (2026-12-03)
+
+Blocker: `SDD/prd/002-blog/prd.md:35` allows this PRD to be approved before feature 001 is `Delivered` and forbids implementing the blog until feature 001 is `Delivered`. After that approval, `SDD/prd/001-harness/prd.md:70` treats `REQ-BLOG-001` through `REQ-BLOG-005` as live. A harness diff that changes a file outside `SDD/` then fails `SDD/prd/001-harness/prd.md:86` when `SDD/specs/002-blog/` is absent, and fails `SDD/prd/001-harness/prd.md:91` when that directory is present and those live requirements have no tests. Those tests wait until feature 001 is `Delivered`.
+
+Should-fix: `SDD/prd/002-blog/prd.md:40` (REQ-BLOG-001) requires a static site built with Astro at the version pinned in the tech stack. `SDD/project/tech-stack.md:22` leaves that version unpinned. The scenario at `SDD/prd/002-blog/prd.md:55` assumes the pin is present. `SDD/prd/001-harness/prd.md:116` (REQ-HRN-020) forbids inventing the pin. The open questions in this PRD do not ask which Astro version to pin.
+
+Should-fix: `SDD/prd/002-blog/prd.md:44` (REQ-BLOG-003) requires rendering a post written in Markdown or MDX. The scenario at `SDD/prd/002-blog/prd.md:69` is one Given for both formats, so a Markdown-only build satisfies it. `SDD/project/tech-stack.md:77` lists Markdown and MDX.
+
+Nit: `SDD/prd/002-blog/prd.md:46` (REQ-BLOG-004) covers each published post. `SDD/project/glossary.md:8` defines a post as writing stored as Markdown or MDX. This PRD states no rule for a stored post that is unpublished, while `SDD/prd/002-blog/prd.md:44` gives every stored post a page.
+
+Nit: Round 1 in this file cites `SDD/prd/002-blog/prd.md:37`, `SDD/prd/002-blog/prd.md:50`, and `SDD/prd/002-blog/prd.md:11` for wording this PRD no longer uses. The current Astro scenario is `SDD/prd/002-blog/prd.md:55`. The current author rule is `SDD/prd/002-blog/prd.md:42`.
+
+Verdict: Changes needed
+
 ## Validation
 
 Each check is one of `local`, `CI`, `unavailable`, or `not applicable`.
