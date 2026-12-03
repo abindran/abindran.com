@@ -31,7 +31,15 @@ No approvals.
 
 ## Findings
 
-None yet.
+Should-fix: `SDD/prd/002-blog/prd.md:37` (REQ-BLOG-001) requires a static site built with Astro at the pinned version. The scenario at `SDD/prd/002-blog/prd.md:50` accepts any static output. A build that does not use Astro meets the scenario.
+
+Should-fix: `SDD/prd/002-blog/prd.md:39` (REQ-BLOG-002) and the scenario at `SDD/prd/002-blog/prd.md:56` require a reader to find that the only author is Shankaranaarayanan. No requirement states where that name is shown. `SDD/prd/002-blog/prd.md:91` leaves the About page undecided, including neither an About page nor a portfolio page.
+
+Nit: `SDD/prd/002-blog/prd.md:11` calls the blog fast. Goals, non-goals, and requirements state no speed outcome.
+
+Nit: `SDD/prd/002-blog/prd.md:31` places tests in the same non-goal as tool pins, lint, and CI. Feature 001 owns the runner. Each `REQ-BLOG` ID still needs its own test under `SDD/_shared/traceability.md:6`.
+
+Verdict: Changes needed
 
 ## Validation
 
