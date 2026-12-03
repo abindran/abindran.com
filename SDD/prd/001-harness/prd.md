@@ -49,13 +49,17 @@ makes that harness feature 001.
 - `REQ-HRN-003` added. WHEN lint or format runs, the system shall
   fail on any warning.
 - `REQ-HRN-004` added. WHEN a commit is created and
-  `SDD/project/tech-stack.md` names lint and format checks, the
-  system shall run those checks. IF that file names none, THEN the
-  system shall not invent them.
+  `SDD/project/tech-stack.md` names a lint check, the system shall
+  run that check. WHEN a commit is created and that file names a
+  format check, the system shall run that check. IF that file names
+  no lint check, THEN the system shall not invent one. IF that file
+  names no format check, THEN the system shall not invent one.
 - `REQ-HRN-005` added. WHEN `SDD/project/tech-stack.md` names unit
-  tests and a coverage threshold, the system shall run those tests
-  and shall enforce that threshold. IF it names neither, THEN the
-  system shall not invent them.
+  tests, the system shall run those tests. WHEN it names a coverage
+  threshold, the system shall enforce that threshold on that run. IF
+  it names no unit tests, THEN the system shall not invent them. IF
+  it names unit tests and no coverage threshold, THEN the system
+  shall run the tests and shall not invent a threshold.
 - `REQ-HRN-006` added. WHEN `SDD/project/tech-stack.md` names
   integration tests or an end-to-end runner, the system shall run
   those checks. IF that file names neither, THEN the system shall
@@ -64,7 +68,9 @@ makes that harness feature 001.
   reads every feature PRD under `SDD/prd/`.
 - `REQ-HRN-008` added. The system shall fail the traceability check
   WHEN a feature status file's `status` differs from that feature
-  PRD's `status`.
+  PRD's `status`. WHEN a feature is `Delivered`, the system shall
+  fail the traceability check IF its spec's `status` is not
+  `Delivered`.
 - `REQ-HRN-009` added. WHILE a feature `status` is `Draft` or
   `Ready`, the system shall not treat that feature's requirement IDs
   as live. WHILE a feature `status` is `Approved`, the system shall
@@ -79,15 +85,18 @@ makes that harness feature 001.
   the superseding feature is not `Delivered`, the system shall keep
   the other feature's spec as a live source IF that other feature is
   `Delivered`.
-- `REQ-HRN-011` added. WHEN a diff changes a file outside `SDD/`, the
-  system shall check every `Delivered` feature and every `Approved`
-  feature whose `SDD/specs/<feature>/` is in the diff. IF exactly one
-  feature is `Approved` and not `Delivered`, THEN the system shall
-  check it even when its spec directory is not in the diff. IF more
-  than one feature is `Approved` and not `Delivered` and one of those
-  spec directories is not in the diff, THEN the system shall fail
-  the check for that feature. The system shall not fail a `Draft` or
-  `Ready` feature because its spec directory is absent.
+- `REQ-HRN-011` added. WHEN a diff changes a file outside `SDD/`,
+  the system shall check every `Delivered` feature, whether or not
+  its spec directory is in the diff. The system shall check an
+  `Approved` feature that is not `Delivered` WHEN its
+  `SDD/specs/<feature>/` is in the diff. IF exactly one feature is
+  `Approved` and not `Delivered`, THEN the system shall check it
+  even when its spec directory is not in the diff. IF more than one
+  feature is `Approved` and not `Delivered` and one of those spec
+  directories is not in the diff, THEN the system shall fail the
+  check for that feature. The system shall not check a `Draft` or
+  `Ready` feature on that diff, and it shall not fail one for a
+  missing test.
 - `REQ-HRN-012` added. WHEN a checked feature has a live requirement
   with no test, the system shall fail the traceability check.
 - `REQ-HRN-013` added. WHEN a diff changes only files under `SDD/`,
@@ -147,13 +156,17 @@ makes that harness feature 001.
 
 ### REQ-HRN-004
 
-- Given lint and format commands in the tech stack
+- Given a lint check and no format check in the tech stack
 - When a commit is created
-- Then those checks run
+- Then the lint check runs and no format check is invented
 
-- Given no lint or format command in the tech stack
+- Given a format check and no lint check in the tech stack
 - When a commit is created
-- Then no lint or format command is invented
+- Then the format check runs and no lint check is invented
+
+- Given no lint check and no format check in the tech stack
+- When a commit is created
+- Then no lint check is invented and no format check is invented
 
 ### REQ-HRN-005
 
@@ -161,7 +174,11 @@ makes that harness feature 001.
 - When unit tests run
 - Then a run below that threshold fails
 
-- Given neither unit tests nor a coverage threshold in the tech stack
+- Given unit tests and no coverage threshold in the tech stack
+- When unit tests run
+- Then the tests run and no threshold is invented
+
+- Given no unit tests in the tech stack
 - When the harness step runs
 - Then no unit-test run is invented
 
@@ -188,6 +205,10 @@ makes that harness feature 001.
 ### REQ-HRN-008
 
 - Given a feature whose status file `status` differs from its PRD
+- When the traceability check runs
+- Then the check fails
+
+- Given a `Delivered` feature whose spec `status` is not `Delivered`
 - When the traceability check runs
 - Then the check fails
 
@@ -225,13 +246,25 @@ makes that harness feature 001.
 - Given a diff that changes a file outside `SDD/` and every feature
   is `Draft`
 - When the traceability check runs
-- Then a `Draft` feature does not fail for an absent spec directory
+- Then a `Draft` feature is not checked and does not fail for a
+  missing test
+
+- Given a diff that changes a file outside `SDD/` and a `Delivered`
+  feature whose spec directory is absent from the diff
+- When the traceability check runs
+- Then that `Delivered` feature is checked
 
 - Given a diff that changes a file outside `SDD/` and exactly one
   feature that is `Approved` and not `Delivered`
 - When the traceability check runs
 - Then that feature is checked even if its spec directory is absent
   from the diff
+
+- Given a diff that changes a file outside `SDD/` and two features
+  that are `Approved` and not `Delivered`, one of whose spec
+  directories is absent from the diff
+- When the traceability check runs
+- Then the check fails for the feature whose spec directory is absent
 
 ### REQ-HRN-012
 
@@ -257,6 +290,10 @@ makes that harness feature 001.
 - Given a feature that is not `Delivered` and has no spec
 - When the traceability check runs
 - Then the check does not fail for the missing spec
+
+- Given a `Delivered` feature with no spec
+- When the traceability check runs
+- Then the check fails
 
 ### REQ-HRN-016
 

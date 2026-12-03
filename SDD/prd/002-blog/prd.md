@@ -32,19 +32,24 @@ in this repository.
 - The test runner, linters, tool pins, and CI. Feature 001 owns
   those. Tests for this feature's live requirement IDs ship with
   this feature's implementation.
-- Implementing the site before this PRD is approved and feature 001
-  is Delivered.
+- Unpublished posts. Every stored post is published.
+- Approving or implementing this PRD before feature 001 is
+  `Delivered`. This PRD's `status` MUST stay `Draft` or `Ready`
+  until feature 001 is `Delivered`.
 
 ## Changes
 
-- `REQ-BLOG-001` added. The system shall build a static site with
-  Astro at the version pinned in `SDD/project/tech-stack.md`.
+- `REQ-BLOG-001` added. WHEN `SDD/project/tech-stack.md` pins an
+  Astro version, the system shall build a static site with that
+  version. IF that file pins no Astro version, THEN the system shall
+  not invent one and shall not build the site.
 - `REQ-BLOG-002` added. The system shall show Shankaranaarayanan as
   the only author on every built page.
-- `REQ-BLOG-003` added. The system shall render a post written in
-  Markdown or MDX as a page.
+- `REQ-BLOG-003` added. The system shall render a stored Markdown
+  post as a page. The system shall render a stored MDX post as a
+  page.
 - `REQ-BLOG-004` added. The system shall let a reader open each
-  published post from the site.
+  stored post from the site.
 - `REQ-BLOG-005` added. WHEN the site is published, the system shall
   serve it at `abindran.com`.
 
@@ -52,10 +57,13 @@ in this repository.
 
 ### REQ-BLOG-001
 
-- Given the Astro version pinned in the tech stack
+- Given an Astro version pinned in the tech stack
 - When the site is built
-- Then the build uses that Astro version and the output is static
-  files
+- Then the build uses that version and the output is static files
+
+- Given no Astro version pinned in the tech stack
+- When a build would run
+- Then no version is invented and the site is not built
 
 ### REQ-BLOG-002
 
@@ -65,13 +73,17 @@ in this repository.
 
 ### REQ-BLOG-003
 
-- Given a post stored as Markdown or MDX
+- Given a stored Markdown post
+- When the site is built
+- Then that post has its own page
+
+- Given a stored MDX post
 - When the site is built
 - Then that post has its own page
 
 ### REQ-BLOG-004
 
-- Given a published post
+- Given a stored post
 - When a reader uses the site
 - Then the reader can open that post
 

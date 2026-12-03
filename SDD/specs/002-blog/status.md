@@ -12,8 +12,9 @@ File: `SDD/specs/002-blog/status.md`.
 
 Current phase: PRD
 
-No spec, plan, or tasks. Those gates have not started. Implementation
-waits until this PRD is approved and feature 001 is Delivered.
+No spec, plan, or tasks. Those gates have not started. This PRD's
+`status` MUST stay `Draft` or `Ready` until feature 001 is
+`Delivered`. Implementation waits until that approval.
 
 ## Approvals
 

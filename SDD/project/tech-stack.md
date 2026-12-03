@@ -42,9 +42,11 @@ Not pinned.
 
 ## Lint
 
-Not pinned. A future pin must satisfy
-[the constitution](constitution.md) and the comment rule in
-`SDD/AI_ROOT.md`.
+- Linter: not pinned.
+- Formatter: not pinned.
+- A future pin must satisfy
+  [the constitution](constitution.md) and the comment rule in
+  `SDD/AI_ROOT.md`.
 
 ## CI and host
 
