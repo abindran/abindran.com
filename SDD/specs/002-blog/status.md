@@ -12,9 +12,11 @@ File: `SDD/specs/002-blog/status.md`.
 
 Current phase: PRD
 
-No spec, plan, or tasks. Those gates have not started. This PRD's
-`status` MUST stay `Draft` or `Ready` until feature 001 is
-`Delivered`. Implementation waits until that approval.
+No spec, plan, or tasks. Those gates have not started. `REQ-BLOG-006`
+keeps this PRD at `Draft` or `Ready` until feature 001 is
+`Delivered`. The owner command that can approve it after that is
+`Approved 002 PRD`. No approval exists. Implementation waits until
+that approval.
 
 ## Approvals
 

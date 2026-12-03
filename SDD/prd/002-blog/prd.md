@@ -29,41 +29,52 @@ in this repository.
 
 - A second author, accounts, or a database.
 - Search, pagination, and post series.
-- The test runner, linters, tool pins, and CI. Feature 001 owns
+- Lint checks, format checks, tool pins, and CI. Feature 001 owns
   those. Tests for this feature's live requirement IDs ship with
   this feature's implementation.
 - Unpublished posts. Every stored post is published.
-- Approving or implementing this PRD before feature 001 is
-  `Delivered`. This PRD's `status` MUST stay `Draft` or `Ready`
-  until feature 001 is `Delivered`.
 
 ## Changes
 
 - `REQ-BLOG-001` added. WHEN `SDD/project/tech-stack.md` pins an
-  Astro version, the system shall build a static site with that
-  version. IF that file pins no Astro version, THEN the system shall
-  not invent one and shall not build the site.
+  Astro version and names a build command, the system shall use that
+  Astro version for the static build in `REQ-HRN-019`. IF either pin
+  is missing, THEN the system shall not invent it and shall not
+  build the site.
 - `REQ-BLOG-002` added. The system shall show Shankaranaarayanan as
   the only author on every built page.
-- `REQ-BLOG-003` added. The system shall render a stored Markdown
-  post as a page. The system shall render a stored MDX post as a
-  page.
-- `REQ-BLOG-004` added. The system shall let a reader open each
-  stored post from the site.
-- `REQ-BLOG-005` added. WHEN the site is published, the system shall
-  serve it at `abindran.com`.
+- `REQ-BLOG-003` added. WHEN `SDD/project/tech-stack.md` pins a
+  Markdown version, the system shall render a stored Markdown post
+  as a page. WHEN that file pins an MDX version, the system shall
+  render a stored MDX post as a page. IF it pins no Markdown
+  version, THEN the system shall not invent one. IF it pins no MDX
+  version, THEN the system shall not invent one.
+- `REQ-BLOG-004` added. The system shall provide a page that lets a
+  reader open each stored post. Which page is the home page is an
+  open question.
+- `REQ-BLOG-005` added. The system shall record `abindran.com` as the
+  site host in the build. WHEN the owner has connected that host and
+  its DNS, a reader who opens `abindran.com` shall get the site.
+- `REQ-BLOG-006` added. WHILE feature 001 is not `Delivered`, IF this
+  PRD's `status` would become `Approved` or `Delivered`, THEN the
+  system shall leave that `status` unchanged.
 
 ## Acceptance
 
 ### REQ-BLOG-001
 
-- Given an Astro version pinned in the tech stack
-- When the site is built
-- Then the build uses that version and the output is static files
+- Given an Astro version and a build command in the tech stack
+- When that build command runs
+- Then the build uses that Astro version and the output is static
+  files
 
-- Given no Astro version pinned in the tech stack
+- Given no Astro version in the tech stack
 - When a build would run
-- Then no version is invented and the site is not built
+- Then no Astro version is invented and the site is not built
+
+- Given an Astro version and no build command in the tech stack
+- When a build would run
+- Then no build command is invented and the site is not built
 
 ### REQ-BLOG-002
 
@@ -73,25 +84,44 @@ in this repository.
 
 ### REQ-BLOG-003
 
-- Given a stored Markdown post
+- Given a pinned Markdown version and a stored Markdown post
 - When the site is built
 - Then that post has its own page
 
-- Given a stored MDX post
+- Given no pinned Markdown version
+- When a build would run
+- Then no Markdown version is invented
+
+- Given a pinned MDX version and a stored MDX post
 - When the site is built
 - Then that post has its own page
+
+- Given no pinned MDX version
+- When a build would run
+- Then no MDX version is invented
 
 ### REQ-BLOG-004
 
 - Given a stored post
-- When a reader uses the site
+- When a reader uses the page the site provides for opening posts
 - Then the reader can open that post
 
 ### REQ-BLOG-005
 
-- Given the site is published
+- Given a production build
+- When the build is inspected
+- Then it records `abindran.com` as the site host
+
+- Given the owner has connected that host and its DNS
 - When a reader opens `abindran.com`
 - Then the site is served there
+
+### REQ-BLOG-006
+
+- Given feature 001 is not `Delivered` and this PRD is `Draft` or
+  `Ready`
+- When an approval would set this PRD to `Approved`
+- Then the `status` stays unchanged
 
 ## Owner-only
 

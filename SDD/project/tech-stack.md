@@ -10,7 +10,7 @@ The owner named the product. These lines are not version pins.
 
 - A static site.
 - Astro. Version: not pinned.
-- Posts in Markdown and MDX. Versions: not pinned.
+- Posts in Markdown and MDX. See Content for versions.
 - Published at `abindran.com`.
 
 ## Runtime
@@ -27,7 +27,8 @@ Not pinned.
 
 ## Content
 
-Markdown and MDX. Versions: not pinned.
+- Markdown. Version: not pinned.
+- MDX. Version: not pinned.
 
 ## UI
 
@@ -35,22 +36,22 @@ Not pinned.
 
 ## Tests
 
-- Unit test runner: not pinned.
+- Unit tests: not pinned.
 - Coverage threshold: not pinned.
 - Integration tests: not pinned.
 - End-to-end runner: not pinned.
 
 ## Lint
 
-- Linter: not pinned.
-- Formatter: not pinned.
+- Lint check: not pinned.
+- Format check: not pinned.
 - A future pin must satisfy
   [the constitution](constitution.md) and the comment rule in
   `SDD/AI_ROOT.md`.
 
 ## CI and host
 
-- CI provider: not pinned.
+- CI checks: not pinned.
 - Host: not pinned.
 - Build command: not pinned.
 - Install command: not pinned.
