@@ -156,6 +156,26 @@ Nit: `SDD/prd/002-blog/prd.md:54` (REQ-BLOG-003) says that when a version is abs
 
 Nit: Round 7 cites lines that now hold a different sentence. `SDD/prd/002-blog/prd.md:44` now says `REQ-HRN-019` shall not run a command that invokes Astro. The "does not run" words are `SDD/prd/002-blog/prd.md:89`. `SDD/prd/001-harness/prd.md:132` is REQ-HRN-018. REQ-HRN-019 starts at `SDD/prd/001-harness/prd.md:134`. The unversioned-tool sentence is `SDD/prd/001-harness/prd.md:136`. `SDD/prd/002-blog/prd.md:52` is the MDX render sentence. The build-does-not-run sentence continues at `SDD/prd/002-blog/prd.md:53`, and the scenario is `SDD/prd/002-blog/prd.md:118`. `SDD/prd/002-blog/prd.md:53` says the system shall not render those pages. The absent-version sentence is `SDD/prd/002-blog/prd.md:54`. `SDD/prd/002-blog/prd.md:105` and `SDD/prd/002-blog/prd.md:115` are When lines. The page Thens start at `SDD/prd/002-blog/prd.md:106` and `SDD/prd/002-blog/prd.md:116`. `SDD/prd/002-blog/prd.md:186` is the dark-mode question. The home-page question is `SDD/prd/002-blog/prd.md:191`.
 
+### Round 9 (2026-12-03)
+
+Should-fix: `SDD/project/tech-stack.md:3` allows a run when the command text is listed. `SDD/_shared/skills/bootstrap-harness/SKILL.md:17` runs a command step when that text is listed, and `SDD/_shared/skills/bootstrap-harness/SKILL.md:19` stops that step only when the text is absent. `SDD/prd/002-blog/prd.md:43` (REQ-BLOG-001) does not invent an Astro version, and `SDD/prd/002-blog/prd.md:44` says `REQ-HRN-019` shall not run a command that invokes Astro. `SDD/_shared/skills/bootstrap-harness/SKILL.md:56` requires the build when a build command is listed, and `SDD/_shared/skills/bootstrap-harness/SKILL.md:57` forbids that command when it would invoke an unversioned tool. `SDD/project/tech-stack.md:23` leaves Astro's version unpinned. A listed build command that invokes Astro is allowed by the tech stack and the skill preamble, and this requirement refuses the run.
+
+Should-fix: `SDD/project/tech-stack.md:9` says the recorded-intent lines are not version pins. `SDD/project/tech-stack.md:12` is `Astro. Version: not pinned`. `SDD/project/tech-stack.md:23` is `Framework: Astro. Version: not pinned`. `SDD/prd/002-blog/prd.md:41` (REQ-BLOG-001) uses an Astro version and does not say which line. `SDD/prd/001-harness/prd.md:40` (REQ-HRN-001) uses the framework version. Pinning only the framework line can leave this requirement on the absent branch. Pinning only the recorded-intent line can satisfy this requirement and not REQ-HRN-001, because `SDD/project/tech-stack.md:9` says that line is not a pin.
+
+Should-fix: `SDD/prd/002-blog/prd.md:46` (REQ-BLOG-002) requires Shankaranaarayanan as the only author on every built page. `SDD/prd/002-blog/prd.md:94` views one built page, and `SDD/prd/002-blog/prd.md:95` accepts that page. `SDD/prd/002-blog/prd.md:57` (REQ-BLOG-004) requires a page that lets a reader open each stored Markdown post. `SDD/prd/002-blog/prd.md:125` has one stored post, and `SDD/prd/002-blog/prd.md:127` opens that post. The MDX scenario at `SDD/prd/002-blog/prd.md:135` is one stored post.
+
+Should-fix: `SDD/prd/002-blog/prd.md:66` (REQ-BLOG-005) records `abindran.com` as the site host. `SDD/project/glossary.md:7` defines that name as the domain. `SDD/project/tech-stack.md:59` sets the domain. `SDD/project/tech-stack.md:56` leaves Host unpinned. `SDD/prd/002-blog/prd.md:67` then connects the host named in the tech stack, which is that provider line, and `SDD/prd/002-blog/prd.md:68` sets that host's DNS.
+
+Should-fix: `SDD/prd/002-blog/prd.md:24` says posts live in the repository as Markdown or MDX. `SDD/prd/002-blog/prd.md:12` says the author edits the blog in this repository. No `REQ-BLOG` ID states that the post file is in the repository. `SDD/project/glossary.md:8` defines a post as stored Markdown or MDX and does not say where. `SDD/prd/002-blog/prd.md:50` renders a stored Markdown post.
+
+Nit: `SDD/prd/002-blog/prd.md:64` says which page is the home page is an open question, inside REQ-BLOG-004. That sentence is not an EARS form. The same question is `SDD/prd/002-blog/prd.md:191`.
+
+Nit: `SDD/prd/002-blog/prd.md:25` says serving a page does not wait on a server to render it. No `REQ-BLOG` ID states that outcome.
+
+Nit: `SDD/prd/002-blog/prd.md:54` (REQ-BLOG-003) says that when a version is absent the system shall not invent it, and that sentence does not mention a page. `SDD/prd/002-blog/prd.md:106` says no Markdown page is rendered. That page outcome is `SDD/prd/002-blog/prd.md:61` (REQ-BLOG-004). `SDD/prd/002-blog/prd.md:53` withholds pages when the build does not run. `SDD/prd/002-blog/prd.md:105` starts from a build that would run.
+
+Nit: Round 8 cites `SDD/_shared/skills/bootstrap-harness/SKILL.md:54` as the build. That line is the CI stop. The build step is `SDD/_shared/skills/bootstrap-harness/SKILL.md:56`, and `SDD/_shared/skills/bootstrap-harness/SKILL.md:57` now stops a command that would invoke an unversioned tool.
+
 Verdict: Changes needed
 
 ## Validation
