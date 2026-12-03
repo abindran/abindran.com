@@ -124,6 +124,22 @@ Nit: Round 5 cites lines this PRD no longer uses for those claims. `SDD/prd/002-
 
 Verdict: Changes needed
 
+### Round 7 (2026-12-03)
+
+Should-fix: `SDD/prd/002-blog/prd.md:43` (REQ-BLOG-001) does not invent an Astro version when none is listed, and `SDD/prd/002-blog/prd.md:44` says this requirement does not stop `REQ-HRN-019`. The scenario at `SDD/prd/002-blog/prd.md:88` also says Astro is not invoked. `SDD/prd/001-harness/prd.md:132` (REQ-HRN-019) builds with the listed command and does not invoke a tool whose exact version is not listed. `SDD/_shared/skills/bootstrap-harness/SKILL.md:54` builds with that command and has no unversioned-tool clause. `SDD/project/tech-stack.md:4` allows a run when the command text is listed, and `SDD/project/tech-stack.md:23` leaves Astro's version unpinned. A listed build command that invokes Astro cannot both run and not invoke Astro.
+
+Should-fix: `SDD/prd/002-blog/prd.md:52` (REQ-BLOG-003) does not render a Markdown or MDX page when the build does not run. No scenario uses that Given. `SDD/prd/002-blog/prd.md:53` does not invent an absent version and does not mention the page. The scenarios at `SDD/prd/002-blog/prd.md:105` and `SDD/prd/002-blog/prd.md:115` say no page is rendered. That page outcome is `SDD/prd/002-blog/prd.md:61` and `SDD/prd/002-blog/prd.md:62` (REQ-BLOG-004).
+
+Nit: `SDD/prd/002-blog/prd.md:64` says which page is the home page is an open question, inside REQ-BLOG-004. That sentence is not an EARS form. The same question is `SDD/prd/002-blog/prd.md:186`.
+
+Nit: `SDD/prd/002-blog/prd.md:25` says serving a page does not wait on a server to render it. No `REQ-BLOG` ID states that outcome.
+
+Nit: `SDD/prd/002-blog/prd.md:66` records `abindran.com` as the site host. `SDD/project/glossary.md:7` defines that name as the domain. `SDD/project/tech-stack.md:59` already sets the domain. `SDD/project/tech-stack.md:56` leaves Host unpinned. `SDD/prd/002-blog/prd.md:67` then connects the host named in the tech stack, which is that provider line.
+
+Nit: Round 6 cites lines this PRD no longer uses for those claims. `SDD/prd/002-blog/prd.md:59` is the MDX opening sentence. The absent-Markdown sentence is `SDD/prd/002-blog/prd.md:61`. The absent-MDX sentence is `SDD/prd/002-blog/prd.md:62`. `SDD/prd/002-blog/prd.md:55` starts the Markdown opening sentence, and it now has the absent branch at `SDD/prd/002-blog/prd.md:61`. `SDD/prd/002-blog/prd.md:120` is the positive Markdown Given. The forbid Then is `SDD/prd/002-blog/prd.md:127`. `SDD/prd/002-blog/prd.md:99` and `SDD/prd/002-blog/prd.md:109` are the positive Givens. The absent-version scenarios start at `SDD/prd/002-blog/prd.md:103` and `SDD/prd/002-blog/prd.md:113`. `SDD/prd/002-blog/prd.md:35` says a stored post is published only when the build renders its page. `SDD/prd/002-blog/prd.md:63` is the absent-MDX sentence. REQ-BLOG-005 starts at `SDD/prd/002-blog/prd.md:65`. `SDD/prd/002-blog/prd.md:64` is the home-page sentence. The host-connection sentence is `SDD/prd/002-blog/prd.md:67`. `SDD/prd/002-blog/prd.md:131` is the MDX opening Then. The serve scenario is `SDD/prd/002-blog/prd.md:148`. `SDD/prd/002-blog/prd.md:44` says this requirement does not stop `REQ-HRN-019`. `SDD/prd/002-blog/prd.md:88` says Astro is not invoked. `SDD/project/tech-stack.md:13` is the recorded Astro line. The framework line is `SDD/project/tech-stack.md:23`. `SDD/project/tech-stack.md:55` is CI check commands. Host is `SDD/project/tech-stack.md:56`. The build command is `SDD/project/tech-stack.md:57`. The domain is `SDD/project/tech-stack.md:59`. `SDD/prd/001-harness/prd.md:418` is the Namecheap DNS prohibition.
+
+Verdict: Changes needed
+
 ## Validation
 
 Each check is one of `local`, `CI`, `unavailable`, or `not applicable`.
