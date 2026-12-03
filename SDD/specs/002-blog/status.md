@@ -178,6 +178,16 @@ Nit: Round 8 cites `SDD/_shared/skills/bootstrap-harness/SKILL.md:54` as the bui
 
 Verdict: Changes needed
 
+### Round 10 (2026-12-03)
+
+Should-fix: `SDD/prd/002-blog/prd.md:39` (REQ-BLOG-001) builds static files with the Astro version in the App section, and `SDD/prd/002-blog/prd.md:41` says that version is pinned. `SDD/project/tech-stack.md:6` says `to be pinned at the spec gate` is not a version, and `SDD/project/tech-stack.md:24` is that line. `SDD/prd/002-blog/prd.md:46` (REQ-BLOG-003) renders every Markdown post and every MDX post, and `SDD/prd/002-blog/prd.md:47` says those versions are pinned. `SDD/project/tech-stack.md:32` and `SDD/project/tech-stack.md:33` are still that placeholder. `SDD/project/tech-stack.md:3` does not run a tool without an exact version. `SDD/prd/001-harness/prd.md:130` (REQ-HRN-020) does not invent a pin. `SDD/prd/001-harness/prd.md:127` (REQ-HRN-019) builds only when a build command is listed and does not require the Astro version. `SDD/project/tech-stack.md:60` leaves that command on its own line. The scenarios at `SDD/prd/002-blog/prd.md:64` and `SDD/prd/002-blog/prd.md:78` start from pins and a running build. No `REQ-HRN` ID fails feature 001 while those lines stay unpinned, so feature 001 can be `Delivered` on this stack. `SDD/prd/002-blog/prd.md:55` (REQ-BLOG-006) then allows this PRD to become `Approved`, with REQ-BLOG-001 and REQ-BLOG-003 still unsatisfiable.
+
+Should-fix: `SDD/prd/002-blog/prd.md:51` (REQ-BLOG-005) records `abindran.com` in the build with no condition that a build ran. `SDD/prd/002-blog/prd.md:52` serves the build after the owner connects the host and sets DNS, and that sentence also omits the build. The scenario at `SDD/prd/002-blog/prd.md:92` has the host and DNS and no build. `SDD/project/glossary.md:10` defines a page as HTML produced by the build. `SDD/project/tech-stack.md:60` leaves the build command unpinned, so `SDD/prd/001-harness/prd.md:127` (REQ-HRN-019) does not build on this stack.
+
+Nit: `SDD/prd/002-blog/prd.md:83` says "those stored posts" and does not say which posts, or that more than one exists. `SDD/prd/002-blog/prd.md:49` (REQ-BLOG-004) requires every stored post. One post satisfies the scenario.
+
+Verdict: Changes needed
+
 ## Validation
 
 Each check is one of `local`, `CI`, `unavailable`, or `not applicable`.
