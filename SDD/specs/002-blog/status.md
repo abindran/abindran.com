@@ -58,6 +58,22 @@ Nit: Round 1 in this file cites `SDD/prd/002-blog/prd.md:37`, `SDD/prd/002-blog/
 
 Verdict: Changes needed
 
+### Round 3 (2026-12-03)
+
+Should-fix: `SDD/prd/002-blog/prd.md:42` (REQ-BLOG-001) builds a static site when an Astro version is pinned and forbids the build when it is not. `SDD/prd/001-harness/prd.md:122` (REQ-HRN-019) builds when a build command is named and forbids inventing a command when it is not. `SDD/project/tech-stack.md:22` and `SDD/project/tech-stack.md:55` are separate unpinned lines. Pinning one without the other gives the two requirements opposite build actions. `SDD/_shared/skills/bootstrap-harness/SKILL.md:44` follows the harness rule.
+
+Should-fix: `SDD/prd/002-blog/prd.md:48` (REQ-BLOG-003) requires an MDX page and has no unpinned-version branch. `SDD/project/tech-stack.md:30` leaves the Markdown and MDX versions unpinned. `SDD/prd/001-harness/prd.md:125` (REQ-HRN-020) forbids inventing a pin. REQ-BLOG-001 has the missing-pin branch. The open questions do not ask which MDX version to pin.
+
+Should-fix: `SDD/prd/002-blog/prd.md:51` (REQ-BLOG-004) requires a reader to open each stored post from the site. The scenario at `SDD/prd/002-blog/prd.md:88` does not say where that opening starts. `SDD/prd/002-blog/prd.md:116` leaves the home page undecided, and no requirement names another index.
+
+Should-fix: `SDD/prd/002-blog/prd.md:92` accepts REQ-BLOG-005 when a reader opens `abindran.com` and the site is served. `SDD/prd/001-harness/prd.md:347` publishes `main` only after the owner merges, and `SDD/prd/001-harness/prd.md:349` keeps Namecheap DNS owner-only. `SDD/_shared/traceability.md:8` requires a passing test for each live requirement the pull request implements. The PRD states no outcome the agent can show before that publish.
+
+Should-fix: `SDD/prd/002-blog/prd.md:36` places the hold in Non-goals: status stays `Draft` or `Ready` until feature 001 is `Delivered`. It has no REQ ID and no scenario. `SDD/AI_ROOT.md:13` keeps gates in the workflow, and `SDD/_shared/workflow.md:26` allows `Ready` to `Approved` without that hold. `SDD/specs/002-blog/status.md:17` says implementation waits until that approval, and this section does not name an approval. An approval before feature 001 is `Delivered` makes `SDD/prd/001-harness/prd.md:76` treat `REQ-BLOG-001` through `REQ-BLOG-005` as live.
+
+Nit: Round 2 cites lines this PRD no longer uses for those claims. `SDD/prd/002-blog/prd.md:35` is the unpublished-post non-goal. `SDD/prd/002-blog/prd.md:40` is blank. `SDD/prd/002-blog/prd.md:44` is the missing-Astro branch of REQ-BLOG-001. `SDD/prd/001-harness/prd.md:116` is REQ-HRN-017. `SDD/project/tech-stack.md:77` is outside the file.
+
+Verdict: Changes needed
+
 ## Validation
 
 Each check is one of `local`, `CI`, `unavailable`, or `not applicable`.

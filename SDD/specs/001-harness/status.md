@@ -69,6 +69,30 @@ Nit: Round 1 in this file cites lines whose current text is the revised rule. `S
 
 Verdict: Changes needed
 
+### Round 3 (2026-12-03)
+
+Should-fix: `SDD/prd/001-harness/prd.md:78` (REQ-HRN-009) treats a `Delivered` feature's spec as its only live source. `SDD/prd/001-harness/prd.md:83` (REQ-HRN-010) withdraws that spec when another `Delivered` feature's PRD `supersedes` it. The same spec is live under one sentence and withdrawn under the other. `SDD/prd/001-harness/prd.md:83` withdraws the spec only. `SDD/prd/001-harness/prd.md:76` keeps an `Approved` feature's PRD live after the superseding feature is `Delivered`. `SDD/_shared/workflow.md:84` says the new PRD replaces the listed path. `SDD/prd/001-harness/prd.md:81` fails a test whose ID is no longer in a live source, and no requirement retires the tests of the replaced spec.
+
+Should-fix: `SDD/prd/001-harness/prd.md:58` (REQ-HRN-005) enforces a coverage threshold whenever the stack names one. `SDD/prd/001-harness/prd.md:60` forbids inventing unit tests when the stack names none. A stack that names a threshold and no unit tests matches both sentences. `SDD/_shared/skills/bootstrap-harness/SKILL.md:31` enforces a threshold only together with unit tests. The scenario at `SDD/prd/001-harness/prd.md:181` covers a stack with no unit tests and has no threshold-only case.
+
+Should-fix: `SDD/project/tech-stack.md:45` records a linter and `SDD/project/tech-stack.md:46` records a formatter. `SDD/prd/001-harness/prd.md:52` (REQ-HRN-004) and `SDD/_shared/skills/bootstrap-harness/SKILL.md:27` run commit-time checks when the stack names a lint check or a format check. A pinned linter or formatter does not use those names, so the commit-time rule stays inactive. `SDD/_shared/skills/bootstrap-harness/SKILL.md:24` adds a linter when one is named, and no `REQ-HRN` ID requires adding it. `SDD/project/tech-stack.md:38` records a unit test runner, while `SDD/prd/001-harness/prd.md:57` (REQ-HRN-005) keys off unit tests. `SDD/project/tech-stack.md:53` records a CI provider, while `SDD/prd/001-harness/prd.md:119` (REQ-HRN-018) and `SDD/_shared/skills/bootstrap-harness/SKILL.md:41` key off checks.
+
+Should-fix: `SDD/_shared/skills/bootstrap-harness/SKILL.md:20` requires a lockfile and frozen installs when the framework and runtime pins exist. `SDD/prd/001-harness/prd.md:41` (REQ-HRN-001) commits a lockfile only when an install command is listed, and `SDD/prd/001-harness/prd.md:43` forbids inventing that command. `SDD/_shared/skills/bootstrap-harness/SKILL.md:17` stops a step when a command it needs is absent. Step 1 requires frozen installs and does not name the install command, so the preamble and step 1 can diverge, and both can diverge from REQ-HRN-001. `SDD/project/tech-stack.md:56` leaves the install command unpinned.
+
+Should-fix: `SDD/_shared/workflow.md:23` names `Ready` and `Approved` and does not say which gate sets either value. `SDD/_shared/workflow.md:20` has three owner approvals: the PRD, the spec, and the plan. `SDD/prd/001-harness/prd.md:76` (REQ-HRN-009) changes the live source at `Approved`. `SDD/_shared/workflow.md:74` sets `status` to `Delivered` while updating the spec, and does not say to update the PRD front matter and the feature status file. `SDD/prd/001-harness/prd.md:69` (REQ-HRN-008) compares those two files. `SDD/prd/001-harness/prd.md:78` uses the spec as the live source only after the feature status is `Delivered`.
+
+Should-fix: `SDD/prd/001-harness/prd.md:122` (REQ-HRN-019) builds when the stack names a build command and forbids inventing one when it does not. `SDD/prd/002-blog/prd.md:42` (REQ-BLOG-001) builds when the stack pins an Astro version and forbids the build when it does not. `SDD/project/tech-stack.md:22` and `SDD/project/tech-stack.md:55` are independent. Pinning either line alone makes the two requirements require different actions.
+
+Should-fix: `SDD/_shared/skills/bootstrap-harness/SKILL.md:48` lists repository merge settings, host connection, and secrets as the owner-only steps. `SDD/prd/001-harness/prd.md:344` also forbids writing version pins, and `SDD/prd/001-harness/prd.md:349` forbids Namecheap DNS. Step 11 is the list copied into the pull request.
+
+Should-fix: `SDD/prd/002-blog/prd.md:36` says that PRD stays `Draft` or `Ready` until feature 001 is `Delivered`. The sentence is a non-goal, so it has no REQ ID and no acceptance scenario. `SDD/AI_ROOT.md:13` places gates only in the workflow, and `SDD/_shared/workflow.md:26` still allows `Ready` to `Approved` with no dependency on feature 001. After an early approval, `SDD/prd/001-harness/prd.md:76` treats `REQ-BLOG-001` through `REQ-BLOG-005` as live on a harness diff.
+
+Nit: Round 2 cites lines that now hold a different sentence. `SDD/_shared/skills/bootstrap-harness/SKILL.md:39` is the documentation-generator step. `SDD/prd/001-harness/prd.md:55` is inside REQ-HRN-004. `SDD/prd/001-harness/prd.md:86` is inside REQ-HRN-010. `SDD/project/tech-stack.md:58` is the domain.
+
+Nit: `SDD/_shared/requirements-format.md:30` lists Requirements, Out of scope, and Open questions for a requirements document. `SDD/_shared/templates/prd.md:16` uses Changes, and `SDD/_shared/workflow.md:81` keeps proposed behavior there.
+
+Verdict: Changes needed
+
 ## Validation
 
 Each check is one of `local`, `CI`, `unavailable`, or `not applicable`.
