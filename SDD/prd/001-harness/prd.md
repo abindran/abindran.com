@@ -99,12 +99,15 @@ makes that harness feature 001.
   even when its spec directory is not in the diff. IF more than one
   feature is `Approved` and not `Delivered` and one of those spec
   directories is not in the diff, THEN the system shall fail the
-  check for each such feature. The system shall not check a `Draft`
+  check for each feature whose spec directory is absent, and shall
+  still check each feature whose spec directory is in the diff. The system shall not check a `Draft`
   or `Ready` feature on that diff, and it shall not fail one for a
   missing test. These rules apply only WHEN the diff changes a file
   outside `SDD/`.
 - `REQ-HRN-012` added. WHEN a checked feature has a live requirement
-  with no test, the system shall fail the traceability check.
+  and no test carries that requirement's ID, the system shall fail
+  the traceability check. WHEN a test does not carry a requirement
+  ID, the system shall fail the traceability check.
 - `REQ-HRN-013` added. WHEN a diff changes only files under `SDD/`,
   the system shall check a feature only WHEN that feature is
   `Delivered`. A feature that is not `Delivered` shall not fail that
@@ -126,11 +129,15 @@ makes that harness feature 001.
   shall run those commands. IF those commands are absent, THEN the
   system shall not invent a CI workflow.
 - `REQ-HRN-019` added. WHEN `SDD/project/tech-stack.md` lists a build
-  command, the system shall build static files with that command. IF
+  command, the system shall build static files with that command and
+  shall not invoke a tool whose exact version is not listed there. IF
   that command is absent, THEN the system shall not invent one.
-- `REQ-HRN-020` added. IF `SDD/project/tech-stack.md` does not list
-  the tool, exact version, or command a harness step needs, THEN the
-  system shall not scaffold that step and shall not invent a pin.
+- `REQ-HRN-020` added. IF a harness step needs a tool version or a
+  command and `SDD/project/tech-stack.md` does not list that version
+  or command, THEN the system shall not run that step and shall not
+  invent a pin. The traceability check and the owner-only list do
+  not need a tool version or a command, and the system shall still
+  perform them.
 
 ## Acceptance
 
@@ -139,8 +146,9 @@ makes that harness feature 001.
 - Given a framework version, a runtime version, and an install
   command in the tech stack
 - When the harness step runs and CI installs dependencies
-- Then the app is scaffolded, a lockfile is committed, and CI does
-  not change that lockfile
+- Then the app is scaffolded with those pins, a lockfile is
+  committed, CI installs from that lockfile without changing it,
+  and the install is frozen
 
 - Given any one of the framework version, the runtime version, or the
   install command is absent
@@ -149,11 +157,11 @@ makes that harness feature 001.
 
 ### REQ-HRN-002
 
-- Given no type checker in the tech stack
+- Given no type-checker version is listed
 - When the harness step runs
 - Then no type checker is added
 
-- Given a type checker and its strict settings in the tech stack
+- Given a type-checker version is listed
 - When the harness step runs
 - Then that strict type checking is enabled
 
@@ -165,29 +173,33 @@ makes that harness feature 001.
 
 ### REQ-HRN-004
 
-- Given a lint check and no format check in the tech stack
+- Given a lint-check version is listed and no format-check version
+  is listed
 - When a commit is created
 - Then the lint check runs and no format check is invented
 
-- Given a format check and no lint check in the tech stack
+- Given a format-check version is listed and no lint-check version
+  is listed
 - When a commit is created
 - Then the format check runs and no lint check is invented
 
-- Given no lint check and no format check in the tech stack
+- Given no lint-check version is listed and no format-check version
+  is listed
 - When a commit is created
 - Then no lint check is invented and no format check is invented
 
 ### REQ-HRN-005
 
-- Given unit tests and a coverage threshold in the tech stack
+- Given a unit-test version and a coverage threshold are listed
 - When unit tests run
 - Then a run below that threshold fails
 
-- Given unit tests and no coverage threshold in the tech stack
+- Given a unit-test version is listed and no coverage threshold is
+  listed
 - When unit tests run
 - Then the tests run and no threshold is invented
 
-- Given no unit tests in the tech stack
+- Given no unit-test version is listed
 - When the harness step runs
 - Then no unit tests are invented and no coverage threshold is
   enforced
@@ -199,11 +211,11 @@ makes that harness feature 001.
 - When the harness step runs
 - Then no integration tests are invented and no runner is invented
 
-- Given an end-to-end runner named in the tech stack
+- Given an end-to-end runner version is listed
 - When the harness runs end-to-end checks
 - Then it uses that runner
 
-- Given integration tests named in the tech stack
+- Given an integration-test version is listed
 - When the harness runs integration tests
 - Then it runs those tests
 
@@ -233,9 +245,19 @@ makes that harness feature 001.
 - When the traceability check decides which IDs are live
 - Then that feature's requirement IDs are not live
 
-- Given a feature whose `status` is `Approved`
+- Given a feature whose `status` is `Ready`
+- When the traceability check decides which IDs are live
+- Then that feature's requirement IDs are not live
+
+- Given a feature whose `status` is `Approved` and `REQ-HRN-010` has
+  not removed it
 - When the traceability check decides which IDs are live
 - Then that feature's PRD is its only live source
+
+- Given an `Approved` feature that `REQ-HRN-010` has removed from the
+  live set
+- When the traceability check decides which IDs are live
+- Then that feature's PRD is not a live source
 
 - Given a feature whose `status` is `Delivered` and `REQ-HRN-010`
   has not removed it
@@ -267,10 +289,10 @@ makes that harness feature 001.
 ### REQ-HRN-011
 
 - Given a diff that changes a file outside `SDD/` and every feature
-  is `Draft`
+  is `Draft` or `Ready`
 - When the traceability check runs
-- Then a `Draft` feature is not checked and does not fail for a
-  missing test
+- Then a `Draft` or `Ready` feature is not checked and does not fail
+  for a missing test
 
 - Given a diff that changes a file outside `SDD/` and a `Delivered`
   feature whose spec directory is absent from the diff
@@ -287,11 +309,18 @@ makes that harness feature 001.
   that are `Approved` and not `Delivered`, one of whose spec
   directories is absent from the diff
 - When the traceability check runs
-- Then the check fails for the feature whose spec directory is absent
+- Then the check fails for the feature whose spec directory is
+  absent, and the feature whose spec directory is in the diff is
+  checked
 
 ### REQ-HRN-012
 
-- Given a checked feature with a live requirement and no test
+- Given a checked feature with a live requirement and no test that
+  carries that requirement's ID
+- When the traceability check runs
+- Then the check fails
+
+- Given a test that does not carry a requirement ID
 - When the traceability check runs
 - Then the check fails
 
@@ -367,10 +396,15 @@ makes that harness feature 001.
 
 ### REQ-HRN-020
 
-- Given a harness step whose tool, version, or command is not in the
-  tech stack
+- Given a harness step that needs a tool version or a command, and
+  that version or command is absent
 - When that step would run
 - Then it does not run and no pin is invented
+
+- Given the traceability check, which needs no tool version and no
+  command
+- When the harness runs
+- Then the traceability check still runs
 
 ## Owner-only
 

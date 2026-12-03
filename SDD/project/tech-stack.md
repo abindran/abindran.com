@@ -1,8 +1,9 @@
 # Tech stack
 
 The harness may install or run a tool only when this file lists that
-tool and its exact version. No version is pinned. Do not copy pins
-from another project.
+tool and its exact version, or lists the command text for a command.
+A line that says `not pinned` does not list a version or a command.
+No version is pinned. Do not copy pins from another project.
 
 ## Recorded intent
 

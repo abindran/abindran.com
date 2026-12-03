@@ -32,7 +32,8 @@ in this repository.
 - Lint checks, format checks, tool pins, and CI. Feature 001 owns
   those. Tests for this feature's live requirement IDs ship with
   this feature's implementation.
-- Unpublished posts. Every stored post is published.
+- A draft or unpublished state. A stored post is published only when
+  the build renders its page.
 
 ## Changes
 
@@ -56,15 +57,18 @@ in this repository.
   shall provide a page that lets a reader open each stored Markdown
   post. WHEN that build runs and that file lists an MDX version, the
   system shall provide a page that lets a reader open each stored
-  MDX post. IF the build does not run, or that version is absent,
-  THEN the system shall not invent a page for that format. Which
-  page is the home page is an open question.
+  MDX post. IF the build does not run, THEN the system shall not
+  invent a page. IF the Markdown version is absent, THEN the system
+  shall not invent a page for a stored Markdown post. IF the MDX
+  version is absent, THEN the system shall not invent a page for a
+  stored MDX post. Which page is the home page is an open question.
 - `REQ-BLOG-005` added. WHEN the build in `REQ-HRN-019` runs, the
   system shall record `abindran.com` as the site host in that build.
   WHEN that build has run and the owner has connected the host named
-  in `SDD/project/tech-stack.md`, the system shall serve the site at
-  `abindran.com`. IF that build does not run, THEN the system shall
-  not invent a build and shall not serve the site.
+  in `SDD/project/tech-stack.md` and has set that host's DNS for
+  `abindran.com`, the system shall serve the site at `abindran.com`.
+  IF that build does not run, THEN the system shall not invent a
+  build and shall not serve the site.
 - `REQ-BLOG-006` added. WHILE feature 001 is not `Delivered`, IF this
   PRD's `status` or the feature status file's `status` would become
   `Approved` or `Delivered`, THEN the system shall leave both
@@ -80,8 +84,8 @@ in this repository.
 - Then it uses that Astro version
 
 - Given no Astro version is listed
-- When the `REQ-HRN-019` build runs
-- Then no Astro version is invented and that build still runs
+- When a build command would invoke Astro
+- Then no Astro version is invented and Astro is not invoked
 
 ### REQ-BLOG-002
 
@@ -120,7 +124,20 @@ in this repository.
 - Given the `REQ-HRN-019` build runs and no Markdown version is
   listed
 - When a reader looks for a Markdown post
-- Then no page for that format is invented
+- Then no page for a stored Markdown post is invented
+
+- Given the `REQ-HRN-019` build has run, an MDX version is listed,
+  and a stored MDX post exists
+- When a reader uses the page that build provides for opening posts
+- Then the reader can open that post
+
+- Given the `REQ-HRN-019` build runs and no MDX version is listed
+- When a reader looks for an MDX post
+- Then no page for a stored MDX post is invented
+
+- Given the `REQ-HRN-019` build does not run
+- When a page would be invented
+- Then no page is invented
 
 ### REQ-BLOG-005
 
@@ -129,7 +146,8 @@ in this repository.
 - Then it records `abindran.com` as the site host
 
 - Given the `REQ-HRN-019` build has run and the owner has connected
-  the host named in the tech stack
+  the host named in the tech stack and has set that host's DNS for
+  `abindran.com`
 - When a reader opens `abindran.com`
 - Then the system serves the site there
 
