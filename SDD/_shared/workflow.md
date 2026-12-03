@@ -53,7 +53,9 @@ Draft the PRD. Do not write a spec before approval.
 
 ## Spec
 
-Read the shipped spec. Follow [Shipped behavior](#shipped-behavior).
+Write the spec from the approved PRD. Until Deliver, that spec
+records the approved PRD. At Deliver it is shipped behavior. Follow
+[Shipped behavior](#shipped-behavior).
 Follow [requirements format](requirements-format.md).
 Do not write production code. Do not widen the PRD.
 

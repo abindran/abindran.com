@@ -2,7 +2,7 @@
 
 The harness may install or run a tool only when this file lists that
 tool and its exact version, or lists the command text for a command.
-A line that says `not pinned` does not list a version or a command.
+A line that says `not pinned` does not list a value.
 No version is pinned. Do not copy pins from another project.
 
 ## Recorded intent

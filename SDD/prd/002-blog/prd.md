@@ -40,8 +40,8 @@ in this repository.
 - `REQ-BLOG-001` added. WHEN the build in `REQ-HRN-019` runs and
   `SDD/project/tech-stack.md` lists an Astro version, the system
   shall use that version for that build. IF no Astro version is
-  listed, THEN the system shall not invent one. This requirement
-  does not stop `REQ-HRN-019`.
+  listed, THEN the system shall not invent one, and `REQ-HRN-019`
+  shall not run a command that invokes Astro.
 - `REQ-BLOG-002` added. WHEN the build in `REQ-HRN-019` runs, the
   system shall show Shankaranaarayanan as the only author on every
   built page.
@@ -85,7 +85,8 @@ in this repository.
 
 - Given no Astro version is listed
 - When a build command would invoke Astro
-- Then no Astro version is invented and Astro is not invoked
+- Then no Astro version is invented and a command that would invoke
+  Astro does not run
 
 ### REQ-BLOG-002
 
@@ -113,6 +114,10 @@ in this repository.
 - Given no MDX version is listed
 - When a build would run
 - Then no MDX version is invented and no MDX page is rendered
+
+- Given the `REQ-HRN-019` build does not run
+- When pages would be rendered
+- Then no Markdown page is rendered and no MDX page is rendered
 
 ### REQ-BLOG-004
 
