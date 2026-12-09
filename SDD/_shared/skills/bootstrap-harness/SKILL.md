@@ -1,0 +1,60 @@
+---
+name: bootstrap-harness
+description: >
+  MUST use before the first feature of a project. Read every tool and
+  version from SDD/project/tech-stack.md, then scaffold the harness.
+---
+
+# Bootstrap the harness
+
+The harness MUST be feature 001. Follow [workflow](../../workflow.md).
+Do not restate those gates.
+
+Read every tool and version from
+[the tech stack](../../../project/tech-stack.md).
+NEVER name a tool, version, or command that the stack file does not
+list.
+Exact versions are written into the tech stack at the spec gate.
+Do not invent a pin. Do not scaffold a step whose pin is not there yet.
+The traceability check and the owner-only list do not need a pin.
+Those steps stay required.
+
+1. WHEN the stack lists a framework version, a runtime version, and
+   an install command, MUST scaffold the app with those pins, commit a
+   lockfile, and use a frozen install. WHEN CI installs, it MUST NOT
+   change that lockfile.
+2. WHEN the stack lists a type-checker version, MUST enable the
+   strict type checking it names. IF that version is absent, THEN do
+   not add a type checker.
+3. WHEN the stack lists a lint-check version, MUST add it and MUST
+   run it when a commit is created. WHEN the stack lists a
+   format-check version, MUST add it and MUST run it when a commit
+   is created. Each named check MUST fail on any warning. IF a
+   version is absent, THEN do not invent that check.
+4. WHEN the stack lists a unit-test version and a coverage threshold
+   value, MUST add those tests, run them, and enforce that value.
+   WHEN it lists a unit-test version and the coverage threshold line
+   has no value, MUST add those tests, run them, and not invent a
+   value. IF the unit-test version is absent, THEN do not invent
+   tests and do not enforce a threshold.
+5. WHEN the stack lists an integration-test version, MUST add those
+   tests and run them. IF that version is absent, THEN do not invent
+   them. WHEN the stack lists an end-to-end runner version, MUST add
+   that runner and run it. IF that version is absent, THEN do not
+   invent a runner.
+6. MUST add and run a traceability check. Follow
+   [traceability](../../traceability.md). Do not restate it.
+7. WHEN the stack lists a documentation-generator version, MUST add
+   it and run it. IF that version is absent, THEN do not add one.
+8. WHEN the stack lists the CI check commands, MUST add a CI workflow
+   that runs those commands on each pull request. IF those commands
+   are absent, THEN do not invent a workflow. Merge is governed by
+   [git](../git/SKILL.md).
+9. WHEN the stack lists a build command, MUST build static output
+   with that command. Tool versions that command uses are the pins
+   written at the spec gate. The owner connects the host named in
+   the stack. Do not connect that host.
+10. MUST list owner-only steps in the pull request, including any
+    further steps named in the feature PRD, and NEVER work around
+    them: repository merge settings in [git](../git/SKILL.md),
+    connecting the host, and secrets.
