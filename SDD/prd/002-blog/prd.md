@@ -38,23 +38,21 @@ in this repository.
 
 ## Changes
 
-- `REQ-BLOG-001` added. WHEN the Astro version is written in the App
-  section of `SDD/project/tech-stack.md` at the spec gate, the system
-  shall build static files with that version. The build command is
-  `REQ-HRN-019`.
+- `REQ-BLOG-001` added. WHEN `REQ-HRN-019` has built static files
+  and the App section lists an Astro version, the system shall have
+  used that version for that build.
 - `REQ-BLOG-002` added. The system shall show Shankaranaarayanan as
   the only author on every built page.
-- `REQ-BLOG-003` added. A post is a Markdown or MDX file in the
-  repository. WHEN the Markdown and MDX versions are written at the
-  spec gate, the system shall render every Markdown post as a page
-  and every MDX post as a page.
-- `REQ-BLOG-004` added. The system shall provide a page that lets a
-  reader open every stored post.
+- `REQ-BLOG-003` added. WHEN the Markdown and MDX versions are
+  written at the spec gate and `REQ-HRN-019` has built, the system
+  shall render every post file as a page.
+- `REQ-BLOG-004` added. WHEN `REQ-BLOG-003` has rendered the posts,
+  the system shall provide a page that lets a reader open every one
+  of those posts.
 - `REQ-BLOG-005` added. WHEN the build from `REQ-HRN-019` has
-  produced files, the system shall record the domain `abindran.com`
-  in that build. WHEN the owner has connected the host and set that
-  host's DNS for the domain, the system shall serve that build at
-  `abindran.com`.
+  produced files and the owner has connected the host and set that
+  host's DNS for the domain, the system shall record `abindran.com`
+  in that build and serve that build at `abindran.com`.
 - `REQ-BLOG-006` removed. Approval of this PRD does not wait until
   feature 001 is `Delivered`. Implementation still does.
 
@@ -62,10 +60,10 @@ in this repository.
 
 ### REQ-BLOG-001
 
-- Given the Astro version written at the spec gate and the build
-  command from `REQ-HRN-019`
-- When that build runs
-- Then the output is static files built with that Astro version
+- Given `REQ-HRN-019` has built static files and the App section
+  lists an Astro version
+- When that build is inspected
+- Then it used that Astro version
 
 ### REQ-BLOG-002
 
@@ -75,25 +73,25 @@ in this repository.
 
 ### REQ-BLOG-003
 
-- Given Markdown and MDX post files in the repository
-- When the build runs
+- Given the Markdown and MDX versions are written and
+  `REQ-HRN-019` has built, and the repository has two post files
+- When the pages are opened
 - Then every one of those files has its own page
 
 ### REQ-BLOG-004
 
-- Given two stored posts in the repository
+- Given `REQ-BLOG-003` has rendered those two posts
 - When a reader uses the page the site provides for opening posts
 - Then the reader can open both posts
 
 ### REQ-BLOG-005
 
-- Given the build from `REQ-HRN-019` has produced files
-- When the build is inspected
-- Then it records the domain `abindran.com`
-- Given that build, and the owner has connected the host and set its
-  DNS for that domain
+- Given the build from `REQ-HRN-019` has produced files, and the
+  owner has connected the host and set that host's DNS for the
+  domain
 - When a reader opens `abindran.com`
-- Then the system serves that build there
+- Then that build records the domain and the system serves that
+  build there
 
 ## Owner-only
 
