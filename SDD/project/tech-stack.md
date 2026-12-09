@@ -1,10 +1,11 @@
 # Tech stack
 
 The harness may install or run a tool only when this file lists that
-tool and its exact version. Exact versions are written here at the
-spec gate, before the spec is approved. A line that says
-`to be pinned at the spec gate` is not a version yet. Do not invent
-one. Do not copy pins from another project.
+tool and its exact version. Exact versions, and any command together
+with the tool versions it runs, are written here at the spec gate,
+before the spec is approved. A line that says `to be pinned at the
+spec gate` is not a version yet. Do not invent one. Do not copy pins
+from another project.
 
 ## Recorded intent
 
@@ -56,8 +57,10 @@ Layout, cases, locators, and reports are in
 
 ## CI and host
 
-- CI check commands: to be pinned at the spec gate.
-- Build command: to be pinned at the spec gate.
+- CI check commands, including the traceability check: to be pinned
+  at the spec gate.
+- Build command, together with the tool versions it runs: to be
+  pinned at the spec gate.
 - Install command: to be pinned at the spec gate.
 - Host: the provider that serves the site. To be pinned at the spec
   gate. See the blog PRD hosting question.

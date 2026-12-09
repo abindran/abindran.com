@@ -12,11 +12,11 @@ File: `SDD/specs/002-blog/status.md`.
 
 Current phase: PRD
 
-No spec, plan, or tasks. Those gates have not started. `REQ-BLOG-006`
-keeps this PRD at `Draft` or `Ready` until feature 001 is
-`Delivered`. The owner command that can approve it after that is
-`Approved 002 PRD`. No approval exists. Implementation waits until
-that approval.
+No spec, plan, or tasks. Those gates have not started. This PRD may
+be approved while feature 001 is still open. Implementation waits
+until feature 001 is `Delivered` and this PRD is approved. The owner
+command is `Approved 002 PRD`. No approval exists. Squash-merging a
+pull request is not approval.
 
 ## Approvals
 
@@ -31,6 +31,7 @@ No approvals.
 | --- | --- |
 | 2026-12-03 | "This repo (abindran/abindran.com, currently only a README on main) will hold a simple personal blog built with Astro, served at the owner's domain abindran.com (registered at Namecheap)." |
 | 2026-12-03 | "a simple, fast, static Astro blog for one author (Shankaranaarayanan / GitHub abindran, a web developer working with React, Ember and Java), posts in Markdown/MDX, deployed to abindran.com" |
+| 2026-12-09 | "the owner squash-merged PR #1 into main himself (sha e531769). That is NOT a PRD approval; both PRDs stay Draft." |
 
 ## Findings
 

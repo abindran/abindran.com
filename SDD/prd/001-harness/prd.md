@@ -37,8 +37,10 @@ makes that harness feature 001.
 
 Exact tool versions and commands are written into
 `SDD/project/tech-stack.md` at the spec gate, before the spec is
-approved. This PRD does not describe a harness that runs without
-those pins. The system shall not invent a pin.
+approved. Feature 001 is not `Delivered` until those pins are written
+and the harness is built from them. This PRD does not describe a
+harness that runs without those pins. The system shall not invent a
+pin.
 
 ## Changes
 
@@ -77,10 +79,10 @@ those pins. The system shall not invent a pin.
   `Ready`, the system shall not treat that feature's requirement IDs
   as live. WHILE a feature `status` is `Approved`, the system shall
   treat that feature's PRD as the live source of that feature's
-  requirement IDs, unless `REQ-HRN-010` has removed that feature.
+  requirement IDs, unless `REQ-HRN-010` has withdrawn that source.
   WHILE a feature `status` is `Delivered`, the system shall treat
   that feature's spec as the live source of that feature's
-  requirement IDs, unless `REQ-HRN-010` has removed that feature.
+  requirement IDs, unless `REQ-HRN-010` has withdrawn that source.
   Another feature may have its own live source at the same time.
 - `REQ-HRN-010` added. WHEN a test names an ID that no live source
   lists, the system shall fail the traceability check. WHEN a
@@ -89,18 +91,13 @@ those pins. The system shall not invent a pin.
   source. WHILE the superseding feature is not `Delivered`, the
   system shall not apply that supersession.
 - `REQ-HRN-011` added. WHEN a diff changes a file outside `SDD/`,
-  the system shall check every `Delivered` feature. The system shall
-  check an `Approved` feature that is not `Delivered` WHEN its
-  `SDD/specs/<feature>/` is in the diff. IF exactly one feature is
-  `Approved` and not `Delivered`, THEN the system shall check it
-  even when its spec directory is not in the diff. IF more than one
-  feature is `Approved` and not `Delivered` and one of those spec
-  directories is not in the diff, THEN the system shall fail the
-  check for each feature whose spec directory is absent, and shall
-  still check each feature whose spec directory is in the diff. The
-  system shall not check a `Draft` or `Ready` feature on that diff.
-  A pull request implements the live requirements of each feature
-  this rule checks.
+  the system shall check every `Delivered` feature and every
+  `Approved` feature that is not `Delivered` whose
+  `SDD/specs/<feature>/` is in that diff. It shall not check a
+  `Draft` or `Ready` feature. This requirement does not apply to a
+  diff that changes only files under `SDD/`. A pull request
+  implements the live requirements of each feature this requirement
+  checks.
 - `REQ-HRN-012` added. WHEN a checked feature has a live requirement
   and no test carries that requirement's ID, the system shall fail
   the traceability check. WHEN a test does not carry a requirement
@@ -123,7 +120,7 @@ those pins. The system shall not invent a pin.
   it.
 - `REQ-HRN-018` added. WHEN a pull request is opened and
   `SDD/project/tech-stack.md` lists CI check commands, the system
-  shall run those commands, including the traceability check.
+  shall run those commands.
 - `REQ-HRN-019` added. WHEN `SDD/project/tech-stack.md` lists a build
   command, the system shall build static files with that command.
   Tool versions that command uses are pinned at the spec gate.
@@ -193,11 +190,15 @@ those pins. The system shall not invent a pin.
 ### REQ-HRN-009
 
 - Given feature A is `Approved` and feature B is `Delivered`, and
-  `REQ-HRN-010` has removed neither
+  `REQ-HRN-010` has withdrawn neither source
 - When the traceability check decides which IDs are live
 - Then A's PRD is A's live source and B's spec is B's live source
 
 ### REQ-HRN-010
+
+- Given a test that names an ID no live source lists
+- When the traceability check runs
+- Then the check fails
 
 - Given feature B is `Delivered` and its PRD `supersedes` feature A,
   and feature A is `Delivered`
@@ -206,16 +207,24 @@ those pins. The system shall not invent a pin.
 
 ### REQ-HRN-011
 
-- Given a diff that changes a file outside `SDD/` and exactly one
-  `Approved` feature that is not `Delivered`
+- Given a diff that changes a file outside `SDD/` and the spec
+  directory of one `Approved` feature that is not `Delivered`
 - When the traceability check runs
 - Then that feature is checked, and the pull request implements that
   feature's live requirements
+
+- Given a diff that changes only files under `SDD/`
+- When the traceability check runs
+- Then this requirement does not check that diff
 
 ### REQ-HRN-012
 
 - Given a checked feature whose live requirement has no test that
   carries its ID
+- When the traceability check runs
+- Then the check fails
+
+- Given a test that carries no requirement ID
 - When the traceability check runs
 - Then the check fails
 
@@ -239,6 +248,10 @@ those pins. The system shall not invent a pin.
 - When the traceability check runs
 - Then the check fails
 
+- Given a feature that is not `Delivered` and has no spec
+- When the traceability check runs
+- Then the check does not fail for the missing spec
+
 ### REQ-HRN-016
 
 - Given no ADR
@@ -255,7 +268,7 @@ those pins. The system shall not invent a pin.
 
 - Given CI check commands pinned at the spec gate
 - When a pull request is opened
-- Then CI runs those commands, including the traceability check
+- Then CI runs those listed commands
 
 ### REQ-HRN-019
 

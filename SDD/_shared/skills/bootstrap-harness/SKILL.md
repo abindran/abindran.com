@@ -33,10 +33,6 @@ Those steps stay required.
    version is absent, THEN do not invent that check.
 4. WHEN the stack lists a unit-test version and a coverage threshold
    value, MUST add those tests, run them, and enforce that value.
-   WHEN it lists a unit-test version and the coverage threshold line
-   has no value, MUST add those tests, run them, and not invent a
-   value. IF the unit-test version is absent, THEN do not invent
-   tests and do not enforce a threshold.
 5. WHEN the stack lists an integration-test version, MUST add those
    tests and run them. IF that version is absent, THEN do not invent
    them. WHEN the stack lists an end-to-end runner version, MUST add
@@ -50,10 +46,10 @@ Those steps stay required.
    that runs those commands on each pull request. IF those commands
    are absent, THEN do not invent a workflow. Merge is governed by
    [git](../git/SKILL.md).
-9. WHEN the stack lists a build command, MUST build static output
-   with that command. Tool versions that command uses are the pins
-   written at the spec gate. The owner connects the host named in
-   the stack. Do not connect that host.
+9. WHEN the stack lists a build command and the tool versions that
+   command uses, MUST build static output with that command. The
+   owner connects the host named in the stack. Do not connect that
+   host.
 10. MUST list owner-only steps in the pull request, including any
     further steps named in the feature PRD, and NEVER work around
     them: repository merge settings in [git](../git/SKILL.md),
