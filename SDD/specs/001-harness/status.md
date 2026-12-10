@@ -10,15 +10,17 @@ File: `SDD/specs/001-harness/status.md`.
 
 ## Phase
 
-Current phase: PRD
+Current phase: Spec
 
-The owner approved this PRD. No spec, plan, or tasks. Those gates have not started.
+The owner approved this PRD and the spec-gate pins. The spec is
+Draft. Plan and tasks have not started.
 
 ## Approvals
 
 | Date | Gate | Owner's words |
 | --- | --- | --- |
 | 2026-12-10 00:26 UTC (05:56 IST) | PRD | Approved 001 PRD |
+| 2026-12-10 00:33 UTC (06:03 IST) | pins | Approved pins |
 
 ## Inputs
 
