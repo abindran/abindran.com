@@ -351,6 +351,20 @@ Nit: `SDD/prd/001-harness/prd.md:299` still asks which tools, versions, commands
 
 Verdict: Changes needed
 
+### Round 14 (2026-12-10)
+
+Should-fix: `SDD/project/tech-stack.md:63` and `SDD/project/tech-stack.md:64` pin `typescript-eslint` and `eslint-plugin-astro`. `SDD/project/tech-stack.md:67` pins `prettier-plugin-astro`. `SDD/project/tech-stack.md:70` through `SDD/project/tech-stack.md:72` pin `stylelint-config-standard`, `stylelint-config-html`, and `postcss-html`. `SDD/project/tech-stack.md:65` and `SDD/project/tech-stack.md:73` are the commands that need those packages, and `SDD/project/tech-stack.md:58` says a pin must satisfy the comment rule. `SDD/specs/001-harness/spec.md:45` and `SDD/specs/001-harness/spec.md:54` name ESLint, Prettier, Stylelint, and markdownlint-cli2 only. No REQ-HRN sentence adds the other packages.
+
+Should-fix: `SDD/specs/001-harness/spec.md:269` (REQ-HRN-020) says the host is Cloudflare Pages, the host deploys `main`, and CI does not deploy. `SDD/prd/001-harness/prd.md:120` does not. `SDD/prd/001-harness/prd.md:34` says choosing the production host lives in the blog PRD. `SDD/prd/002-blog/prd.md:51` (REQ-BLOG-005) serves the build after the owner connects the host. `SDD/specs/001-harness/spec.md:287` says connecting Cloudflare Pages is out of scope. `SDD/_shared/workflow.md:62` says not to widen the PRD.
+
+Nit: `SDD/specs/001-harness/spec.md:67` says test files do not count toward the 100% coverage rule. The scenario at `SDD/specs/001-harness/spec.md:69` does not state that exclusion.
+
+Nit: `SDD/specs/001-harness/spec.md:237` names TypeDoc. `SDD/project/tech-stack.md:29` says the documentation generator is none and does not name TypeDoc. `SDD/_shared/skills/bootstrap-harness/SKILL.md:15` says not to name a tool the stack does not list.
+
+Nit: `SDD/project/tech-stack.md:105` says MIT. No REQ-HRN sentence requires a license file.
+
+Verdict: Changes needed
+
 ## Validation
 
 Each check is one of `local`, `CI`, `unavailable`, or `not applicable`.
