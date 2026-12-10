@@ -12,7 +12,9 @@ holds shipped behavior only. Follow [workflow](../../_shared/workflow.md).
 `SDD/prd/001-harness/prd.md`, status `Approved`.
 
 Pins are the versions in [the tech stack](../../project/tech-stack.md),
-approved with the words `Approved pins`. The host is not a pin.
+approved with the words `Approved pins`. The host is Cloudflare
+Pages. The owner said `Cloudflare Pages` at 2026-12-10 00:35 UTC
+(06:05 IST).
 
 ## Requirements
 
@@ -264,7 +266,8 @@ version on the build-command line.
 The system shall not invent a pin. The system shall not be
 `Delivered` until the pins in the tech stack are the ones the owner
 approved and the harness is built from them. A line whose value is
-`none` is a decision, not a missing pin. The host is not a pin.
+`none` is a decision, not a missing pin. The host is Cloudflare
+Pages. The host deploys `main`. CI does not deploy.
 The traceability check and the owner-only list do not need a pin,
 and the system shall still perform both. The pull request shall
 list the owner-only steps in the PRD.
@@ -281,14 +284,11 @@ list the owner-only steps in the PRD.
 - A documentation generator.
 - A CSS framework.
 - A direct Shiki dependency.
-- Choosing the production host.
-- Connecting the host, Namecheap DNS, secrets, and repository merge
+- Connecting Cloudflare Pages, Namecheap DNS, secrets, and repository merge
   settings. Those stay owner-only.
 
 ## Open questions
 
-1. Which host should the tech stack pin? Cloudflare Pages is
-   provisional. The owner has not chosen. The choices remain the
-   hosting question in `SDD/prd/002-blog/prd.md`.
+None. The host question is answered: Cloudflare Pages.
 
 `status` values and transitions: [workflow](../../_shared/workflow.md).

@@ -299,7 +299,7 @@ The agent MUST NOT do these.
 1. Which exact tools, versions, commands, coverage threshold, CI
    check commands, license, and documentation generator should
    `SDD/project/tech-stack.md` pin at the spec gate?
-2. Which host should that file pin? The choices and the proposed
-   default are the hosting question in `SDD/prd/002-blog/prd.md`.
+2. Host: answered. The owner said `Cloudflare Pages` at
+   2026-12-10 00:35 UTC (06:05 IST).
 
 Status, shipped specs, and append-only PRDs: [workflow](../../_shared/workflow.md).

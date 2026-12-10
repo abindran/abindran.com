@@ -92,9 +92,11 @@ on any warning.
 - CI does not deploy.
 - Build command: `pnpm exec astro build`. Output directory: `dist`.
   The Astro version this command runs is the App pin, 7.4.14.
-- Host: Cloudflare Pages (provisional, owner has not chosen). Not a
-  pin. Build `pnpm exec astro build`, output `dist`, Node.js 26.15.0,
-  no adapter.
+- Host: Cloudflare Pages. The owner said `Cloudflare Pages` at
+  2026-12-10 00:35 UTC (06:05 IST). Build `pnpm exec astro build`,
+  output `dist`, Node.js 26.15.0, no adapter. The host deploys
+  `main`. CI does not deploy. The owner sets the Namecheap DNS
+  records Cloudflare documents.
 - Domain: `abindran.com`.
 - Registrar: Namecheap. DNS changes are owner-only.
 

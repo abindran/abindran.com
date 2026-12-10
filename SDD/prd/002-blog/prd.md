@@ -103,7 +103,7 @@ NOT do them for this feature either.
 
 A proposed default is not a decision.
 
-1. Host: Cloudflare Pages, Vercel, Netlify, or GitHub Pages? Proposed default: Cloudflare Pages, static files, the host deploys `main`, and CI does not deploy. The owner then sets the Namecheap DNS records that host documents.
+1. Host: answered. The owner said `Cloudflare Pages` at 2026-12-10 00:35 UTC (06:05 IST). Static files, build `pnpm exec astro build`, output `dist`, Node.js 26.15.0, the host deploys `main`, CI does not deploy, and the owner sets the Namecheap DNS records Cloudflare documents.
 2. About page, portfolio page, both, or neither? Proposed default: a short About page, no portfolio.
 3. Comments on posts? Proposed default: none.
 4. Analytics? Proposed default: none.
