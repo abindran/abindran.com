@@ -1,5 +1,5 @@
 ---
-status: Draft
+status: Approved
 ---
 
 # Status
@@ -10,20 +10,24 @@ File: `SDD/specs/001-harness/status.md`.
 
 ## Phase
 
-Current phase: PRD
+Current phase: Spec
 
-No spec, plan, or tasks. Those gates have not started.
+The owner approved this PRD and the spec-gate pins. The spec is
+Draft. Plan and tasks have not started.
 
 ## Approvals
 
 | Date | Gate | Owner's words |
 | --- | --- | --- |
-
-No approvals.
+| 2026-12-10 00:26 UTC (05:56 IST) | PRD | Approved 001 PRD |
+| 2026-12-10 00:33 UTC (06:03 IST) | pins | Approved pins |
 
 ## Inputs
 
-No owner inputs.
+| Date | Owner's words |
+| --- | --- |
+| 2026-12-09 | "the owner squash-merged PR #1 into main himself (sha e531769). That is NOT a PRD approval; both PRDs stay Draft." |
+| 2026-12-10 00:35 UTC (06:05 IST) | "Cloudflare Pages" |
 
 ## Findings
 
@@ -284,6 +288,80 @@ Should-fix: Acceptance scenarios miss separate SHALL sentences. `SDD/prd/001-har
 Nit: `SDD/_shared/requirements-format.md:33` lists Requirements, `SDD/_shared/requirements-format.md:34` lists Out of scope, and `SDD/_shared/requirements-format.md:35` lists Open questions for a requirements document. `SDD/_shared/templates/prd.md:16` uses Changes. `SDD/_shared/workflow.md:101` keeps proposed behavior there. `SDD/_shared/templates/spec.md:11` uses the format's headings.
 
 Nit: `SDD/project/constitution.md:3` requires the same inputs to produce the same bytes. No `REQ-HRN` ID states that outcome. `SDD/prd/001-harness/prd.md:128` builds static files with the listed command.
+
+Verdict: Changes needed
+
+### Round 11 (2026-12-09)
+
+Should-fix: `SDD/prd/001-harness/prd.md:93` (REQ-HRN-011) checks every `Delivered` feature and every `Approved` feature that is not `Delivered` whose `SDD/specs/<feature>/` is in the diff. The whose-clause can attach to the Approved feature only, or to both groups, and those readings check different `Delivered` features. `SDD/prd/001-harness/prd.md:210` says the diff changes a file outside `SDD/` and the spec directory, so that directory can be part of the diff or only exist. The Then checks that one Approved feature. No scenario checks a `Delivered` feature whose directory is absent, and no scenario leaves an Approved feature unchecked when its directory is absent. `SDD/prd/001-harness/prd.md:97` says not to check a `Draft` or `Ready` feature, and no scenario shows that. `SDD/_shared/workflow.md:23` gives a feature one status, so an `Approved` feature is already not `Delivered`. On either reading, an `Approved` feature whose spec directory is absent is not checked. A code change outside `SDD/` that leaves `SDD/specs/<feature>/` out is that diff. `SDD/prd/001-harness/prd.md:101` (REQ-HRN-012) then does not fail the pull request when a live requirement has no test. Implement and Tests are `SDD/_shared/workflow.md:12` and `SDD/_shared/workflow.md:13`, and Deliver is `SDD/_shared/workflow.md:16`, so that pull request is still `Approved`. `SDD/_shared/traceability.md:5` says the tests ship in that pull request. `SDD/_shared/traceability.md:11` says this feature defines which pull requests implement requirements. `SDD/prd/001-harness/prd.md:98` is that definition, and it is not an EARS form (`SDD/_shared/requirements-format.md:14`).
+
+Should-fix: `SDD/_shared/skills/bootstrap-harness/SKILL.md:49` builds only when the stack lists a build command and the tool versions that command uses. `SDD/prd/001-harness/prd.md:124` (REQ-HRN-019) builds when the stack lists a build command. `SDD/prd/001-harness/prd.md:126` says those tool versions are pinned, and that sentence is not a WHEN. The scenario at `SDD/prd/001-harness/prd.md:275` starts from both pins, and `SDD/prd/001-harness/prd.md:277` starts after the build runs, so it does not say the system builds, and it does not cover a listed command whose tool versions are absent. `SDD/project/tech-stack.md:3` runs a tool only when this file lists the tool and an exact version, and `SDD/project/tech-stack.md:4` writes a command together with the tool versions it runs. `SDD/project/tech-stack.md:62` is one line for both, and `SDD/project/tech-stack.md:6` says `to be pinned at the spec gate` is not a version. A listed command whose tool versions are still that phrase makes the skill and the tech stack refuse the run and REQ-HRN-019 require it. `SDD/prd/002-blog/prd.md:41` (REQ-BLOG-001) builds when the App Astro version is written. `SDD/project/tech-stack.md:25` and `SDD/project/tech-stack.md:62` are separate lines.
+
+Should-fix: `SDD/project/tech-stack.md:6` says `to be pinned at the spec gate` is not a version. `SDD/project/tech-stack.md:49` is that phrase on the coverage threshold line. `SDD/prd/001-harness/prd.md:62` (REQ-HRN-005) and `SDD/_shared/skills/bootstrap-harness/SKILL.md:34` apply only when a unit-test version and a coverage threshold value are both listed. Neither says the placeholder is not a value. After a unit-test version is listed, that line is either a value to enforce or a line with no value, and neither document has a sentence for the second reading. `SDD/_shared/skills/bootstrap-harness/SKILL.md:37` still says not to invent integration tests when that version is absent. Step 4 has no matching sentence.
+
+Should-fix: `SDD/prd/001-harness/prd.md:40` says feature 001 is not `Delivered` until the pins are written and the harness is built from them. That sentence is not in Changes, has no REQ ID, and has no scenario. `SDD/_shared/requirements-format.md:36` puts proposed behavior in Changes. `SDD/_shared/workflow.md:42` allows a PRD to keep `status` at `Draft` or `Ready` until another feature is `Delivered`, and this sentence is not that hold. `SDD/_shared/workflow.md:93` sets `Delivered` after the work is verified. `SDD/AI_ROOT.md:13` says gates live only in the workflow. `SDD/prd/001-harness/prd.md:73` (REQ-HRN-008) compares status files and does not read the pins.
+
+Nit: `SDD/prd/001-harness/prd.md:82` treats a source as live unless `REQ-HRN-010` has withdrawn it. `SDD/prd/001-harness/prd.md:90` says not to treat that source as live and does not say "withdraw". The Given at `SDD/prd/001-harness/prd.md:193` says "withdrawn". The Then at `SDD/prd/001-harness/prd.md:206` says the sources are not live.
+
+Nit: Round 10 cites lines that now hold a different sentence. `SDD/prd/001-harness/prd.md:93` is the outside-`SDD/` WHEN. The single-Approved sentence is gone. `SDD/prd/001-harness/prd.md:101` is REQ-HRN-012. `SDD/prd/001-harness/prd.md:105` starts REQ-HRN-013. `SDD/prd/001-harness/prd.md:121` starts REQ-HRN-018, and that requirement no longer says the commands include the traceability check. `SDD/prd/001-harness/prd.md:124` is REQ-HRN-019. `SDD/prd/001-harness/prd.md:127` is REQ-HRN-020. The build scenario Given is `SDD/prd/001-harness/prd.md:275`. `SDD/_shared/skills/bootstrap-harness/SKILL.md:34` is the unit-test step, and it no longer has the no-value branch. The build step is `SDD/_shared/skills/bootstrap-harness/SKILL.md:49`. `SDD/project/tech-stack.md:25` is the Astro line. `SDD/project/tech-stack.md:49` is the coverage threshold. `SDD/project/tech-stack.md:60` is the CI check commands line, and it now says those commands include the traceability check. `SDD/project/tech-stack.md:62` is the build command. `SDD/project/constitution.md:3` says principles are not requirement IDs. The deterministic-bytes sentence is `SDD/project/constitution.md:5`. `.github/pull_request_template.md:14` and `.github/PULL_REQUEST_TEMPLATE/bugfix.md:27` now point at the PRD when the spec is N/A.
+
+Verdict: Changes needed
+
+### Round 12 (2026-12-09)
+
+Should-fix: `SDD/prd/001-harness/prd.md:88` (REQ-HRN-011) checks one feature only WHEN `SDD/specs/<feature>/` is in the diff, once that diff has more than one `Approved` feature. "One" can be each such feature or exactly one of them, and `<feature>` does not say which. If both spec directories are in the diff, the second reading leaves the other feature unchecked, so `SDD/prd/001-harness/prd.md:94` (REQ-HRN-012) does not fail it for a live requirement with no test. No scenario has two `Approved` features. The scenario at `SDD/prd/001-harness/prd.md:205` is the single-feature case, and `SDD/prd/001-harness/prd.md:209` checks that feature. `SDD/prd/001-harness/prd.md:85` also checks every `Delivered` feature on that diff, including one whose spec directory is absent, and no scenario says so. `SDD/prd/001-harness/prd.md:90` leaves a `Draft` or `Ready` feature unchecked, and no scenario says so. `SDD/_shared/workflow.md:23` gives a feature one status, so an `Approved` feature is already not `Delivered`.
+
+Should-fix: `SDD/prd/001-harness/prd.md:86` checks the single `Approved` feature that is not `Delivered` even when its spec directory is absent. `SDD/prd/001-harness/prd.md:92` says that pull request implements that feature's live requirements. `SDD/_shared/traceability.md:5` ships the tests in that same pull request. `SDD/prd/002-blog/prd.md:37` allows that PRD to be approved before feature 001 is `Delivered`, and `SDD/prd/002-blog/prd.md:32` ships its tests with its own implementation. After feature 001 is `Delivered`, that blog PRD is the one such feature. An outside-`SDD/` diff that leaves `SDD/specs/002-blog/` out still checks it, and `SDD/prd/001-harness/prd.md:94` fails it when a live requirement has no test.
+
+Should-fix: `SDD/prd/001-harness/prd.md:117` (REQ-HRN-019) builds when the stack lists a build command and the exact versions of the tools that command runs. `SDD/_shared/skills/bootstrap-harness/SKILL.md:47` does the same. `SDD/project/tech-stack.md:62` is one line for that command together with those versions. `SDD/project/tech-stack.md:12` says the Astro version pin is the App line, which is `SDD/project/tech-stack.md:25`, and `SDD/project/tech-stack.md:6` says the placeholder is not a version. A version written only on the build line meets REQ-HRN-019 and is not the App pin, so `SDD/prd/002-blog/prd.md:41` (REQ-BLOG-001) does not apply. A version written only on the App line meets the blog requirement's version half and meets REQ-HRN-019 only when that line counts as the versions of the tools the command runs. Neither requirement says the two lines are the same pin.
+
+Should-fix: `SDD/prd/001-harness/prd.md:121` (REQ-HRN-020) says the system shall not be `Delivered` until the spec-gate pins are written and the harness is built from them. `SDD/_shared/workflow.md:42` allows a PRD to hold `Draft` or `Ready` until another feature is `Delivered`, and this sentence is not that hold. `SDD/AI_ROOT.md:13` says gates live only in the workflow. `SDD/_shared/workflow.md:30` says the author writes each status change, and `SDD/_shared/workflow.md:93` is the Deliver sentence that sets `Delivered` at `SDD/_shared/workflow.md:95`. `SDD/prd/001-harness/prd.md:64` (REQ-HRN-008) compares status files and does not read pins. "The spec-gate pins" is not defined. `SDD/project/tech-stack.md:29`, `SDD/project/tech-stack.md:38`, `SDD/project/tech-stack.md:65`, and `SDD/project/tech-stack.md:72` use the same placeholder as the documentation generator, the UI section, the host, and the license. `SDD/prd/001-harness/prd.md:111` (REQ-HRN-017) adds a generator only when a version is listed. `SDD/prd/001-harness/prd.md:34` leaves the host to the blog PRD, and `SDD/prd/002-blog/prd.md:36` withholds blog implementation until this feature is `Delivered`. Leaving a placeholder blocks `Delivered`.
+
+Nit: Round 11 cites lines that now hold a different sentence. `SDD/prd/001-harness/prd.md:93` is the implements sentence. The Delivered check is `SDD/prd/001-harness/prd.md:85`. The multi-feature sentence is `SDD/prd/001-harness/prd.md:88`. `SDD/prd/001-harness/prd.md:90` is the Draft or Ready sentence. REQ-HRN-012 starts at `SDD/prd/001-harness/prd.md:94`. `SDD/prd/001-harness/prd.md:101` is inside REQ-HRN-013. The single-feature Given is `SDD/prd/001-harness/prd.md:205`. REQ-HRN-019 starts at `SDD/prd/001-harness/prd.md:117` and the versions are in that WHEN. `SDD/prd/001-harness/prd.md:121` is the Delivered hold inside REQ-HRN-020. The build Given is `SDD/prd/001-harness/prd.md:272`. `SDD/prd/001-harness/prd.md:277` is the REQ-HRN-020 heading. `SDD/_shared/skills/bootstrap-harness/SKILL.md:47` is the build WHEN. `SDD/_shared/skills/bootstrap-harness/SKILL.md:37` is the end-to-end runner, and the absent-integration sentence is gone. `SDD/prd/001-harness/prd.md:53` is REQ-HRN-005. `SDD/prd/001-harness/prd.md:64` is REQ-HRN-008. `SDD/prd/001-harness/prd.md:73` says the source is not live. `SDD/prd/001-harness/prd.md:80` is the supersession WHEN. The live-source Given is `SDD/prd/001-harness/prd.md:188`. The not-live Then is `SDD/prd/001-harness/prd.md:201`. `SDD/_shared/workflow.md:95` is the word `Delivered`. `SDD/project/tech-stack.md:6` now also says the placeholder is not a threshold value. `SDD/prd/002-blog/prd.md:41` does not build.
+
+Verdict: Changes needed
+
+### Round 13 (2026-12-10)
+
+Blocker: `SDD/specs/001-harness/spec.md:111` says `REQ-HRN-010` is the only way a source stops being live. `SDD/specs/001-harness/spec.md:108` makes the PRD the live source while the feature is `Approved`, and `SDD/specs/001-harness/spec.md:109` makes the spec the live source while it is `Delivered`. The `Approved` to `Delivered` transition stops the PRD from being that source, and that transition is not `REQ-HRN-010`. `SDD/prd/001-harness/prd.md:73` and `SDD/prd/001-harness/prd.md:76` keep each source live unless `REQ-HRN-010` says it is not. That is not an exclusive list. The scenario at `SDD/specs/001-harness/spec.md:113` omits the guard at `SDD/prd/001-harness/prd.md:188`. WHEN feature B is `Delivered` and its PRD `supersedes` feature A, and A is `Approved`, `SDD/specs/001-harness/spec.md:115` says A's PRD is live and `SDD/specs/001-harness/spec.md:121` says it is not.
+
+Blocker: `SDD/specs/001-harness/spec.md:25` scaffolds the app and commits a lockfile WHEN the install command runs. That command is `SDD/project/tech-stack.md:20`, and CI runs it at `SDD/project/tech-stack.md:82`. `SDD/specs/001-harness/spec.md:28` says CI shall not change that lockfile. Committing the lockfile on that run changes it. `SDD/prd/001-harness/prd.md:38` scaffolds WHEN the stack lists the framework version, the runtime version, and the install command. `SDD/prd/001-harness/prd.md:41` freezes the lockfile WHEN CI installs. The scenario at `SDD/specs/001-harness/spec.md:31` makes the scaffold a result of the CI install. `SDD/prd/001-harness/prd.md:133` is the harness build and the CI install, and `SDD/prd/001-harness/prd.md:134` also commits the lockfile and freezes the install. `SDD/specs/001-harness/spec.md:27` calls the committed file a pnpm 12.28.0 lockfile. `SDD/project/tech-stack.md:18` pins Node.js in `engines`, and `SDD/project/tech-stack.md:19` pins pnpm in `packageManager`. The requirement does not say to write either field.
+
+Should-fix: `SDD/specs/001-harness/spec.md:54` says lefthook 2.3.2 shall run the four commands. `SDD/_shared/requirements-format.md:17` uses "the system shall". `SDD/prd/001-harness/prd.md:49` says the system shall add the lint check and run it, and `SDD/prd/001-harness/prd.md:51` says the same for the format check. The Then at `SDD/specs/001-harness/spec.md:60` says lefthook runs the commands and does not say they were added. `SDD/prd/001-harness/prd.md:155` says both checks are added and both run.
+
+Should-fix: `SDD/specs/001-harness/spec.md:75` says the system shall not add an integration-test runner. `SDD/project/tech-stack.md:52` says integration tests are none. Tests can be added without a new runner. `SDD/specs/001-harness/spec.md:77` says Zod 4.6.7 validates the cases and is not a "the system shall" sentence. The Then at `SDD/specs/001-harness/spec.md:82` does not say `@playwright/test` was added and does not say Zod validates the cases. `SDD/prd/001-harness/prd.md:59` adds and runs the runner WHEN that version is listed. `SDD/prd/001-harness/prd.md:170` says a pinned runner is added and it runs.
+
+Should-fix: `SDD/specs/001-harness/spec.md:101` covers a status file that does not match its PRD. `SDD/specs/001-harness/spec.md:97` also fails WHEN a `Delivered` feature's spec `status` is not `Delivered`. `SDD/prd/001-harness/prd.md:180` includes that second case in the same scenario.
+
+Should-fix: `SDD/specs/001-harness/spec.md:41` says strict checking includes `noUncheckedIndexedAccess` and does not say `strict` is enabled. `SDD/specs/001-harness/spec.md:36` and `SDD/project/tech-stack.md:25` require both. `SDD/prd/001-harness/prd.md:141` enables that checking WHEN the harness is built. The scenario When is the command already running.
+
+Should-fix: `SDD/specs/001-harness/spec.md:69` starts from `pnpm exec vitest run --coverage` already running, and `SDD/specs/001-harness/spec.md:71` only says the run fails. `SDD/specs/001-harness/spec.md:64` also says the system shall add Vitest and `@vitest/coverage-v8` and run that command. `SDD/prd/001-harness/prd.md:162` says the tests are added, they run, and a run below the value fails.
+
+Should-fix: `SDD/prd/001-harness/prd.md:88` checks one feature only WHEN its spec directory is in the diff, once more than one feature is `Approved` and not `Delivered`. `SDD/specs/001-harness/spec.md:142` checks each such feature whose directory is in the diff, and `SDD/specs/001-harness/spec.md:143` says "Each" means every match. `SDD/_shared/workflow.md:59` says the spec records the approved PRD, and `SDD/_shared/workflow.md:62` says not to widen it. The two readings do not check the same features. `SDD/specs/001-harness/spec.md:140` checks the single `Approved` feature even when its spec directory is absent, and `SDD/specs/001-harness/spec.md:146` says that pull request implements that feature's live requirements. No scenario says either outcome. `SDD/prd/001-harness/prd.md:205` is that scenario. The scenarios at `SDD/specs/001-harness/spec.md:157`, `SDD/specs/001-harness/spec.md:162`, and `SDD/specs/001-harness/spec.md:168` cover other branches. `SDD/specs/001-harness/spec.md:150` restates the rule for feature 002 and is not an EARS sentence.
+
+Should-fix: `SDD/specs/001-harness/spec.md:255` runs `pnpm exec astro build` WHEN the build runs. `SDD/prd/001-harness/prd.md:117` builds static files WHEN the stack lists the build command and the tool versions it runs. The scenario at `SDD/specs/001-harness/spec.md:261` starts from that command already running, so `SDD/specs/001-harness/spec.md:262` does not say the system builds. `SDD/specs/001-harness/spec.md:257` says there is not a second Astro version and is not a "the system shall" sentence.
+
+Should-fix: `SDD/specs/001-harness/spec.md:275` says no unlisted tool is installed and the owner-only list is written. It does not cover `SDD/specs/001-harness/spec.md:266` (do not invent a pin), `SDD/specs/001-harness/spec.md:267` (not `Delivered` until the harness is built from the approved pins), or `SDD/specs/001-harness/spec.md:272` (still perform the traceability check). `SDD/prd/001-harness/prd.md:280` covers those outcomes. `SDD/specs/001-harness/spec.md:269` says the host is Cloudflare Pages, the host deploys `main`, and CI does not deploy. Those sentences are not "the system shall" and have no scenario.
+
+Nit: `SDD/specs/001-harness/spec.md:207` uses a missing tech-stack file only. `SDD/specs/001-harness/spec.md:202` also fails when `SDD/_shared/traceability.md`, `SDD/AI_ROOT.md`, a feature PRD, or `SDD/specs/<feature>/status.md` is missing. `SDD/prd/001-harness/prd.md:237` lists all five in one Given.
+
+Nit: `SDD/project/tech-stack.md:77` says the pre-commit hook runs the markdownlint commands. `SDD/project/tech-stack.md:74` pins `markdownlint-cli2`, and `SDD/project/tech-stack.md:75` is that command. `SDD/specs/001-harness/spec.md:55` names markdownlint-cli2.
+
+Nit: `SDD/prd/001-harness/prd.md:299` still asks which tools, versions, commands, coverage threshold, CI check commands, license, and documentation generator to pin. `SDD/specs/001-harness/status.md:23` records `Approved pins`. `SDD/specs/001-harness/spec.md:292` says there are no open questions.
+
+Verdict: Changes needed
+
+### Round 14 (2026-12-10)
+
+Should-fix: `SDD/project/tech-stack.md:63` and `SDD/project/tech-stack.md:64` pin `typescript-eslint` and `eslint-plugin-astro`. `SDD/project/tech-stack.md:67` pins `prettier-plugin-astro`. `SDD/project/tech-stack.md:70` through `SDD/project/tech-stack.md:72` pin `stylelint-config-standard`, `stylelint-config-html`, and `postcss-html`. `SDD/project/tech-stack.md:65` and `SDD/project/tech-stack.md:73` are the commands that need those packages, and `SDD/project/tech-stack.md:58` says a pin must satisfy the comment rule. `SDD/specs/001-harness/spec.md:45` and `SDD/specs/001-harness/spec.md:54` name ESLint, Prettier, Stylelint, and markdownlint-cli2 only. No REQ-HRN sentence adds the other packages.
+
+Should-fix: `SDD/specs/001-harness/spec.md:269` (REQ-HRN-020) says the host is Cloudflare Pages, the host deploys `main`, and CI does not deploy. `SDD/prd/001-harness/prd.md:120` does not. `SDD/prd/001-harness/prd.md:34` says choosing the production host lives in the blog PRD. `SDD/prd/002-blog/prd.md:51` (REQ-BLOG-005) serves the build after the owner connects the host. `SDD/specs/001-harness/spec.md:287` says connecting Cloudflare Pages is out of scope. `SDD/_shared/workflow.md:62` says not to widen the PRD.
+
+Nit: `SDD/specs/001-harness/spec.md:67` says test files do not count toward the 100% coverage rule. The scenario at `SDD/specs/001-harness/spec.md:69` does not state that exclusion.
+
+Nit: `SDD/specs/001-harness/spec.md:237` names TypeDoc. `SDD/project/tech-stack.md:29` says the documentation generator is none and does not name TypeDoc. `SDD/_shared/skills/bootstrap-harness/SKILL.md:15` says not to name a tool the stack does not list.
+
+Nit: `SDD/project/tech-stack.md:105` says MIT. No REQ-HRN sentence requires a license file.
 
 Verdict: Changes needed
 

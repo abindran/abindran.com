@@ -24,7 +24,8 @@ when that is known.
 
 ## QA
 
-Use cases to test. Point at the Given/When/Then scenarios in the spec.
+Use cases to test. Point at the Given/When/Then scenarios in the spec,
+or in the PRD when the spec is N/A.
 
 - Scenario 1
 - Scenario 2

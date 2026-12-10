@@ -27,8 +27,11 @@ Give at least one Given/When/Then scenario for each requirement.
 
 ## Required sections
 
-A requirements document has these sections:
+A spec has these sections:
 
 - Requirements
 - Out of scope
 - Open questions
+
+A PRD uses Changes for proposed behavior, Non-goals for out of scope,
+and Open questions. Follow [workflow](workflow.md).

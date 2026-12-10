@@ -12,11 +12,11 @@ File: `SDD/specs/002-blog/status.md`.
 
 Current phase: PRD
 
-No spec, plan, or tasks. Those gates have not started. `REQ-BLOG-006`
-keeps this PRD at `Draft` or `Ready` until feature 001 is
-`Delivered`. The owner command that can approve it after that is
-`Approved 002 PRD`. No approval exists. Implementation waits until
-that approval.
+No spec, plan, or tasks. Those gates have not started. This PRD may
+be approved while feature 001 is still open. Implementation waits
+until feature 001 is `Delivered` and this PRD is approved. The owner
+command is `Approved 002 PRD`. No approval exists. Squash-merging a
+pull request is not approval.
 
 ## Approvals
 
@@ -31,6 +31,8 @@ No approvals.
 | --- | --- |
 | 2026-12-03 | "This repo (abindran/abindran.com, currently only a README on main) will hold a simple personal blog built with Astro, served at the owner's domain abindran.com (registered at Namecheap)." |
 | 2026-12-03 | "a simple, fast, static Astro blog for one author (Shankaranaarayanan / GitHub abindran, a web developer working with React, Ember and Java), posts in Markdown/MDX, deployed to abindran.com" |
+| 2026-12-09 | "the owner squash-merged PR #1 into main himself (sha e531769). That is NOT a PRD approval; both PRDs stay Draft." |
+| 2026-12-10 00:35 UTC (06:05 IST) | "Cloudflare Pages" |
 
 ## Findings
 
@@ -185,6 +187,34 @@ Should-fix: `SDD/prd/002-blog/prd.md:39` (REQ-BLOG-001) builds static files with
 Should-fix: `SDD/prd/002-blog/prd.md:51` (REQ-BLOG-005) records `abindran.com` in the build with no condition that a build ran. `SDD/prd/002-blog/prd.md:52` serves the build after the owner connects the host and sets DNS, and that sentence also omits the build. The scenario at `SDD/prd/002-blog/prd.md:92` has the host and DNS and no build. `SDD/project/glossary.md:10` defines a page as HTML produced by the build. `SDD/project/tech-stack.md:60` leaves the build command unpinned, so `SDD/prd/001-harness/prd.md:127` (REQ-HRN-019) does not build on this stack.
 
 Nit: `SDD/prd/002-blog/prd.md:83` says "those stored posts" and does not say which posts, or that more than one exists. `SDD/prd/002-blog/prd.md:49` (REQ-BLOG-004) requires every stored post. One post satisfies the scenario.
+
+Verdict: Changes needed
+
+### Round 11 (2026-12-09)
+
+Should-fix: `SDD/prd/002-blog/prd.md:41` (REQ-BLOG-001) builds static files when the Astro version is written in the App section. `SDD/prd/002-blog/prd.md:43` says the build command is `REQ-HRN-019`, and that sentence is not an EARS form (`SDD/_shared/requirements-format.md:14`). `SDD/prd/001-harness/prd.md:124` builds when a build command is listed and does not require the App version. `SDD/_shared/skills/bootstrap-harness/SKILL.md:49` builds when that command and the tool versions it uses are listed. `SDD/project/tech-stack.md:12` says the Astro version pin is the App line. `SDD/project/tech-stack.md:25` and `SDD/project/tech-stack.md:62` are separate lines, and `SDD/project/tech-stack.md:6` says `to be pinned at the spec gate` is not a version. Writing the App version and leaving the build command unpinned makes this requirement build and `REQ-HRN-019` not build. Listing the build command and leaving the App line as that phrase makes `REQ-HRN-019` build and this requirement not apply. The scenario at `SDD/prd/002-blog/prd.md:65` starts from both, and `SDD/prd/002-blog/prd.md:67` starts after that build runs.
+
+Should-fix: `SDD/prd/002-blog/prd.md:48` (REQ-BLOG-003) renders every Markdown post and every MDX post only when both versions are written. The scenario at `SDD/prd/002-blog/prd.md:77` does not mention those versions, and `SDD/prd/002-blog/prd.md:78` uses the build as the When. `SDD/project/tech-stack.md:33` and `SDD/project/tech-stack.md:34` are separate lines. One written version leaves the requirement silent, including for the format whose version is written. `SDD/prd/002-blog/prd.md:51` (REQ-BLOG-004) still requires a page that opens every stored post, with no version and no build. `SDD/project/glossary.md:10` defines a page as HTML from the build. `SDD/prd/002-blog/prd.md:37` allows this PRD to be approved before feature 001 is `Delivered`. `SDD/prd/001-harness/prd.md:80` then treats these IDs as live. `SDD/prd/002-blog/prd.md:36` withholds implementation until that delivery. `SDD/prd/001-harness/prd.md:93` checks an Approved feature when its spec directory is in a diff that changes a file outside `SDD/`, and `SDD/prd/001-harness/prd.md:101` fails that feature when a live requirement has no test. `SDD/_shared/traceability.md:5` ships that test with the implementation this non-goal withholds.
+
+Should-fix: `SDD/prd/002-blog/prd.md:55` (REQ-BLOG-005) serves that build when the owner has connected the host and set that host's DNS. That WHEN does not say the build produced files. The scenario at `SDD/prd/002-blog/prd.md:93` adds the build. `SDD/project/glossary.md:8` says the host is the provider and not the domain. `SDD/project/tech-stack.md:68` says Namecheap DNS changes are owner-only. `SDD/prd/001-harness/prd.md:297` sets those records at Namecheap. `SDD/prd/002-blog/prd.md:108` says the owner sets the Namecheap DNS records that host documents. DNS set at the host, and not at Namecheap, meets this requirement and does not meet those three lines.
+
+Nit: `SDD/prd/002-blog/prd.md:47` defines a post and is not an EARS form. `SDD/_shared/requirements-format.md:14` lists the forms. `SDD/project/glossary.md:9` already defines a post.
+
+Nit: Round 10 cites lines this PRD no longer uses for those claims. `SDD/prd/002-blog/prd.md:41` is the conditional Astro WHEN. `SDD/prd/002-blog/prd.md:47` starts REQ-BLOG-003. `SDD/prd/002-blog/prd.md:51` is REQ-BLOG-004. REQ-BLOG-005 starts at `SDD/prd/002-blog/prd.md:53`. The REQ-BLOG-006 removal note is `SDD/prd/002-blog/prd.md:58`. `SDD/prd/002-blog/prd.md:65` is the Astro scenario Given. `SDD/prd/002-blog/prd.md:84` is the two-post Given. `SDD/prd/002-blog/prd.md:93` includes the build in the serve Given. `SDD/project/tech-stack.md:25` is the App Astro line. `SDD/project/tech-stack.md:33` is the Markdown version. `SDD/project/tech-stack.md:62` is the build command. `SDD/prd/001-harness/prd.md:124` is REQ-HRN-019. REQ-HRN-020 starts at `SDD/prd/001-harness/prd.md:127`.
+
+Verdict: Changes needed
+
+### Round 12 (2026-12-09)
+
+Should-fix: `SDD/prd/002-blog/prd.md:41` (REQ-BLOG-001) applies when `REQ-HRN-019` has built and the App section lists an Astro version, and the system shall have used that version. `SDD/project/tech-stack.md:12` says that pin is the App line, `SDD/project/tech-stack.md:25`, and `SDD/project/tech-stack.md:6` says the placeholder is not a version. `SDD/prd/001-harness/prd.md:117` (REQ-HRN-019) builds when a build command and the exact versions of the tools that command runs are listed. `SDD/project/tech-stack.md:62` is a different line, and `SDD/_shared/skills/bootstrap-harness/SKILL.md:47` follows REQ-HRN-019. A version written only on the build line builds under REQ-HRN-019, and this requirement does not apply. A version written only on the App line meets this requirement's version half and meets REQ-HRN-019 only when that line is the versions of the tools the command runs. The scenario at `SDD/prd/002-blog/prd.md:63` starts from both the build and the App version.
+
+Should-fix: `SDD/prd/002-blog/prd.md:46` (REQ-BLOG-003) renders every post file only when the Markdown version and the MDX version are both written and `REQ-HRN-019` has built. `SDD/project/tech-stack.md:33` and `SDD/project/tech-stack.md:34` are separate lines. One written version leaves the requirement silent, including for the format whose version is written. The scenario at `SDD/prd/002-blog/prd.md:77` has two post files and does not say that one is Markdown and one is MDX. Two Markdown files meet that scenario with no MDX page. `SDD/project/glossary.md:9` defines a post as one Markdown or MDX file in the repository, so that set includes `README.md` and the Markdown files under `SDD/`. `SDD/prd/002-blog/prd.md:35` says every post file in the repository is published. No requirement names a directory that excludes those files.
+
+Should-fix: `SDD/prd/002-blog/prd.md:53` (REQ-BLOG-005) records `abindran.com` and serves the build when the owner has connected the host and set that host's DNS. `SDD/project/glossary.md:8` says the host is the provider and not the domain. `SDD/project/tech-stack.md:68` says Namecheap DNS changes are owner-only. `SDD/prd/001-harness/prd.md:293` sets those records at Namecheap. `SDD/prd/002-blog/prd.md:106` says the owner sets the Namecheap DNS records that host documents. DNS set at the host, and not at Namecheap, meets this requirement and does not meet those three lines. The record-the-domain outcome is in that same WHEN, so it is not required before the owner-only DNS step. The scenario at `SDD/prd/002-blog/prd.md:89` uses that same WHEN.
+
+Should-fix: `SDD/prd/002-blog/prd.md:37` allows this PRD to be approved before feature 001 is `Delivered`, and `SDD/prd/002-blog/prd.md:36` withholds implementation until then. `SDD/prd/002-blog/prd.md:32` ships this feature's tests with this feature's implementation. `SDD/prd/001-harness/prd.md:71` treats an `Approved` PRD as the live source. `SDD/prd/001-harness/prd.md:86` checks the single `Approved` feature that is not `Delivered` even when its spec directory is absent, and `SDD/prd/001-harness/prd.md:92` says that pull request implements that feature's live requirements. After feature 001 is `Delivered`, this PRD is that feature. `SDD/prd/001-harness/prd.md:94` then fails an outside-`SDD/` diff when these live requirements have no test, and `SDD/_shared/traceability.md:5` ships that test in that same pull request.
+
+Nit: Round 11 cites lines this PRD no longer uses for those claims. `SDD/prd/002-blog/prd.md:41` is the WHEN that the harness build used the App version. `SDD/prd/002-blog/prd.md:43` is that use. The non-EARS build-command sentence is gone. REQ-BLOG-003 starts at `SDD/prd/002-blog/prd.md:46`. REQ-BLOG-004 starts at `SDD/prd/002-blog/prd.md:49`. REQ-BLOG-005 starts at `SDD/prd/002-blog/prd.md:52`, and that WHEN includes the build producing files. The Astro Given is `SDD/prd/002-blog/prd.md:63`. `SDD/prd/002-blog/prd.md:67` says the build used that version. The two-post Given starts at `SDD/prd/002-blog/prd.md:76`. `SDD/prd/002-blog/prd.md:78` is "When the pages are opened". The serve Given is `SDD/prd/002-blog/prd.md:89`. `SDD/prd/002-blog/prd.md:106` is the Namecheap sentence. `SDD/prd/001-harness/prd.md:117` is REQ-HRN-019. `SDD/prd/001-harness/prd.md:71` is the Approved live source. `SDD/prd/001-harness/prd.md:86` is the single-Approved check. `SDD/prd/001-harness/prd.md:94` is REQ-HRN-012. `SDD/prd/001-harness/prd.md:293` is Namecheap DNS. `SDD/_shared/skills/bootstrap-harness/SKILL.md:47` is the build WHEN.
 
 Verdict: Changes needed
 

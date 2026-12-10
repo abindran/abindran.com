@@ -33,38 +33,37 @@ in this repository.
   feature's live requirement IDs ship with this feature's
   implementation.
 - A draft flag. Every post file in the repository is published.
+- Implementing this feature before feature 001 is `Delivered`.
+  Approval of this PRD does not wait for that.
 
 ## Changes
 
-- `REQ-BLOG-001` added. The system shall build static files with the
-  Astro version in the App section of `SDD/project/tech-stack.md`.
-  That version is pinned at the spec gate. The build command is
-  `REQ-HRN-019`.
+- `REQ-BLOG-001` added. WHEN `REQ-HRN-019` has built static files
+  and the App section lists an Astro version, the system shall have
+  used that version for that build.
 - `REQ-BLOG-002` added. The system shall show Shankaranaarayanan as
   the only author on every built page.
-- `REQ-BLOG-003` added. A post is a Markdown or MDX file in the
-  repository. The system shall render every Markdown post as a page
-  and every MDX post as a page. Those versions are pinned at the
-  spec gate.
-- `REQ-BLOG-004` added. The system shall provide a page that lets a
-  reader open every stored post.
-- `REQ-BLOG-005` added. The system shall record the domain
-  `abindran.com` in the build. WHEN the owner has connected the host
-  and set that host's DNS for the domain, the system shall serve the
-  build at `abindran.com`.
-- `REQ-BLOG-006` added. WHILE feature 001 is not `Delivered`, IF this
-  PRD's `status` or the feature status file's `status` would become
-  `Approved` or `Delivered`, THEN the system shall leave both
-  unchanged.
+- `REQ-BLOG-003` added. WHEN the Markdown and MDX versions are
+  written at the spec gate and `REQ-HRN-019` has built, the system
+  shall render every post file as a page.
+- `REQ-BLOG-004` added. WHEN `REQ-BLOG-003` has rendered the posts,
+  the system shall provide a page that lets a reader open every one
+  of those posts.
+- `REQ-BLOG-005` added. WHEN the build from `REQ-HRN-019` has
+  produced files and the owner has connected the host and set that
+  host's DNS for the domain, the system shall record `abindran.com`
+  in that build and serve that build at `abindran.com`.
+- `REQ-BLOG-006` removed. Approval of this PRD does not wait until
+  feature 001 is `Delivered`. Implementation still does.
 
 ## Acceptance
 
 ### REQ-BLOG-001
 
-- Given the Astro version pinned at the spec gate and the build
-  command from `REQ-HRN-019`
-- When the build runs
-- Then the output is static files built with that Astro version
+- Given `REQ-HRN-019` has built static files and the App section
+  lists an Astro version
+- When that build is inspected
+- Then it used that Astro version
 
 ### REQ-BLOG-002
 
@@ -74,32 +73,25 @@ in this repository.
 
 ### REQ-BLOG-003
 
-- Given Markdown and MDX post files in the repository
-- When the build runs
+- Given the Markdown and MDX versions are written and
+  `REQ-HRN-019` has built, and the repository has two post files
+- When the pages are opened
 - Then every one of those files has its own page
 
 ### REQ-BLOG-004
 
-- Given those stored posts
+- Given `REQ-BLOG-003` has rendered those two posts
 - When a reader uses the page the site provides for opening posts
-- Then the reader can open every stored post
+- Then the reader can open both posts
 
 ### REQ-BLOG-005
 
-- Given the build
-- When the build is inspected
-- Then it records the domain `abindran.com`
-- Given the owner has connected the host and set its DNS for that
+- Given the build from `REQ-HRN-019` has produced files, and the
+  owner has connected the host and set that host's DNS for the
   domain
 - When a reader opens `abindran.com`
-- Then the system serves that build there
-
-### REQ-BLOG-006
-
-- Given feature 001 is not `Delivered`
-- When an approval would set this PRD or its feature status file to
-  `Approved` or `Delivered`
-- Then both stay unchanged
+- Then that build records the domain and the system serves that
+  build there
 
 ## Owner-only
 
@@ -111,7 +103,7 @@ NOT do them for this feature either.
 
 A proposed default is not a decision.
 
-1. Host: Cloudflare Pages, Vercel, Netlify, or GitHub Pages? Proposed default: Cloudflare Pages, static files, the host deploys `main`, and CI does not deploy. The owner then sets the Namecheap DNS records that host documents.
+1. Host: answered. The owner said `Cloudflare Pages` at 2026-12-10 00:35 UTC (06:05 IST). Static files, build `pnpm exec astro build`, output `dist`, Node.js 26.15.0, the host deploys `main`, CI does not deploy, and the owner sets the Namecheap DNS records Cloudflare documents.
 2. About page, portfolio page, both, or neither? Proposed default: a short About page, no portfolio.
 3. Comments on posts? Proposed default: none.
 4. Analytics? Proposed default: none.
