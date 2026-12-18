@@ -199,14 +199,15 @@ Each check is one of `local`, `CI`, `unavailable`, or `not applicable`.
 | Fresh-context Gate 2 PRD review | local |
 | Fresh-context Gate 4 spec review | local |
 | Fresh-context Gate 6 plan review | local |
-| GitHub Actions | unavailable |
+| GitHub Actions | CI |
 
 All six local checks exited `0` on 2026-12-18 for the
 Gate 6 revision, with Node 22.24.0 and pnpm 10.34.10.
 `pnpm format:check` skips `SDD/` through
 `.prettierignore`. `git diff` of `SDD/design/` is empty.
-GitHub Actions did not run. The Gate 6 review of
-`2d9e057` is recorded under Review. The fixes are in
-this revision.
+The Gate 6 review of `2d9e057` is recorded under Review.
+The fixes are in this revision. GitHub Actions on commit
+`6d5fd8a` passed `static`, `unit`, `build`, `e2e`, `seo`,
+`traceability`, and `ci-pass`.
 
 NEVER record a check as passed that did not run.
