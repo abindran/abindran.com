@@ -10,7 +10,7 @@ File: `SDD/prd/002-blog-v1/status.md`.
 
 ## Phase
 
-Current phase: Open the pull request
+Current phase: Verify
 
 The [PRD](prd.md) is `Approved`. The owner approved it at
 Gate 2 on 2026-12-18 with "Defaults, Approved 002 PRD".
@@ -21,8 +21,9 @@ verdict Pass. See [Review](#review). The [plan](plan.md) is
 `Approved`. The owner approved Gate 6 on 2026-12-18 by
 merging PR #7. Wave A implementation and Gate 9 tests are
 done. The Gate 10 fresh-context code review on 2026-12-18
-gave the verdict Pass. Gate 12 human merge stays with the
-owner. See [Review](#review).
+gave the verdict Pass. The open pull request is gate
+Verify. Gate 12 human merge stays with the owner. See
+[Review](#review).
 
 ## Approvals
 
