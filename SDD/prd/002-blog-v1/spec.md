@@ -5,13 +5,13 @@ status: Draft
 # Spec: Blog v1
 
 This file is proposed behavior. It is not shipped behavior.
-It is `Draft`. The owner has not approved it. No Gate 4
-review verdict is recorded here. The author of this file
-does not review it. It lives next to its PRD because the
-owner asked for the Gate 3 spec here, and on 2026-12-18 the
-owner kept specs in `SDD/prd/` until Deliver. At Deliver it
-moves to `SDD/specs/002-blog-v1/spec.md` and describes
-shipped behavior only. Follow
+It is `Draft`. The owner has not approved it. The Gate 4
+review verdict is in [status](status.md). The author of
+this file does not review it. It lives next to its PRD
+because the owner asked for the Gate 3 spec here, and on
+2026-12-18 the owner kept specs in `SDD/prd/` until Deliver.
+At Deliver it moves to `SDD/specs/002-blog-v1/spec.md` and
+describes shipped behavior only. Follow
 [workflow](../../_shared/workflow.md).
 
 No shipped spec exists yet. `SDD/specs/` is empty.
@@ -87,15 +87,28 @@ Traceability reads every `### REQ-...` heading in this file
 once `Current phase` is `Implement` or later, and it rejects
 a test whose id is not active. See
 [001 spec](../001-harness-and-ci/spec.md) and
-`scripts/traceability/check.ts`. The Gate 5 plan keeps
-Phase A mergeable before Phase B by moving the Phase B
-sections, unchanged, into `SDD/prd/002-blog-v1/phase-b.md`
-in the Phase A implementation change. The checker does not
-read that file. The Phase B change moves those sections
-back into this file before `Current phase` becomes
-`Implement` for Phase B. This draft keeps both phases here
-so Gate 4 reviews the feature once. This docs change does
-not move them.
+`scripts/traceability/check.ts`. The checker is not
+changed. Phase A stays mergeable because the Phase A
+implementation change moves only these blocks, unchanged,
+into `SDD/prd/002-blog-v1/phase-b.md`:
+
+- `### REQ-READ-008` through the line before
+  `### REQ-SEO-001`
+- `### REQ-XPOST-001` through the line before
+  `### REQ-DES-001`
+- the traceability rows for those four ids
+
+Nothing else moves. The Distribution section, the sandbox
+bullets, and the Phase B wireframe stay here. They are not
+headings, so they do not make a requirement active. The
+Phase B change moves the three blocks back to those places
+before it sets `Current phase` to `Implement`. This draft
+does not move them. Gate 4 reviews both phases here.
+
+Phase A ships with no `Sandbox` module, no preview drawer,
+and no `POST /api/distribute/` route. Phase B adds those
+three and does not change Phase A URLs, the D1 tables, or
+the newsletter contract.
 
 ## Conventions
 
@@ -214,6 +227,58 @@ RSS `link` and `guid`, and `canonical_url` use it.
   `always`. Their query strings are not page canonicals.
 - The confirmation URL is
   `https://blog.abindran.com/api/newsletter/confirm/?token=<token>`.
+- The view script and the newsletter form post to the
+  trailing-slash path. They do not rely on a redirect.
+
+## Page metadata
+
+Document `<title>` and `<meta name="description">` for
+every public HTML page. `og:title` equals the title.
+`og:description` equals the description. A fixed
+description that collides with another page on that site
+fails the build with `blog: <path>: duplicate description`.
+The same rule applies to titles, `blog: <path>: duplicate
+title`. The check is site-wide and includes these fixed
+strings.
+
+| Path | Title | Description |
+| --- | --- | --- |
+| `/` | `blog.abindran.com` | the profile bio when it is non-empty and unique, otherwise `blog.abindran.com home page.` |
+| `/posts/<slug>/` | entry `title` | entry `description` |
+| `/notes/<slug>/` | entry `title` | entry `description` |
+| `/series/` | `Series` | `Published series.` |
+| `/series/<series>/` | series `title` | series `description` |
+| `/series/<series>/<chapter>/` | chapter `title` | chapter `description` |
+| `/tags/` | `Tags` | `Tags on published entries.` |
+| `/tags/<tag>/` | `Tag: <tag>` | `Entries tagged <tag>.` |
+| `/search/` | `Search` | `Search published entries.` |
+| `/newsletter/check-email/` | `Check your email` | `Check your email to confirm.` |
+| `/newsletter/confirmed/` | `Subscription confirmed` | `Your subscription is confirmed.` |
+| `/newsletter/confirm-failed/` | `Confirmation failed` | `This confirmation link is not valid.` |
+| `/newsletter/rejected/` | `Subscription not accepted` | `Enter a valid email address.` |
+| `/newsletter/try-later/` | `Try again later` | `The signup could not be sent. Try again later.` |
+
+`apps/main` `/` keeps the 001 title `abindran.com` and
+description `abindran.com home page.`
+
+Every public blog page stacks in one column, in this
+order: the `h1`, the theme `button`, a link named `Search`
+to `/search/`, then the page body. The homepage `h1` is
+`blog.abindran.com`. An entry `h1` is the entry title. The
+homepage inserts the bio paragraph, when the bio is
+non-empty, after the Search link and before the feed. The
+search form is only on `/search/`. It is `method="get"`
+`action="/search/"` with one input named `q`.
+
+`BreadcrumbList` items, in order, each with `name` and
+`item` URL:
+
+| Page | Items |
+| --- | --- |
+| Post or Note | `Home` `/`, then the entry title and its canonical URL |
+| Series landing | `Home` `/`, `Series` `/series/`, then the series title and its canonical URL |
+| Chapter | `Home` `/`, `Series` `/series/`, the series title and series URL, then the chapter title and its canonical URL |
+| Tag page | `Home` `/`, `Tags` `/tags/`, then `Tag: <tag>` and the tag URL |
 
 ## Content
 
@@ -243,8 +308,9 @@ Shared entry fields:
 
 A chapter also has `series` (slug of an existing series)
 and `order` (integer ≥ 1, unique among that series'
-chapters, gaps allowed). The content config expresses that
-with `z` from `astro:schema`:
+chapters, gaps allowed). Posts, notes, and series use
+`entry` or `seriesEntry`. Chapters use `chapter`. The
+content config expresses that with `z` from `astro:schema`:
 
 ```ts
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(80);
@@ -257,6 +323,7 @@ const entry = {
   tags: z.array(slug).max(8),
   draft: z.boolean().default(false),
 };
+const seriesEntry = entry;
 const chapter = {
   ...entry,
   series: slug,
@@ -271,10 +338,13 @@ const chapter = {
 with `https://`. A profile that fails that schema fails the
 build with `blog: profile.json: <reason>`.
 
-Content build fails with `blog: <file>: duplicate title`,
+A `day` must be that calendar date in UTC. `2026-13-40`
+fails with `blog: <file>: invalid date`. Content build
+fails with `blog: <file>: duplicate title`,
 `duplicate description`, `unknown series`,
 `duplicate order`, or `updatedAt before publishedAt` when
-those rules break.
+those rules break. Title and description uniqueness uses
+the [page metadata](#page-metadata) rule.
 
 Dates render as the `YYYY-MM-DD` string inside
 `<time datetime="YYYY-MM-DD">`. The visible text equals the
@@ -283,7 +353,8 @@ defines a display format. Reading time is
 `max(1, round(wordCount / 200))` where words are
 `trim().split(/\s+/)` on the plain text of the body, and an
 empty body has 0 words. The text is `1 min read` or
-`<n> min read`. `readingMinutes` is an exported function.
+`<n> min read`. `apps/blog/src/lib/reading.ts` exports
+`readingMinutes`.
 
 ### Profile
 
@@ -298,27 +369,29 @@ The package exports the parsed value.
 | `sameAs` | 0–8 absolute `https://` URLs |
 
 The committed file is `name` `abindran`, `bio` `""`,
-`sameAs` `[]`. An empty bio omits the intro element. A
-non-empty bio renders as a paragraph after the h1. The
-homepage meta description is the bio when that bio is
-non-empty and differs from every other description on that
-same site. Otherwise the description stays the 001
-placeholder for that site.
+`sameAs` `[]`. An empty bio omits the intro paragraph. A
+non-empty bio renders in the homepage stack from
+[Page metadata](#page-metadata). The homepage description
+comes from that table. `packages/profile` reads
+`process.env.BLOG_PROFILE` when that path is set, and
+otherwise its own `profile.json`. The fixture build sets
+`BLOG_PROFILE` to `tests/fixtures/blog-profile.json`.
 
 ### Feed
 
-The homepage feed is one list, newest first. The sort key
-for a Post or Note is `updatedAt` or else `publishedAt`.
-The sort key for a Series is the maximum of the series
-sort key and the sort key of each published chapter. Ties
-break by canonical path ascending.
+The homepage feed is one list, newest first. A Post, Note,
+chapter, or series has its own key: `updatedAt` when
+present, otherwise `publishedAt`. A Series card's sort key
+is the maximum of the series' own key and the own key of
+each published chapter. Ties break by canonical path
+ascending.
 
 A Series contributes one card. The card shows the Series
 badge, title, sort date, description, and `<n> chapters`
 for the published chapter count. A series with zero
 published chapters is omitted. A chapter is not a feed row.
 A standalone Post or Note is one card with its badge,
-title, date, and description.
+title, sort key as the date, and description.
 
 An empty feed renders `No published entries.`
 
@@ -354,12 +427,12 @@ matches on its own tags. A chapter matches on the chapter
 tags.
 
 Pagefind indexes published posts, notes, series landings,
-and chapters after `astro build`. The homepage search form
-is `GET` `action="/search/"` with input name `q`. Pagefind
-assets load only on `/search/`. A query with no match
-renders `No matching entries.` A match shows the title,
-badge, excerpt, and canonical path. An empty `q` shows the
-field and no result list.
+and chapters after `astro build`. Pagefind assets load
+only on `/search/`. A query with no match renders
+`No matching entries.` A match shows the title, badge,
+excerpt, and canonical path. An empty `q` shows the field
+and no result list. The form is the one in
+[Page metadata](#page-metadata).
 
 ## Reading
 
@@ -386,7 +459,7 @@ MDX rendering:
   paragraph `Diagram failed to render.` and a `<pre>` of
   the source. Stderr gets
   `mermaid: <file>: diagram failed to parse`. No client
-  Mermaid script is shipped. `content.css` sets
+  Mermaid script is shipped. `apps/blog/src/styles/content.css` sets
   `max-width: 100%` on `img, svg, video, .diagram svg` and
   `overflow-x: auto` on `.diagram`, so a wide SVG scrolls
   inside the figure. The page itself does not scroll
@@ -405,16 +478,40 @@ MDX rendering:
   section shows the heading `Comments` and the text
   `Comments are unavailable.` The entry body stays. No
   uncaught page error.
-- Phase B sandboxes are MDX components
-  `<Sandbox kind="sandpack">` and `<Sandbox kind="godbolt">`.
-  Sandpack is the runtime for JavaScript, TypeScript,
-  React, HTML, and CSS. Godbolt is the runtime for C, C++,
-  Rust, and Linux. The static HTML contains a
-  `Load sandbox` button and no Sandpack or Godbolt script
-  or iframe URL. The runtime loads on the first scroll that
-  happens while the placeholder is in the viewport, or on
-  activating the button, whichever comes first. It does not
-  load during the initial load event.
+- Phase B sandboxes are the MDX component `Sandbox` from
+  `apps/blog/src/components/Sandbox.tsx`. Phase A does not
+  add that module. The markup is:
+
+  ```mdx
+  <Sandbox kind="sandpack" template="react">
+  {`export default function App() { return "sandbox"; }`}
+  </Sandbox>
+  ```
+
+  ```mdx
+  <Sandbox kind="godbolt" lang="rust">
+  {`fn main() {}`}
+  </Sandbox>
+  ```
+
+  `template` is `javascript`, `typescript`, `react`,
+  `html`, or `css`. `lang` is `c`, `cpp`, `rust`, or
+  `linux`. The children are the source string. Any other
+  `kind`, `template`, or `lang` fails the build with
+  `blog: <file>: unknown sandbox`. The static HTML is a
+  `pre` of the source and a button `Load sandbox`. It has
+  no iframe and no URL containing `sandpack` or `godbolt`.
+  `@codesandbox/sandpack-react` is loaded with dynamic
+  `import()` inside the click handler or the intersection
+  handler, not in the initial module graph. Godbolt has no
+  package. Its iframe `src` is an `https://godbolt.org/`
+  URL that includes the source. The runtime loads on the
+  first scroll that happens while the placeholder is in
+  the viewport, or on activating the button, whichever
+  comes first. It does not load during the initial load
+  event. The Phase B fixture file is
+  `tests/fixtures/blog-phase-b/posts/sandbox-post.mdx`.
+  The Phase A fixture build does not include it.
 
 ### Theme
 
@@ -462,7 +559,7 @@ Fixture homepage:
 +------------------------------+
 | Post                         |
 | Fixture post                 |
-| 2026-12-01                   |
+| 2026-12-02                   |
 | A fixture post for tests.    |
 +------------------------------+
 | Note                         |
@@ -480,7 +577,8 @@ Post, Note, or chapter:
 +------------------------------+
 | Post                         |
 | Fixture post                 |
-| 2026-12-01   n min read      |
+| 2026-12-01   2026-12-02      |
+| n min read                   |
 | [view count slot, hidden]    |
 | linux   systems              |
 +------------------------------+
@@ -543,7 +641,7 @@ Phase A.
 | https://blog.../posts/x/     |
 | [Cross-post]                 |
 | X                 40/280     |
-| [Cross-post]                 |
+| [Post]                       |
 | Medium            copy       |
 | [Copy]                       |
 +------------------------------+
@@ -551,7 +649,9 @@ Phase A.
 
 The drawer lists Dev.to, Hashnode, Medium, X, LinkedIn,
 Bluesky, and Reddit. Each row shows the preview text, the
-count against the limit, and the canonical URL.
+count against the limit, and the canonical URL. Dev.to and
+Hashnode use the button `Cross-post`. X and Bluesky use
+`Post`. Medium, LinkedIn, and Reddit use `Copy`.
 
 ## Analytics
 
@@ -591,29 +691,54 @@ CREATE TABLE rate_limits (
 ```
 
 Handlers talk to a store interface. The D1 adapter runs
-this SQL. When `locals.runtime.env.DB` is missing, the
-in-memory adapter is used and follows the same rules. Dev
-and CI use the in-memory adapter. It resets when the
-process exits. `pnpm --filter @abindran/blog d1:migrate`
-applies the file when the binding is configured. When it is
-not, the script prints `d1:migrate: DB binding is not
-configured` and exits 0.
+this SQL. The in-memory adapter follows the same rules and
+is used only when `locals.runtime.env.DB` is missing and
+either `import.meta.env.DEV` or `process.env.CI` is true.
+It resets when the process exits. In any other runtime, a
+missing `DB` writes nothing: `POST /api/views/` returns
+204, `GET /api/views/<collection>/<slug>/` returns 200
+`{ "count": 0 }`, and newsletter subscribe uses the 502
+row in [Newsletter](#newsletter).
 
-The view manifest is the sorted JSON array of published
-`posts/<slug>` and `notes/<slug>` strings. Chapters are not
-in it. Build writes
-`apps/blog/src/generated/view-slugs.json`. That directory
-is gitignored. Dev computes the same array from content.
+`pnpm --filter @abindran/blog d1:migrate` applies the file
+when the binding is configured. When it is not, the script
+prints `d1:migrate: DB binding is not configured` and
+exits 0.
+
+`scripts/blog/view-manifest.ts` uses Node built-ins only.
+It reads `posts/*.mdx` and `notes/*.mdx` under the content
+root (`BLOG_CONTENT_ROOT`, or `apps/blog/src/content`).
+Frontmatter is the text between the first line `---` and
+the next line `---`. An entry with `draft: true` is
+skipped. Chapters are not included. An empty directory
+writes `[]`. It writes a sorted
+JSON array of `posts/<slug>` and `notes/<slug>` to
+`--out`, default
+`apps/blog/src/generated/view-slugs.json`, UTF-8, LF, one
+trailing newline. `apps/blog` `dev`, `build`, and
+`typecheck` run it before `astro`. Handlers import that
+JSON. They do not read the disk on a request. The
+directory is gitignored.
 
 No analytics row stores a cookie, an IP, an email, or a
-user agent. The rate-limit key is the first 32 hex
-characters of SHA-256 over `ip + "\n" + userAgent + "\n" +
-utcDate`. The IP is `CF-Connecting-IP`, or `127.0.0.1` when
-that header is missing. The raw IP is not written to D1,
-logs, or the response. Newsletter rows store the email
-because double opt-in requires it. They do not store an IP.
-Rate-limit rows older than 48 hours are deleted at the
-start of a request.
+user agent. The IP is `CF-Connecting-IP`, or `127.0.0.1`
+when that header is missing. The raw IP is not written to
+D1, logs, or the response. Newsletter rows store the email
+because double opt-in requires it. They do not store an
+IP. Every stored timestamp is UTC
+`YYYY-MM-DDTHH:MM:SSZ`. Rate-limit rows older than 48
+hours are deleted at the start of a request.
+
+The rate-limit key is the first 32 hex characters of
+SHA-256 over the key material, joined by `\n`.
+`window_start` is the UTC timestamp of the window floor.
+
+| Bucket | Key material | Window | Limit |
+| --- | --- | --- | --- |
+| `views-burst` | IP, User-Agent | 60 seconds | 30 |
+| `views-day` | IP, User-Agent, slug | UTC date | 1 |
+| `newsletter-hour` | IP, User-Agent | 60 minutes | 5 |
+| `newsletter-email-day` | the lower-cased email | UTC date | 3 |
 
 A client is a bot when the User-Agent is missing, empty, or
 contains one of these substrings, compared in lower case:
@@ -624,10 +749,13 @@ contains one of these substrings, compared in lower case:
 `Sec-Purpose` header contains `prefetch` is treated as a
 bot for `POST /api/views/`.
 
-Burst limit: 30 requests per key per 60-second window for a
-bucket. View increment limit: one increment per key per
-slug per UTC date. Newsletter limit: 5 requests per key per
-hour, and 3 requests per SHA-256 of the email per UTC date.
+`POST /api/views/` checks the burst limit, then the bot
+rule, then the body, then the manifest, then the day
+limit. A burst failure is 429 and does not increment. A
+bot or prefetch is 204 and does not increment. A day limit
+that is already used returns 200 with the current count
+and does not increment. `GET` checks the burst limit, then
+the slug, then the manifest. It never increments.
 
 ### `POST /api/views/`
 
@@ -661,28 +789,45 @@ not increment. Bots may read. The burst limit applies.
 
 The entry byline contains
 `<span data-view-count hidden></span>` on Posts and Notes
-only. The client script POSTs the slug. On 200 it sets the
-text to `<n> views` or `1 view` and removes `hidden`. On
-204, a network error, or any other status, the span stays
-hidden. The script catches errors and does not call
-`console`. The title does not move.
+only. `apps/blog/src/scripts/views.ts` exports the parser.
+The page script sends `POST /api/views/` with
+`Content-Type: application/json` and
+`{ "slug": "posts/<slug>" }` or `notes/<slug>`. On 200 it
+sets the text to `<n> views` or `1 view` and removes
+`hidden`. On 204, a network error, or any other status,
+the span stays hidden. The script catches errors and does
+not call `console`. The title does not move.
 
 ## Newsletter
 
 `POST /api/newsletter/subscribe/` accepts JSON
 `{ "email", "company" }` or a form body with those names.
-`company` is the honeypot. The form field is in the DOM
-with the `hidden` attribute, `tabindex="-1"`, and
-`autocomplete="off"`. Email is trimmed and lower-cased,
-at most 254 characters, and must match
-`^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$`.
+The form is `method="post"`
+`action="/api/newsletter/subscribe/"`. `company` is the
+honeypot. The field is in the DOM with the `hidden`
+attribute, `tabindex="-1"`, and `autocomplete="off"`.
+Email is trimmed and lower-cased, at most 254 characters,
+and must match `^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$`.
+The page script listens for `submit`, calls
+`preventDefault`, and sends JSON to that same path. With
+the script not run, the browser sends the form body and
+follows the 303. A failed `fetch` sets the live region to
+`The signup could not be sent. Try again later.` and does
+not throw.
+
+Request order: parse the body, count the request against
+both newsletter limits, then apply the honeypot, the email
+check, and the subscribe rules. A rate-limited request
+returns 429 and does not store or send. An unsupported
+content type is 400 with
+`The signup could not be sent. Try again later.`
 
 | Status | When | Client-visible result |
 | --- | --- | --- |
 | 202 | Valid email, including an address that is already pending or confirmed, and including a non-empty honeypot | JSON `{ "message": "Check your email to confirm." }`. Form posts `303` to `/newsletter/check-email/` |
 | 400 | Invalid email | `{ "message": "Enter a valid email address." }`. Form posts `303` to `/newsletter/rejected/` |
 | 429 | Rate limit | `{ "message": "Try again later." }`. Form posts `303` to `/newsletter/try-later/` |
-| 502 | Resend is configured and the confirmation send fails | `{ "message": "The signup could not be sent. Try again later." }`. Form posts `303` to `/newsletter/try-later/` |
+| 502 | Resend is configured and the confirmation send fails, or production has no `DB` binding | `{ "message": "The signup could not be sent. Try again later." }`. Form posts `303` to `/newsletter/try-later/` |
 
 A non-empty honeypot stores nothing and sends nothing, and
 still returns the 202 message. A confirmed address stores
@@ -711,6 +856,7 @@ The send is `POST https://api.resend.com/emails`.
 
 | Result | Response |
 | --- | --- |
+| `Purpose` or `Sec-Purpose` contains `prefetch` | Do not change a row and do not delete the token. `302` to `/newsletter/confirm-failed/` |
 | Token matches `^[A-Za-z0-9_-]{43}$`, hash is stored, and `expires_at` is in the future | Set `status` to `confirmed`, set `confirmed_at`, delete the token, `302` to `/newsletter/confirmed/` |
 | Missing, malformed, unknown, expired, or already used | `302` to `/newsletter/confirm-failed/` |
 
@@ -728,22 +874,34 @@ same. The token appears only in the email body or the sink,
 never in the JSON response.
 
 The homepage and every entry page include the form. The
-live region is `aria-live="polite"`. A failed `fetch`
-shows `The signup could not be sent. Try again later.` and
-does not throw.
+live region is `aria-live="polite"`. The handler does not
+write the query string or the raw token to a log line.
 
 ## CMS
 
 Dependencies, exact versions at implementation, reviewed in
 that pull request: `@keystatic/core`, `@keystatic/astro`,
-`@astrojs/react`, `react`, `react-dom`, `@astrojs/mdx`.
+`@astrojs/react`, `react`, `react-dom`, `@astrojs/mdx`,
+`astro-expressive-code`, `katex`, `mermaid`, and
+`pagefind`. Phase B also adds `@codesandbox/sandpack-react`.
 Config file: `apps/blog/keystatic.config.ts`. Collections
-match [Content](#content). Image fields store files under
-`apps/blog/src/assets/uploads/<id>/`. Allowed types are
-PNG, JPEG, WEBP, and GIF. Max size is 2 MiB. Alt text is
-required, 1–200 characters. Anything else fails the field
-with `Use a PNG, JPEG, WEBP, or GIF under 2 MB.` or
+match [Content](#content). The body field on Posts, Notes,
+and Chapters is MDX. The config does not use Markdoc.
+Series has no body field. A Chapter form also has Series
+and Order. The admin home lists Posts, Notes, Series, and
+Chapters.
+
+Image fields on Posts, Notes, and Chapters store files
+under `apps/blog/src/assets/uploads/<id>/`. Allowed types
+are PNG, JPEG, WEBP, and GIF. Max size is 2 MiB. Alt text
+is required, 1–200 characters. Anything else fails the
+field with `Use a PNG, JPEG, WEBP, or GIF under 2 MB.` or
 `Add a description of the image.`
+
+The preview is a region inside the CMS, not a public URL.
+A draft has no public page. The region shows the title,
+each image with its alt text, and the body text. Series
+shows the title and description and no body.
 
 Storage is `local` when `import.meta.env.DEV` is true, and
 `github` with repo `abindran/abindran.com` in a production
@@ -764,38 +922,53 @@ generator. The page sets `apple-mobile-web-app-capable` and
 `mobile-web-app-capable`. Reader pages do not link the
 manifest.
 
-Every control is a `button`, `a`, `input`, `textarea`,
-`select`, or a `label` wrapped around one of those. No
-action exists only on hover. At the iPhone 15 viewport,
+Controls this feature adds are a `button`, `a`, `input`,
+`textarea`, `select`, or a `label` wrapped around one of
+those. No action this feature adds exists only on hover.
+A Keystatic control must activate on click or tap. If the
+pinned release has a hover-only control, implementation
+stops and asks. It does not restyle that control with a
+new token. At the iPhone 15 viewport,
 `document.documentElement.scrollWidth` is less than or
 equal to `clientWidth`.
 
 ### Drafts
 
-Database `abindran-cms`, store `drafts`, key `id`. The
-record is `{ id, collection, slug, title, description,
-body, tags, updatedAt }`. `localStorage` key
-`abindran-cms-draft:<id>` holds the same JSON.
-`abindran-cms-draft-index` lists the ids. Input schedules
-a save at 300ms. The save writes IndexedDB and then
-localStorage. If localStorage throws, the IndexedDB record
-still stands. Reload reads IndexedDB first, then
-localStorage. A browser draft newer than the saved entry
-restores the fields and shows `Restored unsaved draft.`
-`Discard draft` deletes both copies and restores the saved
-entry or an empty form. A successful publish deletes the
-browser draft. A failed publish keeps it.
+`apps/blog/src/cms/drafts.ts` exports `saveDraft`,
+`loadDraft`, and `discardDraft`. Database `abindran-cms`,
+store `drafts`, key `id`. The record is `{ id, collection,
+slug, title, description, body, tags, updatedAt }`.
+`localStorage` key `abindran-cms-draft:<id>` holds the
+same JSON. `abindran-cms-draft-index` lists the ids.
+`input` and `change` inside `/keystatic/` read the fields
+by their accessible names (`Title`, `Slug`,
+`Description`, `Tags`, `Body`, and on a chapter `Series`
+and `Order`) and schedule a save at 300ms. The save writes
+IndexedDB, then localStorage. If IndexedDB rejects, the
+localStorage write still runs. If localStorage throws, the
+IndexedDB record still stands. If both reject, the status
+region shows `Draft was not saved.` Reload reads IndexedDB
+first, then localStorage. A browser draft newer than the
+saved entry restores the fields and shows
+`Restored unsaved draft.` `Discard draft` deletes both
+copies and restores the saved entry or an empty form. A
+successful publish deletes the browser draft. A failed
+publish keeps it.
 
 ### Publish
 
-`Publish` submits the form. There is no second button that
-confirms it, and no `window.confirm`. The status region
+The two `Publish` buttons submit the Keystatic save. In
+GitHub mode that save commits the entry to `main`. In
+local mode it writes the content file. There is no second
+confirmation button and no `window.confirm`. If the pinned
+release always opens a confirm dialog on save,
+implementation stops and asks. The status region
 `role="status"` shows `Publishing…`, then `Committed.` in
 production or `Saved locally.` in local mode. A failure
 shows `Publish failed. ` plus the storage error. The same
-`Publish` control remains. See [OQ-1](#oq-1) for the
-production write target this draft specifies: a commit to
-`main` by the owner's GitHub session, with no deploy.
+`Publish` control remains. See [OQ-1](#oq-1). The
+production target this draft uses is a commit to `main`
+by the owner's GitHub session, with no deploy.
 
 If the pinned `@keystatic/astro` release does not set an
 OAuth `state` and a session cookie on Cloudflare Pages, the
@@ -803,8 +976,16 @@ implementation stops and asks the owner. It does not add a
 second login.
 
 Playwright CMS tests use `astro dev` on `127.0.0.1:4814`.
-That web server is added beside the 001 static servers.
-CI does not complete the GitHub OAuth flow.
+`playwright.config.ts` adds that `webServer` beside the
+static entries. The command is
+`pnpm --filter @abindran/blog dev -- --host 127.0.0.1 --port 4814`.
+The ready URL is `http://127.0.0.1:4814/keystatic/`, which
+answers 200 or 302 in local mode. `automation/fixtures.ts`
+gains `blogFixtures`: root `tests/fixtures/blog-dist`,
+port `4813`, origin `https://blog.abindran.com`. The
+`REQ-HAR-006` webServer test is updated to expect static
+ports 4810, 4811, 4812, and 4813, plus the dev command on
+4814. CI does not complete the GitHub OAuth flow.
 
 ## Distribution
 
@@ -830,15 +1011,56 @@ without a GitHub session. Failure is
 `401` `{ "error": "unauthorized" }` and makes no outbound
 call.
 
-| Platform | Mode when configured | Limit |
-| --- | --- | --- |
-| Dev.to | `POST https://dev.to/api/articles` with `api-key: DEVTO_API_KEY`, `canonical_url`, markdown body, title, at most 4 tags | title 128 code points |
-| Hashnode | GraphQL `POST https://gql.hashnode.com` with `HASHNODE_TOKEN` and `HASHNODE_PUBLICATION_ID`. Variables include the canonical URL | title 150 code points |
-| Medium | copy only | show the length, do not call an API |
-| X | `POST https://api.x.com/2/tweets` with `X_BEARER_TOKEN` | companion 280 code points |
-| LinkedIn | copy only | companion 3000 code points |
-| Bluesky | session then `com.atproto.repo.createRecord`, secrets `BLUESKY_IDENTIFIER` and `BLUESKY_APP_PASSWORD` | companion 300 grapheme clusters |
-| Reddit | copy only | title 300 code points, body 10000 code points |
+| Platform | Mode when configured | Limit | Button |
+| --- | --- | --- | --- |
+| Dev.to | API, below | title 128 code points | `Cross-post` |
+| Hashnode | API, below | title 150 code points | `Cross-post` |
+| Medium | copy only | show the length, do not call an API | `Copy` |
+| X | API, below | companion 280 code points | `Post` |
+| LinkedIn | copy only | companion 3000 code points | `Copy` |
+| Bluesky | API, below | companion 300 grapheme clusters | `Post` |
+| Reddit | copy only | title 300 code points, body 10000 code points | `Copy` |
+
+Article copy text is the title, a blank line, the
+markdown, a blank line, and the canonical URL. Companion
+copy text is the companion, with the canonical URL
+appended when it is missing. Dev.to sends at most 4 tags
+and drops the rest. Hashnode sends every tag.
+
+Dev.to: `POST https://dev.to/api/articles` with header
+`api-key: DEVTO_API_KEY` and `Content-Type: application/json`.
+Body `{ "article": { "title", "body_markdown", "canonical_url", "published": true, "tags" } }`.
+The success URL is the article `url`.
+
+Hashnode: `POST https://gql.hashnode.com` with
+`Authorization: Bearer <HASHNODE_TOKEN>` and
+`Content-Type: application/json`. Follow one redirect.
+The `query` is
+`mutation PublishPost($input: PublishPostInput!) { publishPost(input: $input) { post { url } } }`.
+`variables.input` is `publicationId`
+(`HASHNODE_PUBLICATION_ID`), `title`, `contentMarkdown`,
+`originalArticleURL` set to the canonical URL, and `tags`
+as `{ "slug": "<tag>" }` for each tag. The success URL is
+`data.publishPost.post.url`. A GraphQL `errors` array is a
+failed call. This path does not call `createDraft`.
+
+X: `X_ACCESS_TOKEN` is an OAuth 2.0 user token that can
+write a post. An app-only bearer is treated as a missing
+secret. `POST https://api.x.com/2/tweets` with
+`Authorization: Bearer <X_ACCESS_TOKEN>` and body
+`{ "text": "<companion>" }`. The success URL is
+`https://x.com/i/web/status/<data.id>`.
+
+Bluesky: `POST https://bsky.social/xrpc/com.atproto.server.createSession`
+with `{ "identifier": BLUESKY_IDENTIFIER, "password": BLUESKY_APP_PASSWORD }`.
+Then `POST https://bsky.social/xrpc/com.atproto.repo.createRecord`
+with `Authorization: Bearer <accessJwt>`. The body `repo`
+is the session `did`, `collection` is `app.bsky.feed.post`,
+and `record` is `$type` `app.bsky.feed.post`, `text` the
+companion, and `createdAt` the UTC request time. Tests
+pass a fixed clock. The success URL is
+`https://bsky.app/profile/<handle>/post/<rkey>`, where
+`rkey` is the last segment of the returned `uri`.
 
 Counts use Unicode code points, except Bluesky, which uses
 `Intl.Segmenter` grapheme clusters. If the companion text
@@ -855,9 +1077,10 @@ newline and the URL, and the count includes that append.
 | 401 | `{ "error": "unauthorized" }` | Auth |
 
 Copy-only platforms still return 200 when the text is over
-the limit. The preview row shows `Over the limit` and
-disables that platform's API button. The copy button stays
-enabled. Blog publish does not check these limits.
+the limit. The preview row shows `Over the limit`,
+disables that platform's API button, and shows `Copy`.
+The copy button stays enabled. Blog publish does not
+check these limits.
 
 Dev and CI omit the secrets, so every platform takes the
 copy path and performs no network call. A test can inject a
@@ -887,16 +1110,20 @@ truncated, and a second line with the badge or the site
 host. Characters that are special in XML are escaped.
 
 While `color.background` or `color.text` is absent, the SVG
-uses `#ffffff` for the background and `#000000` for the
-text. Those two literals are allowed only in
-`scripts/og/generate.ts` and only in that branch. They are
-not written to CSS, to `tokens.json`, or to `DESIGN.md`.
-When both leaves exist, the generator uses those strings
-and does not emit the two literals. While `fontFamily` has
-no leaf whose value is a repository-relative font file, the
-SVG sets no `font-family`. Resvg's bundled font is the
-rasterizer default. A test pins the byte hash of the empty
-token image for the title `blog.abindran.com`.
+sets no `fill`, `color`, `stroke`, `stop-color`, or
+`style`. `scripts/og/generate.ts` contains no hex literal,
+no `rgb(`, no `hsl(`, and no CSS named color. The title is
+an SVG `text` element. The rasterizer's default paint is
+the pre-token image. The generator does not add a color
+literal to make that image more readable. When both leaves
+exist, those strings are the background and the text
+paint, and the source still has no color literal of its
+own. While `fontFamily` has no leaf whose value is a
+repository-relative font file, the SVG sets no
+`font-family`. Resvg's bundled font is the rasterizer
+default. A test asserts the empty-token source has no
+color literal, and it pins the byte hash of that image
+for the title `blog.abindran.com`.
 
 Every public HTML page emits:
 
@@ -913,12 +1140,19 @@ with a PNG content type from the built site.
 
 ## SEO budgets
 
-`pnpm seo:check` remains `build`, then the fixture build,
-then `pnpm seo:test`. The fixture build is
-`astro build --outDir ../../tests/fixtures/blog-dist` with
-the fixture content directory. It does not replace
+`pnpm seo:check` is `pnpm build`, then
+`pnpm --filter @abindran/blog build:fixture`, then
+`pnpm seo:test`. `build:fixture` sets `BLOG_CONTENT_ROOT`
+to `tests/fixtures/blog-content` and `BLOG_PROFILE` to
+`tests/fixtures/blog-profile.json`, runs the view-manifest
+script and the OG generator, then
+`astro build --config astro.fixture.config.mjs`. That
+config spreads `astro.config.mjs` and sets `outDir` to
+`../../tests/fixtures/blog-dist`. `content.config.ts`
+reads `BLOG_CONTENT_ROOT` for the glob base and otherwise
+uses `src/content`. The fixture build does not replace
 `apps/blog/dist`. The fixture server is Playwright site
-`blog-fixtures` at port `4813`, origin
+`blogFixtures` at port `4813`, origin
 `https://blog.abindran.com`, crawled in its own test so it
 does not share an origins set with `apps/main`. The real
 `apps/blog` and `apps/main` crawl stays the 001 test and
@@ -939,13 +1173,19 @@ New failure codes, same line format as `REQ-HAR-010`:
 | `SEO_CWV_INP` | Lab interaction above 200 ms |
 
 Lab metrics run in the `seo` project by navigating the
-page. They are not field data. LCP and CLS are recorded on
-each crawled HTML page of both real sites and of the
-fixture site. The analytics API is not running on the
-static server, so the view-count fallback is what CLS
-measures. The INP sample is a click on the theme toggle,
-and, on the fixture post, a click on `Copy`. The sample
-passes at or under 200 ms.
+page. They are not field data. The page records them with
+`PerformanceObserver`. LCP is the `startTime` of the last
+`largest-contentful-paint` entry. A page with no such
+entry fails `SEO_CWV_LCP`. CLS is the sum of
+`layout-shift` values whose `hadRecentInput` is false.
+LCP and CLS are recorded on each crawled HTML page of both
+real sites and of the fixture site. The analytics API is
+not running on the static server, so the view-count
+fallback is what CLS measures. The INP sample is the
+maximum `duration` of `event` entries named `click` from
+one click on the theme toggle, and, on the fixture post,
+one click on `Copy`. Above 200 ms fails `SEO_CWV_INP`. A
+missing click sample fails that code.
 
 | Budget | Limit |
 | --- | --- |
@@ -977,7 +1217,7 @@ serialized in a stable order.
 | Both homepages | `Person` `@id` `https://abindran.com/#person`, `name` and `url` `https://abindran.com/` and `sameAs` from the profile. `WebSite` with that site's origin and `name` |
 | Post or chapter | `BlogPosting` with `headline`, `description`, `datePublished`, `dateModified`, `author` `@id`, `mainEntityOfPage` canonical, `image` |
 | Note | `Article` with the same fields |
-| Entry, series landing, tag page | `BreadcrumbList` |
+| Entry, series landing, tag page | `BreadcrumbList` with the items in [Page metadata](#page-metadata) |
 
 `dateModified` equals `updatedAt` or else `publishedAt`.
 The two homepages emit the same `Person` object.
@@ -1003,10 +1243,15 @@ Blog `robots.txt` is the 001 body plus two disallow lines:
 ```
 User-agent: *
 Allow: /
-Disallow: /keystatic/
-Disallow: /api/
+Disallow: /keystatic
+Disallow: /api
 Sitemap: https://blog.abindran.com/sitemap.xml
 ```
+
+`.gitignore` gains `apps/*/public/og/`,
+`apps/blog/public/cms-icon.png`,
+`apps/blog/src/generated/`, and
+`tests/fixtures/blog-dist/`.
 
 Main `robots.txt` stays the 001 body. Both homepages, via
 `BaseLayout`, include:
@@ -1038,8 +1283,8 @@ Main `robots.txt` stays the 001 body. Both homepages, via
   input still has no hex.
 - Tailwind is not installed. See [OQ-4](#oq-4).
 - No font file is requested while `fontFamily` is empty.
-- The OG structural colors are confined to the generator
-  branch named in [OG images](#og-images).
+- The OG generator follows [OG images](#og-images). It
+  adds no color literal while a color leaf is absent.
 
 `pnpm design:lint`, `pnpm design:drift`,
 `pnpm tokens:check`, `pnpm lint:styles`, and
@@ -1049,23 +1294,30 @@ feature's structural work.
 
 ## Fixtures
 
-`tests/fixtures/blog-content/` is copied only into the
-fixture build.
+`tests/fixtures/blog-content/` is the Phase A content root.
+It is not copied over `src/content`.
 
 | Entry | Fields |
 | --- | --- |
-| Post `fixture-post` | title `Fixture post`, description `A fixture post for tests.`, date `2026-12-01`, tags `linux` and `systems`, body with a titled TypeScript fence, inline math, display math, one valid Mermaid flowchart, one fence whose source is `not mermaid` |
+| Post `fixture-post` | title `Fixture post`, description `A fixture post for tests.`, published `2026-12-01`, updated `2026-12-02`, tags `linux` and `systems`, body with a fence `ts title="fixture.ts" {1,3}`, inline math, display math, one valid Mermaid flowchart, one fence whose source is `not mermaid` |
 | Note `fixture-note` | title `Fixture note`, description `A fixture note for tests.`, date `2026-11-02`, tag `linux` |
 | Series `fixture-series` | title `Fixture series`, description `A fixture series for tests.`, published `2026-10-01`, updated `2026-12-18`, tag `linux` |
-| Chapters `part-one`, `part-two`, `part-three` | orders 1, 2, 3; titles `Part one`, `Part two`, `Part three`; dates `2026-10-01`, `2026-11-01`, `2026-12-18` |
-| Draft post `fixture-draft` | `draft: true`, title `Fixture draft` |
+| Chapter `part-one` | order 1, title `Part one`, description `The first fixture chapter.`, date `2026-10-01`, no tags |
+| Chapter `part-two` | order 2, title `Part two`, description `The second fixture chapter.`, date `2026-11-01`, no tags |
+| Chapter `part-three` | order 3, title `Part three`, description `The third fixture chapter.`, date `2026-12-18`, no tags |
+| Draft post `fixture-draft` | `draft: true`, title `Fixture draft`, description `A fixture draft for tests.` |
 
-The fixture profile bio is `Fixture intro bio.` The draft
-is absent from the feed, sitemap, RSS, search, and as a
-200 page. The invalid Mermaid fence shows
-`Diagram failed to render.` The valid one is an SVG. The
-wide-diagram assertion sets an SVG width of 2000 and checks
-the iPhone viewport does not scroll the page horizontally.
+`tests/fixtures/blog-profile.json` is `{ "name": "abindran", "bio": "Fixture intro bio.", "sameAs": [] }`.
+The draft is absent from the feed, sitemap, RSS, search,
+and as a 200 page. Tag `linux` has count 3: the series,
+the post, and the note. Tag `systems` has count 1. The
+invalid Mermaid fence shows `Diagram failed to render.`
+The valid one is an SVG. The wide-diagram assertion sets
+an SVG `width` attribute of 2000 so the figure can scroll
+inside itself. That number is not a spacing token. The
+iPhone viewport does not scroll the page horizontally.
+The visible reading time equals the exported
+`readingMinutes` text for that body.
 
 ## Requirements
 
@@ -1109,8 +1361,15 @@ reading time, and tag links.
 - Given the fixture post
 - When a reader opens `/posts/fixture-post/`
 - Then the page shows the Post badge, `Fixture post`,
-  `2026-12-01`, the reading time, links to `/tags/linux/`
-  and `/tags/systems/`, and the body HTML
+  `2026-12-01`, `2026-12-02`, the reading time, links to
+  `/tags/linux/` and `/tags/systems/`, and the body HTML
+
+- Given the fixture note and chapter `part-two`
+- When a reader opens `/notes/fixture-note/` and
+  `/series/fixture-series/part-two/`
+- Then the note shows the Note badge and `2026-11-02`, and
+  the chapter shows `Part 2`, `Part two`, and its reading
+  time
 
 - Given `fixture-draft`
 - When a reader requests `/posts/fixture-draft/`
@@ -1144,7 +1403,9 @@ on both homepages. The main Blog link stays the 001 href.
 - Given both apps built from the committed profile
 - When an HTML parser reads both homepages
 - Then the `Person` `name` is `abindran`, the `Person`
-  `url` is `https://abindran.com/`, and both pages contain
+  `url` is `https://abindran.com/`, each homepage has a
+  `WebSite` node whose `url` is that site's origin, and
+  both pages contain
   `<link rel="alternate" type="application/rss+xml" ... href="https://blog.abindran.com/rss.xml">`
 
 ### REQ-READ-001
@@ -1158,8 +1419,10 @@ activates `Copy`.
 
 - Given the fixture post fence
 - When a reader activates `Copy`
-- Then the clipboard receives the raw fence text and the
-  control's text becomes `Copied`
+- Then the frame shows the title `fixture.ts`, lines 1 and
+  3 are marked and line 2 is not, the clipboard receives
+  the raw fence text, and the control's text becomes
+  `Copied`
 
 ### REQ-READ-002
 
@@ -1209,8 +1472,9 @@ The system shall render `/tags/` with counts and
 
 - Given the fixtures
 - When a reader opens `/tags/` and then `/tags/linux/`
-- Then `linux` shows its count, and the tag page lists only
-  entries tagged `linux`, newest first
+- Then `linux` shows count `3`, and the tag page lists
+  `Fixture series`, `Fixture post`, and `Fixture note` in
+  that order
 
 ### REQ-READ-005
 
@@ -1279,10 +1543,11 @@ WHEN a body includes a Sandpack or Godbolt sandbox, the
 system shall load that runtime only after a later scroll
 into view or an activation of `Load sandbox`.
 
-- Given a fixture post that contains both sandboxes above
-  the fold
+- Given `tests/fixtures/blog-phase-b/posts/sandbox-post.mdx`
+  with both sandboxes above the fold
 - When the page's load event finishes
-- Then no request URL contains `sandpack` or `godbolt`
+- Then the HTML has a `Load sandbox` button and no request
+  URL contains `sandpack` or `godbolt`
 
 - Given that page
 - When the reader activates `Load sandbox` or scrolls while
@@ -1365,14 +1630,19 @@ no IP.
 - When the client POSTs the same slug
 - Then the response is 204 and the count stays 0
 
+- Given a runtime that is not dev and not CI, and no `DB`
+  binding
+- When the client POSTs that slug
+- Then the response is 204 and nothing is stored
+
 ### REQ-ANA-002
 
 Phase A.
 
 The system shall show the live count on published Posts and
-Notes. IF the view request fails, returns 204, or the
-binding is missing and the request errors, THEN the system
-shall leave the count hidden and shall not throw.
+Notes. IF the view request fails, returns 204, or
+production has no `DB` binding, THEN the system shall
+leave the count hidden and shall not throw.
 
 - Given the fixture post and a 200 `{ "count": 3 }`
 - When the page script finishes
@@ -1412,6 +1682,12 @@ status table in [Newsletter](#newsletter).
   returns 400, the burst returns 429, and none of the
   bodies say that the address is subscribed
 
+- Given a stored unexpired token
+- When a client GETs the confirmation URL with `Purpose:
+  prefetch`
+- Then the response is 302 to `/newsletter/confirm-failed/`
+  and the token is still stored
+
 ### REQ-CMS-001
 
 Phase A.
@@ -1447,6 +1723,11 @@ publish or `Discard draft`.
 - When the owner activates `Discard draft`
 - Then the stored record is gone and the body is empty
 
+- Given IndexedDB rejects the write and localStorage
+  accepts it
+- When the 300ms save runs and the page reloads
+- Then the body is restored from localStorage
+
 ### REQ-CMS-003
 
 Phase A.
@@ -1478,7 +1759,8 @@ the seven platform previews with counts, limits, and the
 - When the owner opens the preview drawer on desktop and on
   the iPhone viewport
 - Then each of the seven platforms is visible, X shows
-  `40/280`, and every row shows the canonical URL
+  `40/280` and the button `Post`, Medium shows `Copy`, and
+  every row shows the canonical URL
 
 ### REQ-XPOST-002
 
@@ -1536,7 +1818,9 @@ in [Design](#design) while they do not.
 - When `pnpm lint:styles`, `pnpm lint:design-values`,
   `pnpm design:lint`, `pnpm design:drift`, and
   `pnpm tokens:check` run
-- Then each exits 0, and `SDD/design/` is unchanged
+- Then each exits 0, `SDD/design/` is unchanged, and
+  `scripts/og/generate.ts` has no color literal while
+  `color` is empty
 
 ## Traceability matrix
 
@@ -1588,6 +1872,7 @@ The agent lists these and does not work around them.
   appear in production.
 - API secrets for Dev.to, Hashnode, Bluesky, and X, if
   those direct publishes should run in production.
+  `X_ACCESS_TOKEN` is a user token, not an app-only bearer.
 - The intro bio and `sameAs` links in
   `packages/profile/profile.json`.
 - Naming the Tailwind major line, if [OQ-4](#oq-4) is
@@ -1645,8 +1930,6 @@ either way.
 ### OQ-3
 
 How does a Series appear in the homepage feed?
-
-This spec uses the recommended default.
 
 Recommended: one Series card, with the chapter count and
 the latest update date. Chapters are not feed rows.
