@@ -105,12 +105,13 @@ Gate 6. The author of the plan did not review it. Follow
 
 ### Code
 
-Verdict: Pass. The Gate 10 fresh-context code review of
-`feature__002_blog_v1_wave_a` (`git diff main...HEAD`) on
-2026-12-18 found 0 Blockers, 3 Should-fix, and 2 Nits. All
-Should-fix findings are fixed. The author of the Wave A
-implementation did not review it. Follow
-[review](../../_shared/skills/review/SKILL.md).
+Verdict: Pass. Wave A Gate 10 at `feature__002_blog_v1_wave_a`
+on 2026-12-18 found 0 Blockers, 3 Should-fix (fixed), and
+2 Nits. Wave B Gate 10 at `02a1c5b` on 2026-12-18 found 0
+Blockers, 0 Should-fix, and 4 open Nits (8, 10, 17, 18).
+Finding 16 is Fixed. Authors did not review their own
+work. Follow [review](../../_shared/skills/review/SKILL.md).
+
 
 - Code. Gate 10 fresh-context review of Wave A on
   2026-12-18. Verdict: Pass. 0 Blockers, 3 Should-fix
