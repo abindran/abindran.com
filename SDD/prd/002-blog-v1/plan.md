@@ -1,5 +1,5 @@
 ---
-status: Draft
+status: Ready
 ---
 
 # Plan: Blog v1
@@ -10,9 +10,10 @@ status: Draft
 2026-12-18 ("Defaults, Approved 002"). See [status](status.md).
 PRD: [PRD 002](prd.md).
 
-This plan is `Draft`. Gate 6 fresh-context review has not
-run. The author of this file does not review it. The Plan
-row in [status](status.md) stays pending.
+This plan is `Ready`. The Gate 6 fresh-context review on
+2026-12-18 gave the verdict Pass. See [status](status.md).
+The author of this file did not review it. The Plan row
+stays pending until the owner approves.
 
 This plan adds no work the spec does not require. Commands,
 routes, status codes, and failure lines come from the spec
@@ -118,14 +119,18 @@ are Gate 9.
   `REQ-BLOG`, `REQ-READ`, `REQ-SEO`, `REQ-ANA`,
   `REQ-NWS`, `REQ-CMS`, `REQ-XPOST`, and `REQ-DES` tests
   wait until Gate 9 of their wave.
-- From the A1 commit until A12, `pnpm traceability` is
-  non-zero because Phase A requirements are active and
-  their tests are not written yet. From the B1 commit
-  until B4, it is non-zero for the four Phase B IDs.
-  Those failures are the expected Gate 8 result. Do not
-  push a wave in that state. `pnpm test:coverage` may fall
-  under 90 percent when a step adds a `scripts/**/*.ts`
-  file, and returns at the Gate 9 step that tests it.
+- From the A1 commit until A11, `pnpm traceability` is
+  non-zero because some Phase A requirements are active
+  and have no tagged test yet. A11 tags every Phase A ID
+  in Vitest, so the check can exit 0 before A12. The
+  Playwright files are still required. Do not push Wave A
+  until the A12 verify table is green. From the B1 commit
+  until B4, traceability is non-zero for the four Phase B
+  IDs. That failure is the expected result. Do not push
+  Wave B until the B5 verify table is green.
+  `pnpm test:coverage` may fall under 90 percent when a
+  step adds or extends a `scripts/**/*.ts` file, and
+  returns at the Gate 9 step that tests it.
 - A scratch file used to prove a failure is deleted in
   the same step.
 - IF a step needs a direct dependency this plan does not
@@ -323,23 +328,33 @@ Files:
   `packages/profile/src/index.ts`.
 - Create `apps/blog/src/content.config.ts` with the spec's
   `entry`, `seriesEntry`, and `chapter` schemas, glob
-  loaders, and `BLOG_CONTENT_ROOT`.
+  loaders, and `BLOG_CONTENT_ROOT`. The globs do not treat
+  `.gitkeep` as an entry.
+- Create tracked glob bases
+  `apps/blog/src/content/posts/.gitkeep`,
+  `apps/blog/src/content/notes/.gitkeep`,
+  `apps/blog/src/content/series/.gitkeep`, and
+  `apps/blog/src/content/chapters/.gitkeep`. A fresh clone
+  has those directories. They match no published entry.
 - Create `apps/blog/src/lib/reading.ts` exporting
   `readingMinutes`.
 - Create `apps/blog/src/lib/entries.ts` exporting the feed
-  sort, series card count, tag counts, and
-  `assertEntries`. `assertEntries` writes
+  sort, the one Series card (a chapter is not a feed row),
+  tag counts, and `assertEntries`. `assertEntries` writes
   `blog: <file>: <reason>` and exits non-zero for invalid
   calendar dates, duplicate title, duplicate description,
   unknown series, duplicate order, and
-  `updatedAt before publishedAt`.
+  `updatedAt before publishedAt`. Title and description
+  uniqueness includes the fixed strings in the
+  [page metadata](spec.md#page-metadata) table.
 - Create `scripts/blog/view-manifest.ts`.
 - Create the [Fixtures](spec.md#fixtures) tree:
   `tests/fixtures/blog-profile.json` and
-  `tests/fixtures/blog-content/` with `fixture-post`,
-  `fixture-draft`, `fixture-note`, `fixture-series`, and
-  chapters `part-one`, `part-two`, `part-three`. The post
-  body contains a three-line fence
+  `tests/fixtures/blog-content/` with
+  `posts/fixture-post`, `posts/fixture-draft`,
+  `notes/fixture-note`, `series/fixture-series`, and
+  `chapters/fixture-series/part-one`, `part-two`, and
+  `part-three`. The post body contains a three-line fence
   `ts title="fixture.ts" {1,3}`, inline `$1+1$`, display
   `$$2+2$$`, one `flowchart LR` Mermaid fence, and one
   Mermaid fence whose source is `not mermaid`.
@@ -359,7 +374,11 @@ Files:
 `astro.config.mjs` calls `assertEntries` from an Astro
 integration hook on `dev` and `build`. The hook is added
 here even though the pages arrive in A2, so a bad fixture
-fails before render.
+fails before render. The config file imports that function
+from `entries.ts` only. Neither file imports
+`astro:schema` or `astro:content`, so
+`tests/config/astro-config.test.ts` can still load the
+config.
 
 Verify:
 
@@ -428,16 +447,28 @@ Files:
   the header from [Page metadata](spec.md#page-metadata),
   imports `theme.css` and the token CSS, and emits the RSS
   autodiscovery link. The theme script in the blog head is
-  the inline script from the spec. Main layout gains the
-  same RSS link and the shared `Person` plus `WebSite`
-  JSON-LD. Main title, description, `h1`, and Blog link
-  stay the 001 values.
+  the inline script from the spec. It sets
+  `documentElement.dataset.theme` only. It does not assign
+  `element.style`. Main layout gains the same RSS link.
+  Main title, description, `h1`, and Blog link stay the
+  001 values. Main does not gain a theme toggle.
+- `JsonLd.astro` renders exactly one
+  `application/ld+json` script per page. Both homepages
+  pass the shared `Person` object and that site's
+  `WebSite` object through it. Post, note, chapter, series,
+  and tag pages pass their nodes through the same
+  component. The layout does not emit a second script.
+  Every new public page renders inside its app's
+  `BaseLayout`.
 - Edit `apps/blog/src/pages/index.astro` for the feed and
   the empty copy.
 - Edit both `sitemap.xml.ts` files so text nodes escape
-  `&`, `<`, and `>`. Blog `GET` adds published paths, tag
-  paths, `/search/`, and the newsletter utility paths, and
-  it excludes drafts, `/keystatic/`, and `/api/`.
+  `&`, `<`, and `>`. Blog `GET` unions the glob paths with
+  published content paths and dynamic tag paths. Static
+  pages the glob already emits, including `/search/`,
+  `/series/`, `/tags/`, and the newsletter utility pages,
+  are not added a second time. Each `loc` appears once.
+  Drafts, `/keystatic/`, and `/api/` stay out.
   `pagePath`, `pagePaths`, and `sitemapXml` keep the
   behavior `tests/config/sitemap.test.ts` already asserts.
 - Edit `apps/blog/src/pages/robots.txt.ts` to the spec
@@ -574,12 +605,15 @@ Files:
 - Add `@resvg/resvg-js` `2.6.2` to root `devDependencies`.
   Edit `pnpm-lock.yaml`. Apply the
   `onlyBuiltDependencies` rule if install ignores it.
-- Create `scripts/og/generate.ts`. It writes
-  `apps/<app>/public/og/` and
-  `apps/blog/public/cms-icon.png`. It reads
-  `BLOG_CONTENT_ROOT` and `BLOG_PROFILE` the same way the
-  manifest and the profile package do. Same title, same
-  badge, and same `tokens.json` produce the same bytes.
+- Create `scripts/og/generate.ts`. It writes one PNG per
+  public HTML page of each app, using the file names in
+  [OG images](spec.md#og-images), into
+  `apps/<app>/public/og/`, and writes
+  `apps/blog/public/cms-icon.png`. A home-only set is not
+  enough. It reads `BLOG_CONTENT_ROOT` and `BLOG_PROFILE`
+  the same way the manifest and the profile package do.
+  Same title, same badge, and same `tokens.json` produce
+  the same bytes.
 - Edit both apps' `dev` and `build` scripts to the final
   strings in [Shared script strings](#shared-script-strings).
   Blog `build` keeps the view manifest and `pagefind`.
@@ -630,15 +664,26 @@ Files:
   request count, and the three lab numbers. Failure lines
   stay the 001 format and sort by code with the existing
   codes.
+- Update `tests/seo/rules.test.ts` in this commit. The
+  builders typecheck with the new fields. Each existing
+  exact failure list stays exact, so a 001 fixture does
+  not gain a new code. Fill the new fields with passing
+  values on those fixtures.
 - Edit `automation/seo/crawl.ts` to collect those fields.
-  In the page, `PerformanceObserver` records LCP as the
+  On every crawled HTML page of both real sites and of the
+  fixture site, `PerformanceObserver` records LCP as the
   `startTime` of the last `largest-contentful-paint`
-  entry, CLS as the sum of `layout-shift` values whose
-  `hadRecentInput` is false, and the INP sample as the
-  maximum `duration` of `click` entries from one click on
-  the theme toggle and, on the fixture post, one click on
-  `Copy`. A missing LCP entry or a missing click sample
-  fails that code. Caps stay 2500 ms, 0.1, and 200 ms.
+  entry, and CLS as the sum of `layout-shift` values whose
+  `hadRecentInput` is false. A missing LCP entry fails
+  `SEO_CWV_LCP`. Record those two before any click.
+  The INP sample is the maximum `duration` of `click`
+  entries from one click on the theme toggle on each
+  crawled blog page, real and fixture, and from one click
+  on `Copy` on the fixture post. A missing sample on those
+  pages fails `SEO_CWV_INP`. `apps/main` has no theme
+  toggle and no `Copy` control. The crawl does not click a
+  substitute there and does not emit `SEO_CWV_INP` for
+  that site. Caps stay 2500 ms, 0.1, and 200 ms.
 - Edit `automation/seo/seo.spec.ts` only if the crawl
   function signature changes. It still crawls the real
   main and blog dists and still expects no failures. Add
@@ -713,10 +758,11 @@ Files:
 - Create `scripts/blog/d1-migrate.ts` and the blog
   `d1:migrate` script.
 - Create `apps/blog/src/lib/store.ts`. The D1 adapter runs
-  the SQL. The memory adapter is used only when `DB` is
-  missing and `import.meta.env.DEV` or `process.env.CI` is
-  true. Any other runtime with no `DB` writes nothing and
-  returns the spec's 204 or `{ "count": 0 }` responses.
+  the SQL. The memory adapter is used only when
+  `locals.runtime.env.DB` is missing and
+  `import.meta.env.DEV` or `process.env.CI` is true. Any
+  other runtime with no `DB` writes nothing and returns
+  the spec's 204 or `{ "count": 0 }` responses.
 - Create `apps/blog/src/pages/api/views/index.ts` for
   `POST`, exporting `prerender = false`.
 - Create `apps/blog/src/pages/api/views/[collection]/[slug].ts`
@@ -743,6 +789,7 @@ Verify:
 | --- | --- |
 | `pnpm --filter @abindran/blog d1:migrate` | Exit `0` and the not-configured line |
 | `pnpm typecheck`, `pnpm lint`, `pnpm build` | Exit `0` |
+| `pnpm seo:check` | Exit `0`. The view script counts toward the 20 KiB same-origin JS cap |
 | Fixture post HTML | One `[data-view-count]` and it is `hidden`. Series and chapter HTML have none |
 | `pnpm test:coverage` | May stay under 90 percent until A11 covers `d1-migrate.ts` and the manifest |
 
@@ -753,6 +800,8 @@ Risk and rollback:
 - The static server does not run the function. Playwright
   covers the page script with `page.route` in A12. Vitest
   calls the handler with a mock request.
+- IF `pnpm seo:check` reports `SEO_ASSET_BUDGET`, stop and
+  ask. Do not raise the 20 KiB cap.
 - Rollback: revert the A7 commit.
 
 #### A8. Newsletter double opt-in
@@ -782,7 +831,7 @@ Verify:
 | --- | --- |
 | `pnpm typecheck`, `pnpm lint`, `pnpm build`, `pnpm --filter @abindran/blog build:fixture` | Exit `0` |
 | Fixture home HTML | A form posting to `/api/newsletter/subscribe/`, a honeypot named `company`, and `aria-live="polite"` |
-| `pnpm seo:check` | Exit `0`. Newsletter utility paths are in the fixture sitemap |
+| `pnpm seo:check` | Exit `0`. Newsletter utility paths are in the fixture sitemap once each. The form script stays inside the 20 KiB cap |
 
 Requirements: `REQ-NWS-001`.
 
@@ -790,7 +839,9 @@ Risk and rollback:
 
 - A prefetch of the confirm URL must not consume the token.
   The handler checks `Purpose` and `Sec-Purpose` before it
-  writes. A12's Vitest file asserts that.
+  writes. A11's `newsletter.test.ts` asserts that.
+- IF `pnpm seo:check` reports `SEO_ASSET_BUDGET`, stop and
+  ask. Do not raise the 20 KiB cap.
 - Rollback: revert the A8 commit.
 
 #### A9. Keystatic, drafts, one-tap publish
@@ -843,6 +894,7 @@ Verify:
 | `pnpm install --frozen-lockfile` | Exit `0` |
 | `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm lint:styles`, `pnpm lint:design-values` | Exit `0` |
 | `pnpm build` | Exit `0`. `apps/blog/dist` has no `/keystatic/` HTML file |
+| `pnpm seo:check` | Exit `0`. Reader HTML has no Keystatic or React script URL. Same-origin JS stays inside the 20 KiB cap |
 | `pnpm --filter @abindran/blog dev -- --host 127.0.0.1 --port 4814` | `/keystatic/` returns 200 or 302. Then stop the server |
 | `pnpm exec playwright test --list` | Exit `0` |
 | `pnpm test` | Exit `0` |
@@ -855,6 +907,15 @@ Risk and rollback:
 
 - IF the pinned Keystatic save always opens a confirm
   dialog, stop and ask.
+- IF `pnpm seo:check` reports `SEO_ASSET_BUDGET` because
+  React or Keystatic landed in a reader page, stop and
+  ask. Do not raise the cap. Do not switch reader
+  `output` away from `'static'`.
+- Production publish commits to `main` through Keystatic
+  GitHub storage. The status text is `Committed.`. The
+  save does not dispatch the release workflow and does not
+  run Wrangler. Local mode writes the file and shows
+  `Saved locally.`.
 - IF `@keystatic/astro@6.0.0` does not set OAuth `state`
   and a session cookie on Cloudflare Pages, stop and ask.
   Do not add a second login. CI still uses local mode.
@@ -910,10 +971,15 @@ A12 browser notes:
   both projects. It creates a Note, uploads a 10 KiB PNG
   with alt text, checks the preview, checks
   `scrollWidth <= clientWidth` on iPhone 15, types a draft,
-  reloads, discards, and publishes once in local mode. It
-  deletes the scratch content file and the scratch upload.
-  A forced IndexedDB rejection still restores from
-  `localStorage`.
+  reloads, discards, and publishes once in local mode. The
+  scratch slug and the upload id include the project name,
+  so `desktop-chromium` and `iphone-webkit` do not write
+  the same file while `fullyParallel` stays true. It
+  deletes that scratch content file and that scratch
+  upload. A forced IndexedDB rejection still restores from
+  `localStorage`. `REQ-CMS-001`, `REQ-CMS-002`, and
+  `REQ-CMS-003` are separate tests, each tagged with its
+  own ID.
 - `entry.spec.ts` sets one diagram SVG `width` to `2000`
   and asserts the document does not scroll horizontally.
   That number is not a spacing token.
@@ -997,7 +1063,10 @@ Files:
   with both sample bodies from the spec, title
   `Sandbox post`, description
   `A fixture post with sandboxes.`, and `publishedAt`
-  `2026-12-18`.
+  `2026-12-18`. Create empty
+  `notes`, `series`, and `chapters` directories beside
+  `posts`, each with a `.gitkeep`, so every glob base
+  exists.
 - Add `build:phase-b`. It sets `BLOG_CONTENT_ROOT` to
   `../../tests/fixtures/blog-phase-b`, runs the manifest
   and the OG generator, then
@@ -1091,7 +1160,11 @@ request URL contains `sandpack` or `godbolt`. Activating
 projects. It asserts the seven rows, `40/280` and `Post`
 for X, `Copy` for Medium, and the canonical URL on every
 row. Activating Dev.to with no secret shows the copy
-result and does not change the Hashnode row.
+result and does not change the Hashnode row. A scratch
+entry slug includes the project name so the two projects
+do not edit one file. `REQ-XPOST-001`, `REQ-XPOST-002`,
+and `REQ-XPOST-003` are separate tests, each tagged with
+its own ID.
 
 `distribute.test.ts` injects a fake `fetch` for the Dev.to
 success body, a missing-secret copy body, a remote
@@ -1179,7 +1252,7 @@ not work around them.
 | `REQ-READ-008` | B2 | B4 | Vitest, both browser projects |
 | `REQ-SEO-001` | A5, A6 | A11, A12 | Vitest, `seo` |
 | `REQ-SEO-002` | A2, A6 | A11, A12 | Vitest, `seo` |
-| `REQ-SEO-003` | A6 | A11, A12 | Vitest, `seo` |
+| `REQ-SEO-003` | A4, A6 | A11, A12 | Vitest, `seo` |
 | `REQ-ANA-001` | A7 | A11 | Vitest |
 | `REQ-ANA-002` | A7 | A11, A12 | Vitest, both browser projects |
 | `REQ-NWS-001` | A8 | A11, A12 | Vitest, both browser projects |
@@ -1189,20 +1262,24 @@ not work around them.
 | `REQ-XPOST-001` | B3 | B4 | Vitest, both browser projects |
 | `REQ-XPOST-002` | B3 | B4 | Vitest, both browser projects |
 | `REQ-XPOST-003` | B3 | B4 | Vitest, both browser projects |
-| `REQ-DES-001` | A1 through B3 | A10, B4 | Vitest |
+| `REQ-DES-001` | A1 through B3 | A10 | Vitest |
 
 `pnpm traceability` is the check that every active ID has
 a test and that every test names an active ID. Wave A
 activates the twenty-one Phase A IDs. Wave B activates the
-remaining four.
+remaining four. `REQ-DES-001` is the Vitest file
+`tests/styles/design-values.test.ts` from A10. B5 runs
+that file again with the Phase B sources. B4 does not add
+a second design test.
 
 ## Open questions
 
-None. Gate 4 closed OQ-1 through OQ-4. Gate 4 nits 17, 18,
-and 19 stay as recorded in [status](status.md). This plan
-follows the spec for each: the bot list is unchanged, the
-lab caps stay hard failures, and the newsletter result
-pages stay in the sitemap.
+None. Gate 4 closed OQ-1 through OQ-4. The Gate 6 review
+added none. Gate 4 nits 17, 18, and 19 stay as recorded
+in [status](status.md). This plan follows the spec for
+each: the bot list is unchanged, the lab caps stay hard
+failures, and the newsletter result pages stay in the
+sitemap.
 
 ## Risks
 
@@ -1226,8 +1303,9 @@ pages stay in the sitemap.
   `status.md`. Wave A sets `Implement` only after the
   Phase B headings have moved. Wave B deletes `phase-b.md`
   only after those headings are back in `spec.md`.
-- This plan's Gate 6 review has not run. Findings 17, 18,
-  and 19 from the spec review stay open. The plan follows
-  the approved spec text for them.
+- Gate 6 review on 2026-12-18 is Pass. Findings are in
+  [status](status.md). Findings 17, 18, and 19 from the
+  spec review stay open. The plan follows the approved
+  spec text for them.
 
 `status` values and transitions: [workflow](../../_shared/workflow.md).

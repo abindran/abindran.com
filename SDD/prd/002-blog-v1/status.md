@@ -10,7 +10,7 @@ File: `SDD/prd/002-blog-v1/status.md`.
 
 ## Phase
 
-Current phase: Plan
+Current phase: Review the plan
 
 The [PRD](prd.md) is `Approved`. The owner approved it at
 Gate 2 on 2026-12-18 with "Defaults, Approved 002 PRD".
@@ -18,9 +18,10 @@ The [spec](spec.md) is `Approved`. The owner approved it at
 Gate 4 on 2026-12-18 with "Defaults, Approved 002". The
 Gate 4 fresh-context spec review on 2026-12-18 gave the
 verdict Pass. See [Review](#review). The [plan](plan.md) is
-`Draft`. Gate 6 fresh-context plan review has not run. The
-author of the plan does not review it. The next step is
-that review.
+`Ready`. The Gate 6 fresh-context plan review on
+2026-12-18 gave the verdict Pass. The owner has not
+approved Gate 6. The next step is that approval, then
+Gate 7 (Tasks). `tasks.md` is not written.
 
 ## Approvals
 
@@ -87,10 +88,18 @@ approved the spec at Gate 4. Follow
 
 ### Plan
 
-Verdict: pending. Gate 6 fresh-context review of
-[plan](plan.md) has not run. The author of the plan does
-not review it. Follow
+Verdict: Pass. The Gate 6 fresh-context plan review of
+[plan](plan.md) at commit `2d9e057` on 2026-12-18 found
+1 Blocker, 10 Should-fix, and 5 Nits. All of them are
+fixed in this revision. The plan stays `Ready` until the
+owner approves Gate 6. The author of the plan did not
+review it. Follow
 [review](../../_shared/skills/review/SKILL.md).
+
+- Plan. Gate 6 fresh-context review of commit `2d9e057`
+  on 2026-12-18. Verdict: Pass. 1 Blocker (fixed), 10
+  Should-fix (fixed), 5 Nits (fixed). The owner has not
+  approved the plan.
 
 Gate 2 nits 3 and 4 hold. `REQ-READ-003`, `REQ-READ-007`,
 and `REQ-ANA-002` have failure scenarios. `REQ-SEO-003`
@@ -139,6 +148,42 @@ the review fixes.
 | 18 | Nit | Lab caps of 2500 ms, 0.1, and 200 ms are hard CI failures and can flake (`:951-954`) | Open. Owner decides whether a flake may raise a cap. The spec does not raise them |
 | 19 | Nit | Newsletter result pages are listed in the sitemap (`:996-999`) | Open. Working default is to list them |
 
+### Findings, Gate 6 plan review
+
+Line numbers refer to `plan.md` at commit `2d9e057`, before
+the review fixes. Paths without a folder are in
+`SDD/prd/002-blog-v1/`.
+
+Checked with no finding: all 25 requirement IDs are in the
+traceability summary; the four Gate 4 defaults and the five
+Gate 2 defaults are the steps the plan implements; the plan
+adds no hex color, font family, spacing scale, radius, or
+shadow; dependency rows are exact versions; Node is 22 at
+or above 22.18.0 and pnpm is 10.34.10; Vitest stays at 90
+percent; Playwright stays `desktop-chromium`,
+`iphone-webkit` (`iPhone 15`), and `seo`; Wave B starts
+from updated `main` after Wave A merges; `SDD/design/` is
+not edited. Open questions: none.
+
+| # | Severity | Finding | State |
+| --- | --- | --- | --- |
+| 1 | Blocker | The INP click hits the theme toggle on every crawled page, including `apps/main`, which has no toggle. A missing sample fails `SEO_CWV_INP`, so `pnpm seo:check` cannot exit 0 (`plan.md:633-641`) | Fixed. LCP and CLS run on every crawled page. The theme click and the fixture-post `Copy` click run only on blog pages. `apps/main` does not emit `SEO_CWV_INP` |
+| 2 | Should-fix | Blog sitemap `GET` adds `/search/`, tag paths, and newsletter paths that the static glob already emits, so a `loc` repeats and `SEO_SITEMAP_INVALID` fails (`:437-440`) | Fixed. The `GET` unions the lists. Each `loc` appears once |
+| 3 | Should-fix | `Person` and `WebSite` are named only on the main layout, and a second JSON-LD script on entry pages breaks the one-script rule (`:427-434`) | Fixed. `JsonLd.astro` is the only `application/ld+json` script on both homepages and on entry, series, and tag pages |
+| 4 | Should-fix | Content glob bases are not tracked, and the fixture bullet does not name the collection subpaths the manifest check requires (`:324-345`) | Fixed. `.gitkeep` bases, fixture subpaths, and the same empty bases under the Phase B root |
+| 5 | Should-fix | `assertEntries` names duplicate title and description but not the fixed page-metadata strings (`:331-335`) | Fixed. Uniqueness includes that table |
+| 6 | Should-fix | The OG generator step can stop after `home.png`. Other public pages then fail `SEO_OG_IMAGE` (`:577-582`) | Fixed. One PNG per public HTML page, names from the spec table |
+| 7 | Should-fix | New SEO report fields are added without updating `tests/seo/rules.test.ts`, so `pnpm test` fails on exact failure lists (`:623-631`) | Fixed. Builders typecheck, and 001 lists stay exact |
+| 8 | Should-fix | The view script and React land after A6. A7 and A9 do not re-run `pnpm seo:check`. A8 runs it and does not name the 20 KiB cap (`:745`, `:785`, `:839-849`) | Fixed. A7, A8, and A9 run `pnpm seo:check` and stop on `SEO_ASSET_BUDGET` |
+| 9 | Should-fix | The working rule says traceability stays non-zero until A12. A11 tags every Phase A ID, so the check can pass before the Playwright tests exist (`:121-127`) | Fixed. Do not push until the A12 verify table is green |
+| 10 | Should-fix | `cms.spec.ts` and `preview.spec.ts` write one scratch entry from two projects while `fullyParallel` is true (`:909-916`, `:1090-1094`) | Fixed. The scratch slug includes the project name. Each requirement is its own tagged test |
+| 11 | Should-fix | The prefetch assertion is assigned to A12. A12 is Playwright. The Vitest file is A11 (`:791-793`) | Fixed. `newsletter.test.ts` in A11 asserts it |
+| 12 | Nit | `astro.config.mjs` can import `astro:schema` and break `tests/config/astro-config.test.ts` (`:359-362`) | Fixed. The config imports `assertEntries` from `entries.ts` only |
+| 13 | Nit | The memory adapter says `DB` is missing. The spec says `locals.runtime.env.DB` (`:715-719`) | Fixed |
+| 14 | Nit | `REQ-DES-001` lists B4 as its Gate 9 test. B4 does not write that test (`:1192`) | Fixed. The test is A10. B5 runs it again |
+| 15 | Nit | `REQ-SEO-003` omits A4, which limits Pagefind to `/search/` (`:1182`) | Fixed |
+| 16 | Nit | Production publish says it does not deploy, and does not name `Committed.` or forbid the release workflow and Wrangler (`:800-802`) | Fixed |
+
 ## Validation
 
 Each check is one of `local`, `CI`, `unavailable`, or `not applicable`.
@@ -153,14 +198,15 @@ Each check is one of `local`, `CI`, `unavailable`, or `not applicable`.
 | `pnpm lint` | local |
 | Fresh-context Gate 2 PRD review | local |
 | Fresh-context Gate 4 spec review | local |
-| Fresh-context Gate 6 plan review | unavailable |
+| Fresh-context Gate 6 plan review | local |
 | GitHub Actions | unavailable |
 
-All six local checks exited `0` on 2026-12-18 for this
-plan draft, with Node 22.24.0 and pnpm 10.34.10.
+All six local checks exited `0` on 2026-12-18 for the
+Gate 6 revision, with Node 22.24.0 and pnpm 10.34.10.
 `pnpm format:check` skips `SDD/` through
 `.prettierignore`. `git diff` of `SDD/design/` is empty.
-GitHub Actions did not run. The Gate 6 plan review has
-not run.
+GitHub Actions did not run. The Gate 6 review of
+`2d9e057` is recorded under Review. The fixes are in
+this revision.
 
 NEVER record a check as passed that did not run.
