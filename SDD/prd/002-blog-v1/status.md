@@ -116,6 +116,11 @@ implementation did not review it. Follow
   2026-12-18. Verdict: Pass. 0 Blockers, 3 Should-fix
   (fixed), 2 Nits (1 fixed with Should-fix work, 1 open).
   Gate 12 human merge stays with the owner.
+- Code. Independent Gate 10 fresh-context review of Wave B
+  distribute and sandbox files at commit `9459410` on
+  2026-12-18. Verdict: Changes needed. 1 Blocker and 3
+  Should-Fix open (findings 11-14). See Findings, Gate 10
+  code review (Wave B).
 
 Checked with no finding: `git diff main -- SDD/design/` is
 empty; no `^`/`~` dependency ranges and no Tailwind;
@@ -230,21 +235,41 @@ commit `4b1c063` before the review fixes.
 
 ### Findings, Gate 10 code review (Wave B)
 
-Fresh-context review of `feature__002_blog_v1_wave_b`.
-Initial pass found 1 Blocker, 5 Should-Fix, and 4 Nits.
+Author pass on `feature__002_blog_v1_wave_b` found 1
+Blocker, 5 Should-Fix, and 4 Nits; those items were
+addressed in `9459410`. An independent fresh-context
+security and correctness review of Wave B distribute and
+sandbox files at commit `9459410` on 2026-12-18 found
+1 Blocker and 3 Should-Fix. Verdict: Changes needed.
+Follow [review](../../_shared/skills/review/SKILL.md).
+
+Checked with no finding: CSRF cookie is `SameSite=Strict`
+and `Secure` on `https:`; production `authorizeDistribute`
+requires a Keystatic-named cookie and fails closed;
+fallback `error` strings do not embed secrets; server
+rebuilds trailing-slash canonicals and rejects mismatches;
+body key allowlist and markdown/companion length checks
+run; X and Bluesky over-limit and publish payloads use
+`companionCopy` (canonical append included); Sandpack is
+dynamic-`import()` only after click or post-load scroll;
+Godbolt iframe is created only on activate.
 
 | # | Severity | Finding | State |
 | --- | --- | --- | --- |
 | 1 | Blocker | Live preview drawer lacked over-limit copy UI | Fixed. `cms.js` shows `Over the limit`, disables the API button, and keeps `Copy` enabled |
 | 2 | Should-Fix | CSRF cookie omitted `Secure` on HTTPS | Fixed. Sets `Secure` when `location.protocol` is `https:` |
 | 3 | Should-Fix | Bluesky counts used code points in the drawer | Fixed. Uses `Intl.Segmenter` graphemes |
-| 4 | Should-Fix | Distribute requests sent empty tags | Fixed. Reads Tags from the form |
-| 5 | Should-Fix | Chapter canonicals omitted the series segment | Fixed. Chapters send `series/slug` |
+| 4 | Should-Fix | Distribute requests sent empty tags | Reopened by independent review (see 11) |
+| 5 | Should-Fix | Chapter canonicals omitted the series segment | Reopened by independent review (see 12) |
 | 6 | Should-Fix | Validation text still described Wave A-only traceability | Fixed in this section |
 | 7 | Nit | Dev.to test omitted outbound canonical assertion | Fixed |
 | 8 | Nit | Sandbox Playwright covers click only | Open |
 | 9 | Nit | Companion defaulted to 40 characters | Fixed. Starts empty |
 | 10 | Nit | Hashnode uses `redirect: "follow"` | Open |
+| 11 | Should-Fix | `tagsFromForm` reads a scalar `Tags.value`, but Keystatic tags are `fields.array` of `Tag` inputs, so CMS distribute still sends `[]` (`cms.js:141-148`, `keystatic.config.ts:7-10`) | Open |
+| 12 | Blocker | `chapterSlug` always prepends `Series` to the slug; with Keystatic `chapters/**` the slug is already `series/leaf`, so the canonical becomes `series/series/leaf` (`cms.js:128-133`) | Open |
+| 13 | Should-Fix | LinkedIn over-limit in `cms.js` uses companion-only `display` because `api` is false, while `preview-rows.ts` and Distribution count the payload with the appended canonical (`cms.js:207-209`, `preview-rows.ts:65-69`) | Open |
+| 14 | Should-Fix | Reddit preview checks title 300 only and never the body 10000 code-point limit from Distribution (`cms.js:76-83`, `preview-rows.ts:53-56`) | Open |
 
 ## Validation
 
@@ -281,8 +306,9 @@ and Wave B requirement, including `REQ-READ-008` and
 `REQ-XPOST-001` through `REQ-XPOST-003`. `pnpm e2e` passed
 47 tests on `desktop-chromium` and `iphone-webkit`
 (`iPhone 15`). `pnpm seo:check` passed 3 tests. `git diff`
-of `SDD/design/` is empty. Gate 10 Wave B Blocker and
-Should-Fix items above are fixed. The draft pull request
-awaits a fresh-context Pass verdict.
+of `SDD/design/` is empty. Independent Gate 10 Wave B
+review at `9459410` is Changes needed (findings 11-14
+open). The draft pull request awaits fixes and a
+fresh-context Pass verdict.
 
 NEVER record a check as passed that did not run.
