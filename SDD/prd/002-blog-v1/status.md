@@ -22,9 +22,9 @@ verdict Pass. See [Review](#review). The [plan](plan.md) is
 merging PR #7. Wave A is merged. Wave B restores Phase B
 headings into `spec.md`, implements sandboxes and
 cross-posting, and adds Gate 9 tests. The open draft pull
-request is gate Verify, awaiting an independent
-fresh-context Gate 10 code review. Gate 12 human merge
-stays with the owner. See [Review](#review).
+request is gate Verify. The independent Gate 10 review at
+`4ee5552` is Changes needed (finding 16 Open). Gate 12
+human merge stays with the owner. See [Review](#review).
 
 ## Approvals
 
@@ -120,8 +120,11 @@ implementation did not review it. Follow
   distribute and sandbox files at commit `9459410` on
   2026-12-18. Verdict: Changes needed. 1 Blocker and 3
   Should-Fix (findings 11-14) fixed in a follow-up commit.
-  Awaiting a fresh-context Pass. See Findings, Gate 10
-  code review (Wave B).
+- Code. Independent Gate 10 fresh-context review of Wave B
+  at commit `4ee5552` (`origin/main...HEAD`) on
+  2026-12-18. Verdict: Changes needed. 1 Blocker and 2
+  Nits. Findings 11-15 confirmed Fixed. See Findings,
+  Gate 10 code review (Wave B).
 
 Checked with no finding: `git diff main -- SDD/design/` is
 empty; no `^`/`~` dependency ranges and no Tailwind;
@@ -239,21 +242,36 @@ commit `4b1c063` before the review fixes.
 Author pass on `feature__002_blog_v1_wave_b` found 1
 Blocker, 5 Should-Fix, and 4 Nits; those items were
 addressed in `9459410`. An independent fresh-context
-security and correctness review of Wave B distribute and
-sandbox files at commit `9459410` on 2026-12-18 found
-1 Blocker and 3 Should-Fix. Verdict: Changes needed.
+security and correctness review of Wave B at commit
+`9459410` on 2026-12-18 found 1 Blocker and 3 Should-Fix
+(findings 11-14). A second independent fresh-context Gate
+10 review of `origin/main...HEAD` at commit `4ee5552` on
+2026-12-18 confirmed findings 11-15 Fixed and recorded
+finding 16 as a new Blocker. Verdict: Changes needed.
 Follow [review](../../_shared/skills/review/SKILL.md).
 
-Checked with no finding: CSRF cookie is `SameSite=Strict`
-and `Secure` on `https:`; production `authorizeDistribute`
-requires a Keystatic-named cookie and fails closed;
-fallback `error` strings do not embed secrets; server
-rebuilds trailing-slash canonicals and rejects mismatches;
-body key allowlist and markdown/companion length checks
-run; X and Bluesky over-limit and publish payloads use
-`companionCopy` (canonical append included); Sandpack is
-dynamic-`import()` only after click or post-load scroll;
-Godbolt iframe is created only on activate.
+Checked with no finding at `4ee5552`: `git diff
+origin/main -- SDD/design/` is empty; no invented design
+tokens and no `^`/`~` dependency ranges
+(`@codesandbox/sandpack-react` is exactly `2.20.0`); no
+unwanted inline comments in Wave B product sources; Vitest
+tests under `tests/` carry `[REQ-...]` and Playwright
+tests under `automation/` carry `@REQ-...` for
+`REQ-READ-008` and `REQ-XPOST-001`–`003`; CSRF cookie is
+`SameSite=Strict` and `Secure` on `https:`; production
+`authorizeDistribute` requires a Keystatic-named cookie
+and fails closed; fallback `error` strings do not embed
+secrets; server rebuilds trailing-slash canonicals and
+rejects mismatches; body key allowlist and
+markdown/companion length checks run; X and Bluesky
+over-limit and publish payloads use `companionCopy`;
+Sandpack is dynamic-`import()` only after click or
+post-load scroll; Godbolt iframe is created only on
+activate; findings 11-14 fixes are present in `cms.js`
+and `preview-rows.ts`; CI e2e prebuilds `build:phase-b`
+and `sandbox.spec.ts` calls `closeAllConnections()`
+(finding 15); GitHub Actions `e2e` and `ci-pass` are green
+on that head.
 
 | # | Severity | Finding | State |
 | --- | --- | --- | --- |
@@ -267,11 +285,14 @@ Godbolt iframe is created only on activate.
 | 8 | Nit | Sandbox Playwright covers click only | Open |
 | 9 | Nit | Companion defaulted to 40 characters | Fixed. Starts empty |
 | 10 | Nit | Hashnode uses `redirect: "follow"` | Open |
-| 11 | Should-Fix | `tagsFromForm` reads a scalar `Tags.value`, but Keystatic tags are `fields.array` of `Tag` inputs, so CMS distribute still sends `[]` (`cms.js:141-148`, `keystatic.config.ts:7-10`) | Fixed. Collects every `Tag` labeled input |
-| 12 | Blocker | `chapterSlug` always prepends `Series` to the slug; with Keystatic `chapters/**` the slug is already `series/leaf`, so the canonical becomes `series/series/leaf` (`cms.js:128-133`) | Fixed. Prefixed only when the slug has no `/` |
-| 13 | Should-Fix | LinkedIn over-limit in `cms.js` uses companion-only `display` because `api` is false, while `preview-rows.ts` and Distribution count the payload with the appended canonical (`cms.js:207-209`, `preview-rows.ts:65-69`) | Fixed. Companion platforms use payload for over-limit |
-| 14 | Should-Fix | Reddit preview checks title 300 only and never the body 10000 code-point limit from Distribution (`cms.js:76-83`, `preview-rows.ts:53-56`) | Fixed. Title 300 and body 10000 both trip over-limit |
-| 15 | Should-Fix | CI `e2e` timed out after Sandpack keep-alive left `server.close()` hanging, and `build:phase-b` ran inside the 30s test | Fixed. `sandbox.spec.ts` closes connections; CI e2e runs `build:phase-b` before Playwright |
+| 11 | Should-Fix | `tagsFromForm` reads a scalar `Tags.value`, but Keystatic tags are `fields.array` of `Tag` inputs, so CMS distribute still sends `[]` (`cms.js:141-148`, `keystatic.config.ts:7-10`) | Fixed. Collects every `Tag` labeled input. Confirmed at `4ee5552` (`cms.js:145-157`) |
+| 12 | Blocker | `chapterSlug` always prepends `Series` to the slug; with Keystatic `chapters/**` the slug is already `series/leaf`, so the canonical becomes `series/series/leaf` (`cms.js:128-133`) | Fixed. Prefixed only when the slug has no `/`. Confirmed at `4ee5552` (`cms.js:129-137`) |
+| 13 | Should-Fix | LinkedIn over-limit in `cms.js` uses companion-only `display` because `api` is false, while `preview-rows.ts` and Distribution count the payload with the appended canonical (`cms.js:207-209`, `preview-rows.ts:65-69`) | Fixed. Companion platforms use payload for over-limit. Confirmed at `4ee5552` (`cms.js:222-227`, `preview-rows.ts:68-73`) |
+| 14 | Should-Fix | Reddit preview checks title 300 only and never the body 10000 code-point limit from Distribution (`cms.js:76-83`, `preview-rows.ts:53-56`) | Fixed. Title 300 and body 10000 both trip over-limit. Confirmed at `4ee5552` (`cms.js:219-221`, `preview-rows.ts:66-73`) |
+| 15 | Should-Fix | CI `e2e` timed out after Sandpack keep-alive left `server.close()` hanging, and `build:phase-b` ran inside the 30s test | Fixed. `sandbox.spec.ts` closes connections; CI e2e runs `build:phase-b` before Playwright. Confirmed at `4ee5552`; CI `e2e` green |
+| 16 | Blocker | `POST /api/distribute/<platform>/` reads platform secrets only from `process.env` (`[platform].ts:10-27`, `:50`). On Cloudflare Pages the Worker env is `context.locals.runtime.env`, so configured `DEVTO_API_KEY`, Hashnode, X, and Bluesky secrets never enable the API path in production | Open |
+| 17 | Nit | `godboltUrl` builds `https://godbolt.org/#lang=...&source=...` (`sandbox.ts:62-64`). Compiler Explorer does not treat that hash as editor client state, so the Godbolt iframe may not show the fixture source | Open |
+| 18 | Nit | `PreviewDrawer` in `previews.tsx` is unused; the live drawer is `cms.js`. `previews.tsx:29-35` cannot disable an API button because `previewRows` rewrites over-limit API buttons to `Copy` | Open |
 
 ## Validation
 
@@ -309,7 +330,9 @@ and Wave B requirement, including `REQ-READ-008` and
 47 tests on `desktop-chromium` and `iphone-webkit`
 (`iPhone 15`). `pnpm seo:check` passed 3 tests. `git diff`
 of `SDD/design/` is empty. Independent Gate 10 Wave B
-findings 11-14 and the CI e2e hang (15) are fixed. The
-draft pull request awaits a fresh-context Pass verdict.
+review at `4ee5552` confirmed findings 11-15 Fixed and
+recorded finding 16 (Blocker) as Open. GitHub Actions on
+that head is green (`e2e`, `ci-pass`). The draft pull
+request awaits a fresh-context Pass after finding 16.
 
 NEVER record a check as passed that did not run.
