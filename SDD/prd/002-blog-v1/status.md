@@ -315,7 +315,7 @@ clears the pending preview timer; `showResult` restores
 same-entry results after a repaint; the new Vitest case
 pins chapter `canonicalUrl` once; `REQ-READ-008` sandbox
 lazy-load is unchanged; `REQ-XPOST-001`–`003` server and
-drawer contracts still hold. Finding 20 is Open.
+drawer contracts still hold. Finding 20 is Fixed.
 
 | # | Severity | Finding | State |
 | --- | --- | --- | --- |
@@ -338,7 +338,7 @@ drawer contracts still hold. Finding 20 is Open.
 | 17 | Should-Fix | At `02a1c5b`, `paintPreviews` on every Keystatic `MutationObserver` tick could freeze Chromium via Reddit `bodyText()`, and a repaint detached in-flight distribute result nodes (`cms.js` paint path) | Fixed in `6a6b467`. Debounces via `schedulePreviews` (50ms) and restores same-entry results from `platformResults` (`cms.js:24`, `:503-508`, `:247-249`, `:272-275`) |
 | 18 | Nit | `godboltUrl` builds `https://godbolt.org/#lang=...&source=...` (`sandbox.ts:62-64`). Compiler Explorer does not treat that hash as editor client state, so the Godbolt iframe may not show the fixture source | Open |
 | 19 | Nit | `PreviewDrawer` in `previews.tsx` is unused; the live drawer is `cms.js`. `previews.tsx:29-35` cannot disable an API button because `previewRows` rewrites over-limit API buttons to `Copy` | Open |
-| 20 | Should-Fix | `platformResults` is never cleared on Discard, path change, or draft id change, so `paintPreviews` can restore another entry's distribute outcome after discard or navigation (`cms.js:24`, `:247-249`, `:568-577`) | Open |
+| 20 | Should-Fix | `platformResults` is never cleared on Discard, path change, or draft id change, so `paintPreviews` can restore another entry's distribute outcome after discard or navigation (`cms.js:24`, `:247-249`, `:568-577`) | Fixed. Cleared on Discard and whenever `draftId()` changes via `syncResultsScope` |
 
 ## Validation
 
@@ -381,7 +381,8 @@ Nits were then 8, 10, 17, and 18. Vitest on that head
 passed 229 tests. GitHub Actions on `4ee5552` was green
 (`e2e`, `ci-pass`). Post-Pass Gate 10 review of `6a6b467`
 at HEAD `4d0b324` is Changes needed: finding 17 Fixed;
-finding 20 Open; Nits 8, 10, 18, and 19 remain Open. The
-draft pull request is gate Verify.
+finding 20 Fixed via `clearPlatformResults` /
+`syncResultsScope`. Nits 8, 10, 18, and 19 remain Open.
+Awaiting a fresh-context Pass.
 
 NEVER record a check as passed that did not run.

@@ -21,7 +21,8 @@
   companionField.rows = 3;
   companionField.value = "";
   const store = "drafts";
-  const platformResults = {};
+  let platformResults = {};
+  let resultsForId = location.pathname.replace(/\/+$/, "") || location.pathname;
   let timer = 0;
   let previewTimer = 0;
   let applied = "";
@@ -187,7 +188,19 @@
     }
   }
 
+  function clearPlatformResults() {
+    platformResults = {};
+  }
+
+  function syncResultsScope() {
+    const id = draftId();
+    if (id === resultsForId) return;
+    resultsForId = id;
+    clearPlatformResults();
+  }
+
   function paintPreviews() {
+    syncResultsScope();
     const current = fields();
     const title = current.Title ? current.Title.value : "";
     const slug = entrySlug(current);
@@ -571,9 +584,13 @@
     const node = editor();
     if (node) node.textContent = "";
     for (const control of Object.values(fields())) control.value = "";
+    companionField.value = "";
+    clearPlatformResults();
+    resultsForId = id;
     sessionStorage.removeItem("abindran-cms-status");
     status.textContent = "";
     paintPreview();
+    paintPreviews();
     void clearDraft(id);
   });
   document.addEventListener("input", schedule);
