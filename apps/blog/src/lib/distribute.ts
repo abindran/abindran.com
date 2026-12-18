@@ -41,6 +41,51 @@ export interface DistributeSecrets {
   readonly BLUESKY_APP_PASSWORD?: string;
 }
 
+const SECRET_KEYS = [
+  "DEVTO_API_KEY",
+  "HASHNODE_TOKEN",
+  "HASHNODE_PUBLICATION_ID",
+  "X_ACCESS_TOKEN",
+  "BLUESKY_IDENTIFIER",
+  "BLUESKY_APP_PASSWORD",
+] as const satisfies readonly (keyof DistributeSecrets)[];
+
+function readSecret(
+  env: Record<string, unknown> | undefined,
+  key: keyof DistributeSecrets,
+): string | undefined {
+  const value = env?.[key];
+  return typeof value === "string" && value !== "" ? value : undefined;
+}
+
+/**
+ * Reads distribute secrets from Cloudflare `locals.runtime.env`,
+ * falling back to `process.env` for local and CI.
+ *
+ * @param locals - `context.locals` from the API route.
+ * @param processEnv - Node process env used as fallback.
+ * @returns The configured secret bag.
+ */
+export function secretsFromLocals(
+  locals: unknown,
+  processEnv: NodeJS.ProcessEnv = process.env,
+): DistributeSecrets {
+  const runtime = (locals as { runtime?: { env?: Record<string, unknown> } })
+    .runtime;
+  const out: {
+    -readonly [K in keyof DistributeSecrets]?: string;
+  } = {};
+  for (const key of SECRET_KEYS) {
+    const value =
+      readSecret(runtime?.env, key) ??
+      readSecret(processEnv as Record<string, unknown>, key);
+    if (value !== undefined) {
+      out[key] = value;
+    }
+  }
+  return out;
+}
+
 /**
  * Options for a distribute call.
  */

@@ -2,8 +2,10 @@ import { describe, expect, test } from "vitest";
 import {
   canonicalUrl,
   handleDistribute,
+  secretsFromLocals,
   type DistributeBody,
 } from "../../apps/blog/src/lib/distribute.ts";
+import { readRepoFile } from "../helpers.ts";
 
 const body: DistributeBody = {
   collection: "posts",
@@ -220,5 +222,23 @@ describe("distribute", () => {
     });
     expect(response.status).toBe(401);
     expect(called).toBe(false);
+  });
+
+  test("[REQ-XPOST-002] secrets prefer locals.runtime.env over process.env", () => {
+    const fromRuntime = secretsFromLocals(
+      { runtime: { env: { DEVTO_API_KEY: "from-runtime" } } },
+      { DEVTO_API_KEY: "from-process" } as NodeJS.ProcessEnv,
+    );
+    expect(fromRuntime.DEVTO_API_KEY).toBe("from-runtime");
+    const fromProcess = secretsFromLocals({}, {
+      HASHNODE_TOKEN: "hash-token",
+    } as NodeJS.ProcessEnv);
+    expect(fromProcess.HASHNODE_TOKEN).toBe("hash-token");
+    expect(fromProcess.DEVTO_API_KEY).toBeUndefined();
+    const route = readRepoFile(
+      "apps/blog/src/pages/api/distribute/[platform].ts",
+    );
+    expect(route).toContain("secretsFromLocals(context.locals)");
+    expect(route).not.toContain('process.env["DEVTO_API_KEY"]');
   });
 });

@@ -2,30 +2,10 @@ import type { APIRoute } from "astro";
 import {
   handleDistribute,
   parseDistributeBody,
-  type DistributeSecrets,
+  secretsFromLocals,
 } from "../../../lib/distribute.ts";
 
 export const prerender = false;
-
-function secretsFromEnv(): DistributeSecrets {
-  const out: {
-    -readonly [K in keyof DistributeSecrets]?: string;
-  } = {};
-  const env = process.env;
-  if (env["DEVTO_API_KEY"]) out.DEVTO_API_KEY = env["DEVTO_API_KEY"];
-  if (env["HASHNODE_TOKEN"]) out.HASHNODE_TOKEN = env["HASHNODE_TOKEN"];
-  if (env["HASHNODE_PUBLICATION_ID"]) {
-    out.HASHNODE_PUBLICATION_ID = env["HASHNODE_PUBLICATION_ID"];
-  }
-  if (env["X_ACCESS_TOKEN"]) out.X_ACCESS_TOKEN = env["X_ACCESS_TOKEN"];
-  if (env["BLUESKY_IDENTIFIER"]) {
-    out.BLUESKY_IDENTIFIER = env["BLUESKY_IDENTIFIER"];
-  }
-  if (env["BLUESKY_APP_PASSWORD"]) {
-    out.BLUESKY_APP_PASSWORD = env["BLUESKY_APP_PASSWORD"];
-  }
-  return out;
-}
 
 /**
  * `POST /api/distribute/<platform>/`.
@@ -47,7 +27,7 @@ export const POST: APIRoute = async (context) => {
     platform,
     request: context.request,
     body,
-    secrets: secretsFromEnv(),
+    secrets: secretsFromLocals(context.locals),
     production: !(import.meta.env.DEV || process.env["CI"] === "true"),
   });
 };

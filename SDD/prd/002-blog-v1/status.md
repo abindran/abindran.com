@@ -123,8 +123,10 @@ implementation did not review it. Follow
 - Code. Independent Gate 10 fresh-context review of Wave B
   at commit `4ee5552` (`origin/main...HEAD`) on
   2026-12-18. Verdict: Changes needed. 1 Blocker and 2
-  Nits. Findings 11-15 confirmed Fixed. See Findings,
-  Gate 10 code review (Wave B).
+  Nits. Findings 11-15 confirmed Fixed. Finding 16
+  (runtime secrets) fixed in a follow-up commit. Awaiting
+  a fresh-context Pass. See Findings, Gate 10 code review
+  (Wave B).
 
 Checked with no finding: `git diff main -- SDD/design/` is
 empty; no `^`/`~` dependency ranges and no Tailwind;
@@ -290,7 +292,7 @@ on that head.
 | 13 | Should-Fix | LinkedIn over-limit in `cms.js` uses companion-only `display` because `api` is false, while `preview-rows.ts` and Distribution count the payload with the appended canonical (`cms.js:207-209`, `preview-rows.ts:65-69`) | Fixed. Companion platforms use payload for over-limit. Confirmed at `4ee5552` (`cms.js:222-227`, `preview-rows.ts:68-73`) |
 | 14 | Should-Fix | Reddit preview checks title 300 only and never the body 10000 code-point limit from Distribution (`cms.js:76-83`, `preview-rows.ts:53-56`) | Fixed. Title 300 and body 10000 both trip over-limit. Confirmed at `4ee5552` (`cms.js:219-221`, `preview-rows.ts:66-73`) |
 | 15 | Should-Fix | CI `e2e` timed out after Sandpack keep-alive left `server.close()` hanging, and `build:phase-b` ran inside the 30s test | Fixed. `sandbox.spec.ts` closes connections; CI e2e runs `build:phase-b` before Playwright. Confirmed at `4ee5552`; CI `e2e` green |
-| 16 | Blocker | `POST /api/distribute/<platform>/` reads platform secrets only from `process.env` (`[platform].ts:10-27`, `:50`). On Cloudflare Pages the Worker env is `context.locals.runtime.env`, so configured `DEVTO_API_KEY`, Hashnode, X, and Bluesky secrets never enable the API path in production | Open |
+| 16 | Blocker | `POST /api/distribute/<platform>/` reads platform secrets only from `process.env` (`[platform].ts:10-27`, `:50`). On Cloudflare Pages the Worker env is `context.locals.runtime.env`, so configured `DEVTO_API_KEY`, Hashnode, X, and Bluesky secrets never enable the API path in production | Fixed. `secretsFromLocals` reads `locals.runtime.env` first, then `process.env` |
 | 17 | Nit | `godboltUrl` builds `https://godbolt.org/#lang=...&source=...` (`sandbox.ts:62-64`). Compiler Explorer does not treat that hash as editor client state, so the Godbolt iframe may not show the fixture source | Open |
 | 18 | Nit | `PreviewDrawer` in `previews.tsx` is unused; the live drawer is `cms.js`. `previews.tsx:29-35` cannot disable an API button because `previewRows` rewrites over-limit API buttons to `Copy` | Open |
 
@@ -330,9 +332,9 @@ and Wave B requirement, including `REQ-READ-008` and
 47 tests on `desktop-chromium` and `iphone-webkit`
 (`iPhone 15`). `pnpm seo:check` passed 3 tests. `git diff`
 of `SDD/design/` is empty. Independent Gate 10 Wave B
-review at `4ee5552` confirmed findings 11-15 Fixed and
-recorded finding 16 (Blocker) as Open. GitHub Actions on
-that head is green (`e2e`, `ci-pass`). The draft pull
-request awaits a fresh-context Pass after finding 16.
+review at `4ee5552` confirmed findings 11-15 Fixed;
+finding 16 (Blocker) is Fixed via `secretsFromLocals`.
+GitHub Actions on `4ee5552` was green (`e2e`, `ci-pass`).
+The draft pull request awaits a fresh-context Pass.
 
 NEVER record a check as passed that did not run.
