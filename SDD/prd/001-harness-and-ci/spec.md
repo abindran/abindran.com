@@ -1,14 +1,22 @@
 ---
-status: Draft
+status: Approved
 ---
 
 # Spec: Harness and CI
 
-This file is proposed behavior for Gate 4 review. It is not
-shipped behavior. It lives next to its PRD because the owner
-asked for the Gate 3 spec here. At Deliver it moves to
-`SDD/specs/001-harness-and-ci/spec.md` and describes shipped
-behavior only. Follow [workflow](../../_shared/workflow.md).
+This file is approved proposed behavior. It is not shipped
+behavior. The owner approved it at Gate 4 on 2026-12-18 with
+"Approve 001 spec". The owner reviewed it at Gate 4 while
+it was `Draft`. `status` moved from `Draft` to `Approved` in
+one commit after that approval. No separate `Ready` commit
+was made. The approval is quoted in [status](status.md).
+Edits made after the approval are listed there for the owner
+to acknowledge at Gate 6. It lives next to its PRD
+because the owner asked for the Gate 3 spec here, and on
+2026-12-18 the owner kept specs in `SDD/prd/` until Deliver.
+At Deliver it moves to `SDD/specs/001-harness-and-ci/spec.md`
+and describes shipped behavior only. Follow
+[workflow](../../_shared/workflow.md).
 
 No shipped spec exists yet. `SDD/specs/` is empty.
 
@@ -96,7 +104,7 @@ does not restate them.
 | `vitest.config.ts` | Vitest config | `REQ-HAR-005` |
 | `playwright.config.ts` | Playwright config | `REQ-HAR-006` |
 | `stylelint.config.mjs` | Stylelint config | `REQ-HAR-003` |
-| Linter and formatter config | Named by the owner. See OQ-1 | `REQ-HAR-007`, `REQ-HAR-011` |
+| Linter and formatter config | ESLint and Prettier config. See OQ-1 | `REQ-HAR-007`, `REQ-HAR-011` |
 | `.githooks/pre-commit` | Pre-commit hook | `REQ-HAR-011` |
 | `.github/workflows/ci.yml` | Pull request CI | `REQ-HAR-008` |
 | `.github/workflows/release.yml` | Owner-dispatched release and deploy | `REQ-HAR-012` |
@@ -119,7 +127,14 @@ Each app has this shape:
 No route in feature 001 sets `prerender = false`. The blog's
 request-time routes arrive in `002-blog-v1`. The placeholder
 pages carry no visual design. The home page title and
-description strings are an owner input. See OQ-5.
+description strings are placeholders from OQ-5:
+
+| App | `title` | `description` |
+| --- | --- | --- |
+| `apps/main` | `abindran.com` | `abindran.com home page.` |
+| `apps/blog` | `blog.abindran.com` | `blog.abindran.com home page.` |
+
+`002-blog-v1` replaces them.
 
 Every page in feature 001 is an `.astro` file with no
 dynamic segment. Note for `002-blog-v1`: dynamic `[param]`
@@ -170,9 +185,9 @@ point for its check, locally and in CI.
 | `tokens:generate` | `node --disable-warning=ExperimentalWarning scripts/tokens/generate.ts` | `REQ-HAR-002` |
 | `tokens:check` | `node --disable-warning=ExperimentalWarning scripts/tokens/generate.ts --check` | `REQ-HAR-002` |
 | `typecheck` | `tsc -p tsconfig.json && pnpm -r --filter "./apps/*" run typecheck` | `REQ-HAR-007` |
-| `lint` | The owner-named linter over `scripts`, `tests`, `automation`, `apps/*/src`, root config files, with zero warnings allowed. See OQ-1 | `REQ-HAR-007` |
-| `format` | The owner-named formatter, write mode. See OQ-1 | `REQ-HAR-011` |
-| `format:check` | The owner-named formatter, check mode. See OQ-1 | `REQ-HAR-011` |
+| `lint` | ESLint over `scripts`, `tests`, `automation`, `apps/*/src`, root config files, with `--max-warnings 0`. See OQ-1 | `REQ-HAR-007` |
+| `format` | Prettier, write mode. See OQ-1 | `REQ-HAR-011` |
+| `format:check` | Prettier, check mode. See OQ-1 | `REQ-HAR-011` |
 | `lint:styles` | `stylelint "apps/*/src/**/*.css" "packages/*/src/**/*.css" --max-warnings 0 --allow-empty-input` | `REQ-HAR-003` |
 | `lint:design-values` | `node --disable-warning=ExperimentalWarning scripts/design/check-values.ts` | `REQ-HAR-003` |
 | `design:lint` | `node --disable-warning=ExperimentalWarning scripts/design/lint.ts` | `REQ-HAR-004` |
@@ -196,11 +211,13 @@ styles, git keeps no empty `src/styles/` folder, and
 Root devDependencies: `typescript`, `vitest`,
 `@playwright/test`, `stylelint`,
 `stylelint-declaration-strict-value`, `@google/design.md`,
-`wrangler`, `@astrojs/check` once the owner confirms it in
-OQ-3, and the OQ-1 and OQ-2 tools once named. App
-dependencies: `astro` on the 5.x line, and for the blog
-`@astrojs/cloudflare` on the Astro 5 compatible line from
-OQ-3.
+`wrangler`, `@astrojs/check` from OQ-3, `eslint`,
+`typescript-eslint`, `eslint-plugin-astro`, and `prettier`
+from OQ-1, `prettier-plugin-astro` as proposed in OQ-1 and
+pending owner confirmation at Gate 6, and
+`@vitest/coverage-v8` from OQ-2. App dependencies: `astro` on the 5.x line, and
+for the blog `@astrojs/cloudflare` on the Astro 5 compatible
+line from OQ-3.
 
 ## Requirements
 
@@ -484,9 +501,10 @@ Specification, `vitest.config.ts`:
   adds `tests/fixtures/**`.
 - `test.environment`: `node`. `test.passWithNoTests`: `false`.
 - Coverage: `include: ['scripts/**/*.ts']`, reporters
-  `text` and `lcov`, directory `coverage/`. The provider and
-  the enforced threshold are OQ-2. Below the threshold, the
-  run fails.
+  `text` and `lcov`, directory `coverage/`. Provider
+  `@vitest/coverage-v8`. Thresholds 90 percent for lines,
+  branches, functions, and statements. See OQ-2. Below the
+  threshold, the run fails.
 - Every harness script under `scripts/` has a Vitest test
   file. See the [matrix](#traceability-matrix).
 - Coverage is measured in process. Tests import the exported
@@ -623,7 +641,7 @@ Specification:
 - `pnpm typecheck` fails on any TypeScript or `astro check`
   error or warning.
 - `pnpm lint` fails on any error or warning. The tool is
-  OQ-1.
+  ESLint. See OQ-1.
 - `pnpm build` writes `apps/main/dist/index.html` and
   `apps/blog/dist/index.html`. It fails when either app fails
   to build.
@@ -1055,13 +1073,14 @@ NEVER works around them. See
 - Mark `CI / ci-pass` as a required status check on `main`.
 - Tag protection for `v*` with a bypass for the release
   workflow.
-- Create the two Cloudflare Pages projects with the type
-  from OQ-4. The proposal is Direct Upload, which has no Git
-  auto-deploy. If the owner picks Git-connected projects
-  instead, turn off automatic deployments on both.
+- Create the two Cloudflare Pages projects from OQ-4,
+  `abindran-main` and `abindran-blog`, as Direct Upload
+  projects. A Direct Upload project has no Git auto-deploy
+  to turn off.
 - Add the secrets `CLOUDFLARE_API_TOKEN` and
   `CLOUDFLARE_ACCOUNT_ID`, and the variables
-  `CF_PAGES_PROJECT_MAIN` and `CF_PAGES_PROJECT_BLOG`.
+  `CF_PAGES_PROJECT_MAIN` and `CF_PAGES_PROJECT_BLOG`, set to
+  `abindran-main` and `abindran-blog`.
 - Supply visual token values in `SDD/design/`.
 - Review the exact versions listed in the implementation
   pull request, including `onlyBuiltDependencies`.
@@ -1090,6 +1109,14 @@ NEVER works around them. See
   REQ-HAR-011. Proposal: ESLint with `typescript-eslint` and
   `eslint-plugin-astro`, run with `--max-warnings 0`, and
   Prettier with `prettier-plugin-astro`.
+  - Resolved 2026-12-18 by the owner at Gate 4: "Approve 001
+    spec". ESLint with `typescript-eslint` and
+    `eslint-plugin-astro`, run with `--max-warnings 0`, and
+    Prettier. The default shown to the owner named Prettier
+    without `prettier-plugin-astro`, so the approval does not
+    cover the plugin. The plugin is a proposal, because
+    Prettier needs it to format `.astro` files. It is pending
+    owner confirmation at Gate 6. It is not approved.
 - OQ-2. Which Vitest coverage provider and which enforced
   threshold? The bootstrap skill requires a threshold, and
   the stack names none. Proposal: `@vitest/coverage-v8` with
@@ -1097,6 +1124,10 @@ NEVER works around them. See
   `scripts/`. The threshold is reachable because scripts
   export their logic and tests import it in process. See
   [Conventions](#conventions).
+  - Resolved 2026-12-18 by the owner at Gate 4: "Approve 001
+    spec". `@vitest/coverage-v8` with a 90 percent threshold
+    for lines, branches, functions, and statements over
+    `scripts/`.
 - OQ-3. Exact pins. The owner named pnpm, Node 22 LTS, and
   Astro 5. Confirm: pnpm major line 10, exact pnpm in
   `packageManager`, and a Node 22 floor of 22.18.0, the first
@@ -1117,6 +1148,16 @@ NEVER works around them. See
 
   Other exact versions are resolved at implementation and
   reviewed in that pull request.
+  - Resolved 2026-12-18 by the owner at Gate 4: "Approve 001
+    spec". pnpm major line 10 with an exact pnpm in
+    `packageManager`; Node 22 with a floor of 22.18.0;
+    Astro 5; `@astrojs/cloudflare` on the last major line
+    that supports Astro 5; `@astrojs/check` as a dev
+    dependency. The `@astrojs/cloudflare` major line and the
+    Astro 5 floor it implies are checked against the
+    published peer ranges at implementation. Exact versions
+    are still resolved at implementation and reviewed by the
+    owner in that pull request.
 - OQ-4. Cloudflare Pages project names for
   `CF_PAGES_PROJECT_MAIN` and `CF_PAGES_PROJECT_BLOG`, and
   the project type. Proposal: `abindran-main` and
@@ -1125,13 +1166,57 @@ NEVER works around them. See
   projects, a Direct Upload project has no Git auto-deploy
   to turn off, and a project's type cannot be changed after
   it is created.
+  - Resolved 2026-12-18 by the owner at Gate 4: "Approve 001
+    spec". `abindran-main` and `abindran-blog`, both Direct
+    Upload projects.
 - OQ-5. Home page `<title>` and `<meta name="description">`
   text for both placeholder pages. The SEO gate needs them.
   Proposal: titles `abindran.com` and `blog.abindran.com`;
   descriptions written by the owner.
+  - Resolved 2026-12-18 by the owner at Gate 4: "Approve 001
+    spec", accepting placeholder home page titles and
+    descriptions. Titles `abindran.com` and
+    `blog.abindran.com`. This spec reads that decision as
+    also allowing placeholder descriptions, so it defines
+    `abindran.com home page.` and
+    `blog.abindran.com home page.`, derived from the site
+    names. They are placeholders, not owner copy.
+    `002-blog-v1` replaces them. See [Apps](#apps).
 - OQ-6. How does the release treat a first-parent commit
   subject without a valid `[TYPE]` prefix, such as a commit
   made before the title rule? Proposal: map it to `none` and
   list it in the job summary.
+  - Open. This question was not in the defaults shown to the
+    owner at Gate 4, so the approval does not settle it. It
+    does not block the plan. It MUST be settled before
+    `scripts/release/next-version.ts` is written, because
+    `main` already has a first-parent subject with no
+    `[TYPE]` prefix. The plan stops before phase A7 until the
+    owner settles it.
+
+### Gate 4 review items
+
+The review findings are in [status](status.md).
+
+- First review, finding 9. Spec location in `SDD/prd/`.
+  - Resolved 2026-12-18 by the owner at Gate 4: "Approve 001
+    spec". Specs stay in `SDD/prd/` until Deliver, then move
+    to `SDD/specs/`.
+- First review, findings 16, 17, 22, and 26. Pre-commit
+  scope, rules stricter than the PRD or stack, hex-only
+  color drift, and Node 22 end of life.
+  - Open. These were not in the defaults shown to the owner
+    at Gate 4. The plan follows this spec's text as written.
+    That is a working default, not an owner confirmation.
+    None of them blocks the plan.
+- Second review, finding 5. `trailingSlash: 'always'`.
+  - Resolved 2026-12-18 by the owner at Gate 4: "Approve 001
+    spec". Every canonical URL, sitemap entry, and future
+    cross-post `canonical_url` uses the trailing-slash form,
+    such as `/posts/x/`.
+- Second review, finding 6. Wording of REQ-HAR-011 and
+  REQ-HAR-012.
+  - Resolved 2026-12-18 by the owner at Gate 4: "Approve 001
+    spec". The wording in this spec is confirmed.
 
 `status` values and transitions: [workflow](../../_shared/workflow.md).

@@ -4,15 +4,18 @@ Versions are not pinned in this file yet. When the owner
 names a version, it is exact. NEVER use `^` or `~`.
 NEVER name a tool here that the owner has not approved.
 Feature 001 reads this file and does not invent pins.
-The owner named major lines on 2026-12-18. Exact versions
-are still not named. Each one is resolved at implementation
-from the lockfile as an exact version, and the owner reviews
-it in that pull request.
+The owner named major lines on 2026-12-18, and at the 001
+spec gate on 2026-12-18 approved the Node floor, the pnpm
+major line, and the tools below. Exact versions are still not
+named. Each one is resolved at implementation from the
+lockfile as an exact version, and the owner reviews it in
+that pull request.
 
 ## Runtime and package manager
 
-- MUST use pnpm.
-- MUST use Node 22 LTS.
+- MUST use pnpm on major line 10. `packageManager` names
+  an exact pnpm version.
+- MUST use Node 22 LTS, at or above 22.18.0.
 - The lockfile is `pnpm-lock.yaml`.
 
 ## Workspace
@@ -24,6 +27,11 @@ it in that pull request.
   `https://blog.abindran.com`.
 - `apps/blog` is the site at `blog.abindran.com`.
 - `apps/main` MUST use Astro 5 with `output: 'static'`.
+- Both apps MUST set `trailingSlash: 'always'`. Page URLs,
+  canonical URLs, and sitemap entries end in `/`, such as
+  `/posts/x/`.
+- `astro check` MUST use `@astrojs/check`, on a release
+  whose peer range accepts Astro 5.
 - MUST commit the lockfile.
 - CI MUST install from that lockfile without updating it.
   With pnpm that is `pnpm install --frozen-lockfile`.
@@ -34,8 +42,9 @@ it in that pull request.
 
 - MUST use Astro as a hybrid SSG.
 - MUST use Astro 5, static by default (`output: 'static'`),
-  with the Cloudflare adapter `@astrojs/cloudflare`. Only a
-  route that runs on a request opts out of prerendering.
+  with the Cloudflare adapter `@astrojs/cloudflare` on the
+  last major line that supports Astro 5. Only a route that
+  runs on a request opts out of prerendering.
 - MUST host on Cloudflare Pages.
 - Routes that run on a request MUST use Cloudflare Pages
   Functions or Workers.
@@ -142,6 +151,9 @@ This section is the only home for the `tests/` and
 `automation/` layouts.
 
 - MUST use Vitest.
+- Vitest coverage MUST use `@vitest/coverage-v8` with a
+  90 percent threshold for lines, branches, functions, and
+  statements.
 - Vitest tests MUST live under `tests/`.
 - A Vitest test name MUST include `[REQ-...]`. Follow
   [traceability](../_shared/traceability.md).
@@ -161,6 +173,9 @@ This section is the only home for the `tests/` and
 
 - MUST typecheck with TypeScript.
 - Lint MUST fail on any warning.
+- Lint MUST use ESLint with `typescript-eslint` and
+  `eslint-plugin-astro`.
+- Format MUST use Prettier.
 - The build MUST produce `apps/main` and `apps/blog`.
 - A traceability check MUST fail on an untested requirement
   ID or an orphan test. Follow
@@ -182,6 +197,9 @@ This section is the only home for the `tests/` and
 - `apps/main` is served at `abindran.com` on Cloudflare Pages.
 - `apps/blog` is served at `blog.abindran.com` on Cloudflare
   Pages.
+- The Cloudflare Pages projects are `abindran-main` for
+  `apps/main` and `abindran-blog` for `apps/blog`. Both are
+  Direct Upload projects.
 - Tagging and version bump rules live only in
   [git](../_shared/skills/git/SKILL.md). NEVER restate them
   here.
