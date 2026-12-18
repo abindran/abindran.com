@@ -1,5 +1,5 @@
 ---
-status: Draft
+status: Approved
 supersedes: []
 ---
 
@@ -226,6 +226,96 @@ shall be touch-friendly.
 - Then the entry is published and the workflow does not ask
   for a second confirm
 
+### REQ-HAR-010
+
+Added on 2026-12-18 from the owner's Gate 2 decision. SEO is
+non-negotiable.
+
+WHEN a pull request is opened or updated, the system shall
+build `apps/main` and `apps/blog`, serve their static output,
+and run an SEO check on every page of each site. IF a page
+has a missing, empty, or repeated `<title>` or
+`<meta name="description">`, or a missing
+`<link rel="canonical">`, THEN the system shall fail the SEO
+check. IF two pages of the same site share a title or a
+description, THEN the system shall fail the SEO check. IF
+`sitemap.xml` or `robots.txt` is missing or invalid, or an
+internal link is broken, THEN the system shall fail the SEO
+check. IF the SEO check fails, THEN the pull request check
+shall fail.
+
+- Given a built page with no `<title>`
+- When the SEO check runs
+- Then the check fails and names that page
+
+- Given two pages of one site with the same
+  `<meta name="description">`
+- When the SEO check runs
+- Then the check fails and names both pages
+
+- Given a built page with no `<link rel="canonical">`
+- When the SEO check runs
+- Then the check fails and names that page
+
+- Given a site whose `sitemap.xml` is not valid sitemap XML,
+  or whose `robots.txt` is missing
+- When the SEO check runs
+- Then the check fails
+
+- Given a page with an internal link to a path that returns
+  404
+- When the SEO check runs
+- Then the check fails and names the page and the link
+
+- Given both built sites where every page meets those rules
+- When the SEO check runs
+- Then the check passes
+
+### REQ-HAR-011
+
+Added on 2026-12-18 from the owner's Gate 2 decision to
+include pre-commit hooks. The owner confirms this wording at
+the spec gate.
+
+WHEN the author runs `git commit` in a checkout where the
+workspace is installed, the system shall run lint and the
+format check before the commit is created. IF either fails,
+THEN the system shall abort the commit.
+
+- Given a staged change that breaks lint
+- When the author runs `git commit`
+- Then the hook exits non-zero and no commit is created
+
+- Given a tree where lint and the format check pass
+- When the author runs `git commit`
+- Then the commit is created
+
+### REQ-HAR-012
+
+Added on 2026-12-18 from the owner's Gate 2 decision to wire
+the release workflow and the Cloudflare Pages deploy with
+Wrangler. The owner confirms this wording at the spec gate.
+Release rules live only in
+[git](../../_shared/skills/git/SKILL.md).
+
+WHEN the owner dispatches the release workflow, the system
+shall follow the release rules in the git skill and deploy
+`apps/main` and `apps/blog` to Cloudflare Pages with
+Wrangler. IF the Cloudflare secrets are not connected, THEN
+the system shall fail the release before it creates a tag
+and shall not deploy.
+
+- Given no release tag, CI passed on `main` HEAD, a
+  `[FEATURE]` pull request merged, and the secrets connected
+- When the owner dispatches the release workflow
+- Then the workflow creates the annotated tag `v0.1.0` on
+  that commit and deploys both apps from it
+
+- Given the Cloudflare secrets are not connected
+- When the owner dispatches the release workflow
+- Then the workflow fails, creates no tag, and deploys
+  nothing
+
 ## Out of scope
 
 - Owner-supplied color, type, spacing, radius, breakpoint,
@@ -247,24 +337,52 @@ feature PRD. See Open questions.
   upcoming blog feature PRD implement the CMS workflow while
   this feature keeps the mobile Safari / iOS viewport in
   `REQ-HAR-006`?
+  - Resolved 2026-12-18 by the owner. `002-blog-v1`
+    implements the CMS workflow for laptop or desktop and
+    for iPhone. This feature keeps the desktop and WebKit
+    iPhone viewport projects in `REQ-HAR-006`.
 - Which package manager, Node version, and exact dependency
   versions should this file's implementation pin?
+  - Resolved 2026-12-18 by the owner. pnpm, Node 22 LTS,
+    lockfile `pnpm-lock.yaml`, frozen installs in CI. Exact
+    versions are resolved at implementation from the
+    lockfile. See the spec's open questions.
 - Which framework and rendering mode does `apps/main` use?
+  - Resolved 2026-12-18 by the owner. Astro 5 with
+    `output: 'static'`.
 - Which Astro output setting matches hybrid SSG on the
   pinned Astro version?
+  - Resolved 2026-12-18 by the owner. Astro 5 with
+    `output: 'static'` and the Cloudflare adapter. A route
+    that runs on a request opts out of prerendering.
 - For a sandbox surface, when is it Sandpack and when is it
   Godbolt?
+  - Resolved 2026-12-18 by the owner. Sandpack for
+    JavaScript, TypeScript, React, HTML, and CSS. Godbolt
+    for C, C++, Rust, and Linux snippets. The blog feature
+    implements it.
 - Should a check fail when `DESIGN.md` and `tokens.json`
   disagree after the owner supplies values?
+  - Resolved 2026-12-18 by the owner. Yes. Empty token
+    objects stay valid until the owner supplies values.
 - Which bootstrap-harness steps are in this feature, given
   the stack does not yet pin them: coverage threshold,
   pre-commit hook, traceability CI, doc generation, and the
   Wrangler release workflow?
+  - Resolved 2026-12-18 by the owner. The traceability
+    check, the pre-commit hook, and the release workflow
+    with the Wrangler deploy are in this feature. The deploy
+    runs once the owner connects the secrets. The coverage
+    threshold and doc generation were not named. See the
+    spec's open questions.
 - Is WebKit at an iPhone viewport enough for mobile Safari
   coverage, or is a physical iOS device also required?
+  - Resolved 2026-12-18 by the owner. WebKit at an iPhone
+    viewport is enough for CI. No physical iOS device lab.
 - What is the first release version, if this feature
   includes the git skill's release workflow? The skill
   default is `v0.1.0`.
+  - Resolved 2026-12-18 by the owner. `v0.1.0`.
 
 ## Changes
 
@@ -289,6 +407,54 @@ feature PRD. See Open questions.
 - `REQ-HAR-009` added. iPhone authoring: write, preview
   across platforms, persist a draft, and one-tap publish
   from mobile Safari, with a PWA-friendly touch-friendly CMS.
+
+Changes from the owner's Gate 2 decisions on 2026-12-18:
+
+- PRD approved. `status` moved from `Draft` through `Ready`
+  (owner review at Gate 2) to `Approved`. The approval is
+  quoted in [status](status.md).
+- `REQ-HAR-008` changed. WHEN a pull request is opened or
+  updated, the system shall run GitHub Actions for install,
+  the TypeScript check, lint, Stylelint,
+  `@google/design.md lint`, the token codegen check, the
+  design drift check, Vitest, Playwright (including the
+  desktop project, the mobile Safari / iOS viewport, and
+  screenshot capture), the build, the SEO check from
+  `REQ-HAR-010`, and the traceability check. IF one of those
+  checks fails, THEN the pull request check shall fail. The
+  design drift check fails when `SDD/design/DESIGN.md` and
+  `SDD/design/tokens/tokens.json` disagree. Empty token
+  objects stay valid until the owner supplies values. The
+  traceability check fails on an untested requirement ID or
+  an orphan test.
+- `REQ-HAR-009` removed from this feature. It moves to
+  `002-blog-v1`, which covers CMS authoring on laptop or
+  desktop and on iPhone: responsive, touch-friendly,
+  PWA-friendly, draft persistence, previews for Dev.to,
+  Hashnode, Medium, X, LinkedIn, Bluesky, and Reddit, and
+  one-tap publish on both. The ID is not reused.
+  `REQ-HAR-006` keeps the desktop and WebKit iPhone viewport
+  projects.
+- `REQ-HAR-010` added. SEO CI gate.
+- `REQ-HAR-011` added. Pre-commit hook runs lint and the
+  format check.
+- `REQ-HAR-012` added. Release workflow from the git skill,
+  with the Wrangler deploy to Cloudflare Pages gated on the
+  owner's secrets.
+- Out of scope changed. Production deploy wiring is now in
+  scope through `REQ-HAR-012`. The `apps/main` framework is
+  now named: Astro 5.
+- Owner-only changed. The package manager, the `apps/main`
+  framework, and the `REQ-HAR-009` placement are decided.
+  Exact versions are still owner-reviewed.
+- Interactive sandboxes: Sandpack for JavaScript,
+  TypeScript, React, HTML, and CSS. Godbolt for C, C++,
+  Rust, and Linux snippets. Recorded in the tech stack. The
+  blog feature implements them.
+- Code rule restated by the owner: no unwanted, inline, or
+  explanatory comments. TSDoc on exports only. See
+  [AI root](../../AI_ROOT.md).
+- The Gate 3 spec is [spec](spec.md).
 
 Status, shipped specs, and append-only PRDs:
 [workflow](../../_shared/workflow.md).
