@@ -23,8 +23,8 @@ merging PR #7. Wave A is merged. Wave B restores Phase B
 headings into `spec.md`, implements sandboxes and
 cross-posting, and adds Gate 9 tests. The open draft pull
 request is gate Verify. The independent Gate 10 review at
-`4ee5552` is Changes needed (finding 16 Open). Gate 12
-human merge stays with the owner. See [Review](#review).
+`02a1c5b` is Pass. Gate 12 human merge stays with the
+owner. See [Review](#review).
 
 ## Approvals
 
@@ -123,10 +123,13 @@ implementation did not review it. Follow
 - Code. Independent Gate 10 fresh-context review of Wave B
   at commit `4ee5552` (`origin/main...HEAD`) on
   2026-12-18. Verdict: Changes needed. 1 Blocker and 2
-  Nits. Findings 11-15 confirmed Fixed. Finding 16
-  (runtime secrets) fixed in a follow-up commit. Awaiting
-  a fresh-context Pass. See Findings, Gate 10 code review
-  (Wave B).
+  Nits. Findings 11-15 confirmed Fixed. Finding 16 was
+  Open; fixed in `02a1c5b`.
+- Code. Independent Gate 10 fresh-context review of Wave B
+  at commit `02a1c5b` (`origin/main...HEAD`) on
+  2026-12-18. Verdict: Pass. 0 Blockers, 0 Should-Fix,
+  4 Nits open (8, 10, 17, 18). Finding 16 confirmed Fixed.
+  See Findings, Gate 10 code review (Wave B).
 
 Checked with no finding: `git diff main -- SDD/design/` is
 empty; no `^`/`~` dependency ranges and no Tailwind;
@@ -249,10 +252,14 @@ security and correctness review of Wave B at commit
 (findings 11-14). A second independent fresh-context Gate
 10 review of `origin/main...HEAD` at commit `4ee5552` on
 2026-12-18 confirmed findings 11-15 Fixed and recorded
-finding 16 as a new Blocker. Verdict: Changes needed.
+finding 16 as a new Blocker. A third independent
+fresh-context Gate 10 review of `origin/main...HEAD` at
+commit `02a1c5b` on 2026-12-18 confirmed finding 16 Fixed
+and found no new Blocker or Should-Fix for
+`REQ-READ-008` or `REQ-XPOST-001`–`003`. Verdict: Pass.
 Follow [review](../../_shared/skills/review/SKILL.md).
 
-Checked with no finding at `4ee5552`: `git diff
+Checked with no finding at `02a1c5b`: `git diff
 origin/main -- SDD/design/` is empty; no invented design
 tokens and no `^`/`~` dependency ranges
 (`@codesandbox/sandpack-react` is exactly `2.20.0`); no
@@ -272,8 +279,11 @@ post-load scroll; Godbolt iframe is created only on
 activate; findings 11-14 fixes are present in `cms.js`
 and `preview-rows.ts`; CI e2e prebuilds `build:phase-b`
 and `sandbox.spec.ts` calls `closeAllConnections()`
-(finding 15); GitHub Actions `e2e` and `ci-pass` are green
-on that head.
+(finding 15); `secretsFromLocals` prefers
+`locals.runtime.env` then `process.env`, and
+`[platform].ts` calls `secretsFromLocals(context.locals)`
+(finding 16); Vitest Wave B distribute, preview, and
+sandbox suites pass on this head.
 
 | # | Severity | Finding | State |
 | --- | --- | --- | --- |
@@ -292,7 +302,7 @@ on that head.
 | 13 | Should-Fix | LinkedIn over-limit in `cms.js` uses companion-only `display` because `api` is false, while `preview-rows.ts` and Distribution count the payload with the appended canonical (`cms.js:207-209`, `preview-rows.ts:65-69`) | Fixed. Companion platforms use payload for over-limit. Confirmed at `4ee5552` (`cms.js:222-227`, `preview-rows.ts:68-73`) |
 | 14 | Should-Fix | Reddit preview checks title 300 only and never the body 10000 code-point limit from Distribution (`cms.js:76-83`, `preview-rows.ts:53-56`) | Fixed. Title 300 and body 10000 both trip over-limit. Confirmed at `4ee5552` (`cms.js:219-221`, `preview-rows.ts:66-73`) |
 | 15 | Should-Fix | CI `e2e` timed out after Sandpack keep-alive left `server.close()` hanging, and `build:phase-b` ran inside the 30s test | Fixed. `sandbox.spec.ts` closes connections; CI e2e runs `build:phase-b` before Playwright. Confirmed at `4ee5552`; CI `e2e` green |
-| 16 | Blocker | `POST /api/distribute/<platform>/` reads platform secrets only from `process.env` (`[platform].ts:10-27`, `:50`). On Cloudflare Pages the Worker env is `context.locals.runtime.env`, so configured `DEVTO_API_KEY`, Hashnode, X, and Bluesky secrets never enable the API path in production | Fixed. `secretsFromLocals` reads `locals.runtime.env` first, then `process.env` |
+| 16 | Blocker | `POST /api/distribute/<platform>/` reads platform secrets only from `process.env` (`[platform].ts:10-27`, `:50`). On Cloudflare Pages the Worker env is `context.locals.runtime.env`, so configured `DEVTO_API_KEY`, Hashnode, X, and Bluesky secrets never enable the API path in production | Fixed. Confirmed at `02a1c5b`: `secretsFromLocals` (`distribute.ts:69-87`) prefers `locals.runtime.env`, falls back to `process.env`; route uses `secretsFromLocals(context.locals)` (`[platform].ts:30`); Vitest covers prefer-runtime and process fallback |
 | 17 | Nit | `godboltUrl` builds `https://godbolt.org/#lang=...&source=...` (`sandbox.ts:62-64`). Compiler Explorer does not treat that hash as editor client state, so the Godbolt iframe may not show the fixture source | Open |
 | 18 | Nit | `PreviewDrawer` in `previews.tsx` is unused; the live drawer is `cms.js`. `previews.tsx:29-35` cannot disable an API button because `previewRows` rewrites over-limit API buttons to `Copy` | Open |
 
@@ -332,9 +342,9 @@ and Wave B requirement, including `REQ-READ-008` and
 47 tests on `desktop-chromium` and `iphone-webkit`
 (`iPhone 15`). `pnpm seo:check` passed 3 tests. `git diff`
 of `SDD/design/` is empty. Independent Gate 10 Wave B
-review at `4ee5552` confirmed findings 11-15 Fixed;
-finding 16 (Blocker) is Fixed via `secretsFromLocals`.
-GitHub Actions on `4ee5552` was green (`e2e`, `ci-pass`).
-The draft pull request awaits a fresh-context Pass.
+review at `02a1c5b` is Pass: findings 11-16 Fixed; Nits
+8, 10, 17, and 18 remain Open. Vitest on that head passed
+229 tests. GitHub Actions on `4ee5552` was green (`e2e`,
+`ci-pass`). The draft pull request is gate Verify.
 
 NEVER record a check as passed that did not run.
