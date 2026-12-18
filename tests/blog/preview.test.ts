@@ -32,7 +32,8 @@ describe("preview drawer", () => {
     }
     const cms = readRepoFile("apps/blog/public/cms.js");
     expect(cms).toContain('aria-label", "Previews"');
-    expect(cms).toContain("40");
+    expect(cms).toContain("Over the limit");
     expect(cms).toContain("/api/distribute/");
+    expect(cms).toContain("Intl.Segmenter");
   });
 });

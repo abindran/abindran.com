@@ -215,18 +215,36 @@ not edited. Open questions: none.
 | 15 | Nit | `REQ-SEO-003` omits A4, which limits Pagefind to `/search/` (`:1182`) | Fixed |
 | 16 | Nit | Production publish says it does not deploy, and does not name `Committed.` or forbid the release workflow and Wrangler (`:800-802`) | Fixed |
 
-### Findings, Gate 10 code review
+### Findings, Gate 10 code review (Wave A)
 
 Line numbers refer to `feature__002_blog_v1_wave_a` at
 commit `4b1c063` before the review fixes.
 
 | # | Severity | Finding | State |
 | --- | --- | --- | --- |
-| 1 | Should-fix | Spec names `apps/blog/src/scripts/views.ts` exporting the view-count parser, but the parser lived only inline in `ViewCount.astro` (`ViewCount.astro:10-34`, spec Analytics) | Fixed. Added `apps/blog/src/scripts/views.ts` with `viewCountLabel` and `applyViewCount`. `ViewCount.astro` imports it. `tests/blog/views.test.ts` asserts 200-only labels |
-| 2 | Should-fix | Successful publish did not delete the browser draft; `cms.js` omitted `abindran-cms-draft-index` and treated a localStorage failure as hard failure even when IndexedDB succeeded (`cms.js:111-122`, `:180-198`) | Fixed. `cms.js` maintains the draft index, clears both stores on successful Publish and Discard, and reports `Draft was not saved.` only when both stores reject |
-| 3 | Should-fix | Keystatic image fields had no Alt text field, against the CMS image contract (`keystatic.config.ts:27-31`) | Fixed. Added `imageAlt` with label `Alt text`, max length 200, and description `Add a description of the image.` Preview reads that field |
+| 1 | Should-Fix | Spec names `apps/blog/src/scripts/views.ts` exporting the view-count parser, but the parser lived only inline in `ViewCount.astro` (`ViewCount.astro:10-34`, spec Analytics) | Fixed. Added `apps/blog/src/scripts/views.ts` with `viewCountLabel` and `applyViewCount`. `ViewCount.astro` imports it. `tests/blog/views.test.ts` asserts 200-only labels |
+| 2 | Should-Fix | Successful publish did not delete the browser draft; `cms.js` omitted `abindran-cms-draft-index` and treated a localStorage failure as hard failure even when IndexedDB succeeded (`cms.js:111-122`, `:180-198`) | Fixed. `cms.js` maintains the draft index, clears both stores on successful Publish and Discard, and reports `Draft was not saved.` only when both stores reject |
+| 3 | Should-Fix | Keystatic image fields had no Alt text field, against the CMS image contract (`keystatic.config.ts:27-31`) | Fixed. Added `imageAlt` with label `Alt text`, max length 200, and description `Add a description of the image.` Preview reads that field |
 | 4 | Nit | `@keystatic/core@0.6.10` `fields.image` has no MIME or 2 MiB size validation API for PNG/JPEG/WEBP/GIF (`keystatic.config.ts:27-31`) | Open. Owner awareness. The pinned release cannot express those field errors without a custom control |
 | 5 | Nit | Optimistic Publish clears the draft on the same path as `Saved locally.` / `Committed.`, so a later Keystatic validation failure can drop a kept draft (`cms.js` publish) | Open. Same optimism as the success status text. Local e2e covers the successful path |
+
+### Findings, Gate 10 code review (Wave B)
+
+Fresh-context review of `feature__002_blog_v1_wave_b`.
+Initial pass found 1 Blocker, 5 Should-Fix, and 4 Nits.
+
+| # | Severity | Finding | State |
+| --- | --- | --- | --- |
+| 1 | Blocker | Live preview drawer lacked over-limit copy UI | Fixed. `cms.js` shows `Over the limit`, disables the API button, and keeps `Copy` enabled |
+| 2 | Should-Fix | CSRF cookie omitted `Secure` on HTTPS | Fixed. Sets `Secure` when `location.protocol` is `https:` |
+| 3 | Should-Fix | Bluesky counts used code points in the drawer | Fixed. Uses `Intl.Segmenter` graphemes |
+| 4 | Should-Fix | Distribute requests sent empty tags | Fixed. Reads Tags from the form |
+| 5 | Should-Fix | Chapter canonicals omitted the series segment | Fixed. Chapters send `series/slug` |
+| 6 | Should-Fix | Validation text still described Wave A-only traceability | Fixed in this section |
+| 7 | Nit | Dev.to test omitted outbound canonical assertion | Fixed |
+| 8 | Nit | Sandbox Playwright covers click only | Open |
+| 9 | Nit | Companion defaulted to 40 characters | Fixed. Starts empty |
+| 10 | Nit | Hashnode uses `redirect: "follow"` | Open |
 
 ## Validation
 
@@ -254,19 +272,17 @@ Each check is one of `local`, `CI`, `unavailable`, or `not applicable`.
 | Fresh-context Gate 10 code review | local |
 | GitHub Actions | CI |
 
-Gate 10 local re-verification exited `0` on 2026-12-18 with
-Node 22.24.0 and pnpm 10.34.10 after the Should-fix fixes.
-`pnpm test:coverage` is statements 97.43% (1102/1131),
-branches 90.43% (813/899), functions 98.93% (185/187), and
-lines 97.48% (1084/1112), from 217 tests in 39 files.
-`pnpm traceability` reports every active Wave A and harness
-requirement and does not report `REQ-READ-008` or
+Wave B local verification exited `0` on 2026-12-18 with
+Node 22.24.0 and pnpm 10.34.10. `pnpm test:coverage` is
+statements 97.43% (1102/1131), branches 90.43% (813/899),
+functions 98.93% (185/187), and lines 97.48% (1084/1112).
+`pnpm traceability` reports every active harness, Wave A,
+and Wave B requirement, including `REQ-READ-008` and
 `REQ-XPOST-001` through `REQ-XPOST-003`. `pnpm e2e` passed
-39 tests on `desktop-chromium` and `iphone-webkit`
+47 tests on `desktop-chromium` and `iphone-webkit`
 (`iPhone 15`). `pnpm seo:check` passed 3 tests. `git diff`
-of `SDD/design/` is empty. `pnpm format:check` skips `SDD/`
-through `.prettierignore`. The Gate 10 review verdict is
-Pass under Review. GitHub Actions on this branch has not
-been re-recorded after this push.
+of `SDD/design/` is empty. Gate 10 Wave B Blocker and
+Should-Fix items above are fixed. The draft pull request
+awaits a fresh-context Pass verdict.
 
 NEVER record a check as passed that did not run.

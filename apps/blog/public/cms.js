@@ -19,27 +19,50 @@
   const companionField = document.createElement("textarea");
   companionField.setAttribute("aria-label", "Companion");
   companionField.rows = 3;
-  companionField.value = "x".repeat(40);
+  companionField.value = "";
   const store = "drafts";
   let timer = 0;
   let applied = "";
 
   const PLATFORMS = [
-    { id: "devto", label: "Dev.to", button: "Cross-post", kind: "article" },
+    {
+      id: "devto",
+      label: "Dev.to",
+      button: "Cross-post",
+      kind: "title",
+      limit: 128,
+      api: true,
+    },
     {
       id: "hashnode",
       label: "Hashnode",
       button: "Cross-post",
-      kind: "article",
+      kind: "title",
+      limit: 150,
+      api: true,
     },
-    { id: "medium", label: "Medium", button: "Copy", kind: "article" },
-    { id: "x", label: "X", button: "Post", kind: "companion", limit: 280 },
+    {
+      id: "medium",
+      label: "Medium",
+      button: "Copy",
+      kind: "title",
+      api: false,
+    },
+    {
+      id: "x",
+      label: "X",
+      button: "Post",
+      kind: "companion",
+      limit: 280,
+      api: true,
+    },
     {
       id: "linkedin",
       label: "LinkedIn",
       button: "Copy",
       kind: "companion",
       limit: 3000,
+      api: false,
     },
     {
       id: "bluesky",
@@ -47,8 +70,17 @@
       button: "Post",
       kind: "companion",
       limit: 300,
+      graphemes: true,
+      api: true,
     },
-    { id: "reddit", label: "Reddit", button: "Copy", kind: "article" },
+    {
+      id: "reddit",
+      label: "Reddit",
+      button: "Copy",
+      kind: "title",
+      limit: 300,
+      api: false,
+    },
   ];
 
   function csrfToken() {
@@ -57,12 +89,62 @@
       .find((part) => part.startsWith("abindran_csrf="));
     if (match) return match.slice("abindran_csrf=".length);
     const token = crypto.randomUUID().replace(/-/g, "");
-    document.cookie = `abindran_csrf=${token}; path=/; SameSite=Strict`;
+    const secure = location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `abindran_csrf=${token}; path=/; SameSite=Strict${secure}`;
     return token;
   }
 
   function codePoints(text) {
     return Array.from(text).length;
+  }
+
+  function graphemes(text) {
+    if (typeof Intl !== "undefined" && Intl.Segmenter) {
+      return Array.from(
+        new Intl.Segmenter("en", { granularity: "grapheme" }).segment(text),
+      ).length;
+    }
+    return codePoints(text);
+  }
+
+  function companionWithCanonical(companion, canonical) {
+    return companion.includes(canonical)
+      ? companion
+      : `${companion}\n${canonical}`;
+  }
+
+  function slugValue(current) {
+    const title = current.Title ? current.Title.value : "";
+    return (
+      (current.Slug && current.Slug.value) ||
+      title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") ||
+      "entry"
+    );
+  }
+
+  function chapterSlug(current) {
+    const series = current.Series ? current.Series.value : "";
+    const leaf = slugValue(current);
+    if (series) return `${series}/${leaf}`;
+    return leaf;
+  }
+
+  function entrySlug(current) {
+    return collectionFor() === "chapters"
+      ? chapterSlug(current)
+      : slugValue(current);
+  }
+
+  function tagsFromForm(current) {
+    const raw = current.Tags ? current.Tags.value : "";
+    if (!raw) return [];
+    return String(raw)
+      .split(/[\s,]+/)
+      .map((tag) => tag.trim())
+      .filter(Boolean);
   }
 
   function canonicalFor(slug) {
@@ -97,14 +179,12 @@
   function paintPreviews() {
     const current = fields();
     const title = current.Title ? current.Title.value : "";
-    const slug =
-      (current.Slug && current.Slug.value) ||
-      title
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "") ||
-      "entry";
+    const slug = entrySlug(current);
     const canonical = canonicalFor(slug);
+    const payloadCompanion = companionWithCanonical(
+      companionField.value,
+      canonical,
+    );
     const heading = document.createElement("h2");
     heading.textContent = "Previews";
     const list = document.createElement("ul");
@@ -114,27 +194,53 @@
       const name = document.createElement("span");
       name.textContent = platform.label;
       const count = document.createElement("span");
-      let value = codePoints(title);
+      let display = codePoints(title);
+      let payload = display;
       if (platform.kind === "companion") {
-        value = codePoints(companionField.value);
+        display = platform.graphemes
+          ? graphemes(companionField.value)
+          : codePoints(companionField.value);
+        payload = platform.graphemes
+          ? graphemes(payloadCompanion)
+          : codePoints(payloadCompanion);
       }
+      const overLimit =
+        platform.limit !== undefined &&
+        (platform.api ? payload > platform.limit : display > platform.limit);
       count.textContent =
-        platform.id === "medium"
-          ? String(value)
-          : platform.limit
-            ? `${value}/${platform.limit}`
-            : String(value);
+        platform.id === "medium" || platform.limit === undefined
+          ? String(display)
+          : `${display}/${platform.limit}`;
       const url = document.createElement("span");
       wrapUrl(url, canonical);
-      const button = document.createElement("button");
-      button.type = "button";
-      button.textContent = platform.button;
+      const nodes = [name, count, url];
+      if (overLimit) {
+        const warn = document.createElement("span");
+        warn.textContent = "Over the limit";
+        nodes.push(warn);
+      }
+      const action = document.createElement("button");
+      action.type = "button";
+      action.textContent = platform.button;
       const result = document.createElement("span");
       result.dataset.result = platform.id;
-      button.addEventListener("click", () => {
-        void distribute(platform.id, result, button);
-      });
-      row.append(name, count, url, button, result);
+      if (overLimit && platform.api) {
+        action.disabled = true;
+        action.dataset.locked = "1";
+        const copy = document.createElement("button");
+        copy.type = "button";
+        copy.textContent = "Copy";
+        copy.addEventListener("click", () => {
+          void distribute(platform.id, result, copy);
+        });
+        nodes.push(action, copy, result);
+      } else {
+        action.addEventListener("click", () => {
+          void distribute(platform.id, result, action);
+        });
+        nodes.push(action, result);
+      }
+      row.append(...nodes);
       list.append(row);
     }
     previews.replaceChildren(heading, companionField, list);
@@ -142,7 +248,6 @@
 
   async function distribute(platform, result, button) {
     const current = fields();
-    const slug = current.Slug ? current.Slug.value : "";
     const title = current.Title ? current.Title.value : "";
     const token = csrfToken();
     button.disabled = true;
@@ -155,21 +260,24 @@
         },
         body: JSON.stringify({
           collection: collectionFor(),
-          slug:
-            slug ||
-            title
-              .toLowerCase()
-              .replace(/[^a-z0-9]+/g, "-")
-              .replace(/^-|-$/g, "") ||
-            "entry",
+          slug: entrySlug(current),
           title: title || "Untitled",
           markdown: bodyText(),
-          tags: [],
+          tags: tagsFromForm(current),
           companion: companionField.value,
         }),
       });
       const data = await response.json();
-      if (data.mode === "copy" || data.status === "copy") {
+      if (data.error === "over_limit") {
+        result.textContent = "Over the limit";
+        if (data.text) {
+          try {
+            await navigator.clipboard.writeText(data.text);
+          } catch {
+            void data;
+          }
+        }
+      } else if (data.mode === "copy" || data.status === "copy") {
         result.textContent = data.text || "copy";
         if (data.text) {
           try {
@@ -188,7 +296,7 @@
     } catch (error) {
       result.textContent = error && error.message ? error.message : "error";
     } finally {
-      button.disabled = false;
+      if (!button.dataset.locked) button.disabled = false;
     }
   }
 

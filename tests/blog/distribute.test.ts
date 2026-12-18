@@ -30,9 +30,11 @@ function request(cookie = "abindran_csrf=token", csrf = "token"): Request {
 describe("distribute", () => {
   test("[REQ-XPOST-002] Dev.to publishes with the rebuilt canonical and does not call Hashnode", async () => {
     const calls: string[] = [];
-    const fetchImpl: typeof fetch = async (input) => {
+    let outbound: unknown;
+    const fetchImpl: typeof fetch = async (input, init) => {
       const url = String(input);
       calls.push(url);
+      outbound = JSON.parse(String(init?.body ?? "{}"));
       return new Response(JSON.stringify({ url: "https://dev.to/a/b" }), {
         status: 201,
       });
@@ -54,6 +56,12 @@ describe("distribute", () => {
     });
     expect(calls).toEqual(["https://dev.to/api/articles"]);
     expect(calls.some((url) => url.includes("hashnode"))).toBe(false);
+    expect(outbound).toMatchObject({
+      article: {
+        canonical_url: "https://blog.abindran.com/posts/fixture-post/",
+        tags: ["linux", "systems", "extra", "more"],
+      },
+    });
   });
 
   test("[REQ-XPOST-002] missing Dev.to secret returns copy mode with no network call", async () => {
