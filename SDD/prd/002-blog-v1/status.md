@@ -10,23 +10,27 @@ File: `SDD/prd/002-blog-v1/status.md`.
 
 ## Phase
 
-Current phase: Spec
+Current phase: Plan
 
 The [PRD](prd.md) is `Approved`. The owner approved it at
 Gate 2 on 2026-12-18 with "Defaults, Approved 002 PRD".
-The [spec](spec.md) is `Draft`. The Gate 4 fresh-context
-spec review on 2026-12-18 gave the verdict Pass. See
-[Review](#review). The owner has not approved the spec.
-The next step is that Gate 4 approval.
+The [spec](spec.md) is `Approved`. The owner approved it at
+Gate 4 on 2026-12-18 with "Defaults, Approved 002". The
+Gate 4 fresh-context spec review on 2026-12-18 gave the
+verdict Pass. See [Review](#review). The [plan](plan.md) is
+`Draft`. Gate 6 fresh-context plan review has not run. The
+author of the plan does not review it. The next step is
+that review.
 
 ## Approvals
 
 | Date | Gate | Owner's words |
 | --- | --- | --- |
 | 2026-12-18 | PRD | "Defaults, Approved 002 PRD" |
-| pending | Spec | pending |
+| 2026-12-18 | Spec | "Defaults, Approved 002" |
+| pending | Plan | pending |
 
-The Spec row stays pending until the owner approves Gate 4.
+The Plan row stays pending until the owner approves Gate 6.
 The Gate 2 approval accepted all five recommended defaults
 in the PRD open questions:
 
@@ -40,6 +44,17 @@ in the PRD open questions:
 5. Mocks and fallbacks for Cloudflare D1, Resend, Giscus,
    and cross-posting APIs in dev and CI. Live secrets are
    connected before the production deploy.
+
+The Gate 4 approval accepted all four recommended defaults
+in the spec open questions:
+
+1. One-tap publish commits the entry to `main` and does
+   not deploy. The live site updates on the next release.
+2. `/keystatic/` runs on demand. Reader pages stay static.
+3. Each Series is one feed card, with the chapter count
+   and the latest update. Chapters are not feed rows.
+4. This pass does not install Tailwind. Structural CSS
+   only, until the owner supplies visual tokens.
 
 ## Review
 
@@ -61,13 +76,21 @@ Verdict: Pass. The Gate 4 fresh-context spec review of
 `SDD/prd/002-blog-v1/spec.md` at commit `f605d9e` on
 2026-12-18 found 1 Blocker, 8 Should-fix, and 10 Nits. The
 Blocker and the Should-fix findings are fixed. Seven Nits
-are fixed with them. Three Nits stay open. The owner has
-not approved the spec. Follow
+are fixed with them. Three Nits stay open. The owner
+approved the spec at Gate 4. Follow
 [review](../../_shared/skills/review/SKILL.md).
 
 - Spec. Gate 4 fresh-context review of commit `f605d9e` on
   2026-12-18. Verdict: Pass. 1 Blocker (fixed), 8
-  Should-fix (fixed), 10 Nits (7 fixed, 3 open).
+  Should-fix (fixed), 10 Nits (7 fixed, 3 open). The owner
+  approved the spec at Gate 4.
+
+### Plan
+
+Verdict: pending. Gate 6 fresh-context review of
+[plan](plan.md) has not run. The author of the plan does
+not review it. Follow
+[review](../../_shared/skills/review/SKILL.md).
 
 Gate 2 nits 3 and 4 hold. `REQ-READ-003`, `REQ-READ-007`,
 and `REQ-ANA-002` have failure scenarios. `REQ-SEO-003`
@@ -130,13 +153,14 @@ Each check is one of `local`, `CI`, `unavailable`, or `not applicable`.
 | `pnpm lint` | local |
 | Fresh-context Gate 2 PRD review | local |
 | Fresh-context Gate 4 spec review | local |
+| Fresh-context Gate 6 plan review | unavailable |
 | GitHub Actions | unavailable |
 
-All six local checks exited `0` on 2026-12-18 after the
-Gate 4 fixes, with Node 22.24.0 and pnpm 10.34.10.
+All six local checks exited `0` on 2026-12-18 for this
+plan draft, with Node 22.24.0 and pnpm 10.34.10.
 `pnpm format:check` skips `SDD/` through
 `.prettierignore`. `git diff` of `SDD/design/` is empty.
-GitHub Actions did not run. No pull request check has
-reported on this commit yet.
+GitHub Actions did not run. The Gate 6 plan review has
+not run.
 
 NEVER record a check as passed that did not run.

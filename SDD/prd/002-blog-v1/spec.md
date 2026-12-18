@@ -1,11 +1,12 @@
 ---
-status: Draft
+status: Approved
 ---
 
 # Spec: Blog v1
 
 This file is proposed behavior. It is not shipped behavior.
-It is `Draft`. The owner has not approved it. The Gate 4
+It is `Approved`. The owner approved it at Gate 4 on
+2026-12-18 with "Defaults, Approved 002". The Gate 4
 review verdict is in [status](status.md). The author of
 this file does not review it. It lives next to its PRD
 because the owner asked for the Gate 3 spec here, and on
@@ -58,6 +59,22 @@ is written to them.
    and the cross-posting APIs degrade to the fallbacks in
    this spec when their secrets or bindings are absent.
    Live secrets are an owner step before production deploy.
+
+The owner approved this spec at Gate 4 on 2026-12-18 with
+"Defaults, Approved 002". That approval accepts the four
+recommended defaults in [Open questions](#open-questions):
+
+1. **Publish target.** One-tap publish commits the entry
+   to `main` and does not deploy. The live site updates on
+   the next release.
+2. **Keystatic admin route.** `/keystatic/` runs on demand.
+   Reader pages stay static.
+3. **Series in the feed.** One Series card, with the
+   chapter count and the latest update. Chapters are not
+   feed rows.
+4. **Tailwind.** This pass does not install Tailwind.
+   Structural CSS only, until the owner supplies visual
+   tokens.
 
 Gate 2 review nits that this spec closes:
 
@@ -1860,7 +1877,9 @@ requirement active. Follow
 
 The agent lists these and does not work around them.
 
-- Approving this spec at Gate 4, and squash-merging.
+- Approving this spec at Gate 4. Done on 2026-12-18:
+  "Defaults, Approved 002". Squash-merge stays with the
+  owner.
 - Supplying visual tokens and the later visual-theme pass.
 - Creating the D1 database `abindran-blog` and the `DB`
   binding on the Pages project `abindran-blog`.
@@ -1876,7 +1895,8 @@ The agent lists these and does not work around them.
 - The intro bio and `sameAs` links in
   `packages/profile/profile.json`.
 - Naming the Tailwind major line, if [OQ-4](#oq-4) is
-  rejected.
+  rejected. Gate 4 accepted OQ-4, so this pass does not
+  install Tailwind.
 
 ## Out of scope
 
@@ -1897,9 +1917,9 @@ The agent lists these and does not work around them.
 
 ## Open questions
 
-Four items. Each states the default this spec is already
-written to. Reply with "defaults" to accept all four, or
-name the item to override.
+Closed at Gate 4 on 2026-12-18. The owner accepted the
+recommended default for all four with "Defaults, Approved
+002". The alternatives stay here as the record.
 
 ### OQ-1
 
