@@ -1,0 +1,35 @@
+---
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+---
+
+<span data-view-count hidden data-view-slug={slug}></span>
+<script is:inline>
+  (function () {
+    const node = document.querySelector("[data-view-count]");
+    if (!node) return;
+    const slug = node.getAttribute("data-view-slug");
+    if (!slug) return;
+    fetch("/api/views/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug: slug }),
+    })
+      .then(function (response) {
+        if (response.status !== 200) return null;
+        return response.json();
+      })
+      .then(function (body) {
+        if (!body || typeof body.count !== "number") return;
+        node.textContent =
+          body.count === 1 ? "1 view" : String(body.count) + " views";
+        node.hidden = false;
+      })
+      .catch(function () {
+        return undefined;
+      });
+  })();
+</script>

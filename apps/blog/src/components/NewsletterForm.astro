@@ -1,0 +1,43 @@
+---
+---
+
+<form method="post" action="/api/newsletter/subscribe/">
+  <label>
+    Email
+    <input name="email" type="email" autocomplete="email" />
+  </label>
+  <input name="company" hidden tabindex="-1" autocomplete="off" />
+  <button type="submit">Subscribe</button>
+  <p aria-live="polite" data-newsletter-status></p>
+</form>
+<script is:inline>
+  (function () {
+    const form = document.querySelector(
+      'form[action="/api/newsletter/subscribe/"]',
+    );
+    if (!form) return;
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const data = new FormData(form);
+      const status = form.querySelector("[data-newsletter-status]");
+      fetch("/api/newsletter/subscribe/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: String(data.get("email") ?? ""),
+          company: String(data.get("company") ?? ""),
+        }),
+      })
+        .then(async function (response) {
+          const body = await response.json();
+          if (status) status.textContent = String(body.message ?? "");
+        })
+        .catch(function () {
+          if (status) {
+            status.textContent =
+              "The signup could not be sent. Try again later.";
+          }
+        });
+    });
+  })();
+</script>

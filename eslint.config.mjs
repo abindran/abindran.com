@@ -14,6 +14,9 @@ export default defineConfig(
       "playwright-report/",
       "packages/design-tokens/generated/",
       "tests/fixtures/",
+      "apps/*/public/og/",
+      "apps/blog/public/cms-icon.png",
+      "apps/blog/src/generated/",
     ],
   },
   {

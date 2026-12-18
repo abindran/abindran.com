@@ -1,0 +1,10 @@
+img,
+svg,
+video,
+.diagram svg {
+  max-width: 100%;
+}
+
+.diagram {
+  overflow-x: auto;
+}

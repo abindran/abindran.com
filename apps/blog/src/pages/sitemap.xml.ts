@@ -1,4 +1,5 @@
 import type { APIRoute } from "astro";
+import { contentPaths, loadEntries } from "../lib/entries.ts";
 
 /**
  * Maps a page file from `import.meta.glob('./**\/*.astro')` to its page
@@ -40,6 +41,13 @@ export function pagePaths(files: readonly string[]): string[] {
   return [...paths].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
+function escapeXml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
 /**
  * Renders sitemap XML for page paths under a site origin.
  *
@@ -51,7 +59,7 @@ export function sitemapXml(site: URL, paths: readonly string[]): string {
   const urls = paths
     .map(
       (path) =>
-        `  <url>\n    <loc>${new URL(path, site).href}</loc>\n  </url>\n`,
+        `  <url>\n    <loc>${escapeXml(new URL(path, site).href)}</loc>\n  </url>\n`,
     )
     .join("");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}</urlset>\n`;
@@ -65,7 +73,10 @@ export const GET: APIRoute = ({ site }) => {
     throw new Error("sitemap.xml: site is not configured");
   }
   const files = Object.keys(import.meta.glob("./**/*.astro"));
-  return new Response(sitemapXml(site, pagePaths(files)), {
+  const paths = [
+    ...new Set([...pagePaths(files), ...contentPaths(loadEntries())]),
+  ].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  return new Response(sitemapXml(site, paths), {
     headers: { "Content-Type": "application/xml; charset=utf-8" },
   });
 };

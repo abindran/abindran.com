@@ -1,12 +1,15 @@
 ---
 import "@abindran/design-tokens/tokens.css";
+import JsonLd from "../../../blog/src/components/JsonLd.astro";
+import { ogImageUrl } from "../../../blog/src/lib/seo.ts";
 
 interface Props {
   title: string;
   description: string;
+  jsonLd: unknown;
 }
 
-const { title, description } = Astro.props;
+const { title, description, jsonLd } = Astro.props;
 const pathname = Astro.url.pathname.replace(/index\.html$/, "");
 const lastSegment = pathname.split("/").pop() ?? "";
 const pagePath =
@@ -14,6 +17,7 @@ const pagePath =
     ? pathname
     : `${pathname}/`;
 const canonical = new URL(pagePath, Astro.site).href;
+const image = ogImageUrl("https://abindran.com", pagePath);
 ---
 
 <!doctype html>
@@ -24,6 +28,22 @@ const canonical = new URL(pagePath, Astro.site).href;
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="blog.abindran.com"
+      href="https://blog.abindran.com/rss.xml"
+    />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <JsonLd data={jsonLd} />
   </head>
   <body>
     <slot />

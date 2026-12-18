@@ -30,6 +30,12 @@ export const SITES = {
     port: 4812,
     origin: "https://seo-fixture.test",
   },
+  blogFixtures: {
+    name: "blogFixtures",
+    root: "tests/fixtures/blog-dist",
+    port: 4813,
+    origin: "https://blog.abindran.com",
+  },
 } as const satisfies Record<string, ServedSite>;
 
 /**

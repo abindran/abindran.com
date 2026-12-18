@@ -1,0 +1,27 @@
+---
+import { loadProfile } from "@abindran/profile";
+import { loadEntries, tagCounts } from "../../lib/entries.ts";
+import { PAGE_META, homeGraph } from "../../lib/seo.ts";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const tags = tagCounts(loadEntries());
+---
+
+<BaseLayout
+  title={PAGE_META.tags.title}
+  description={PAGE_META.tags.description}
+  jsonLd={homeGraph(
+    loadProfile(),
+    "https://blog.abindran.com",
+    "blog.abindran.com",
+  )}
+>
+  <ul>
+    {tags.map((tag) => (
+      <li>
+        <a href={`/tags/${tag.tag}/`}>{tag.tag}</a>
+        <span>{tag.count}</span>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>

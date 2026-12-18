@@ -1,6 +1,14 @@
+import { fileURLToPath } from "node:url";
 import { configDefaults, defineConfig } from "vitest/config";
 
 export default defineConfig({
+  resolve: {
+    alias: {
+      "@abindran/profile": fileURLToPath(
+        new URL("./packages/profile/src/index.ts", import.meta.url),
+      ),
+    },
+  },
   test: {
     include: ["tests/**/*.test.ts"],
     exclude: [...configDefaults.exclude, "tests/fixtures/**"],

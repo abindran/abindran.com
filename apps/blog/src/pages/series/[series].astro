@@ -1,0 +1,49 @@
+---
+import { chaptersOf, loadEntries, publishedSeries } from "../../lib/entries.ts";
+import { ogImageUrl, pageGraph } from "../../lib/seo.ts";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+export function getStaticPaths() {
+  const entries = loadEntries();
+  return publishedSeries(entries).map((series) => ({
+    params: { series: series.slug },
+    props: { slug: series.slug },
+  }));
+}
+
+const { slug } = Astro.props;
+const entries = loadEntries();
+const series = entries.find(
+  (entry) => entry.kind === "series" && entry.slug === slug,
+);
+const chapters = chaptersOf(entries, slug);
+if (series === undefined) {
+  throw new Error(`blog: series/${slug}: missing series`);
+}
+const path = `/series/${slug}/`;
+---
+
+<BaseLayout
+  title={series.title}
+  description={series.description}
+  jsonLd={pageGraph(series, ogImageUrl("https://blog.abindran.com", path))}
+>
+  <article>
+    <p>Series</p>
+    <p>{series.description}</p>
+    <p>
+      <time datetime={series.publishedAt}>{series.publishedAt}</time>
+      {series.updatedAt !== null && series.updatedAt !== series.publishedAt ? (
+        <time datetime={series.updatedAt}>{series.updatedAt}</time>
+      ) : null}
+    </p>
+    <p>{chapters.length} chapters</p>
+    <ol>
+      {chapters.map((chapter) => (
+        <li>
+          <a href={`/series/${slug}/${chapter.slug}/`}>{chapter.title}</a>
+        </li>
+      ))}
+    </ol>
+  </article>
+</BaseLayout>

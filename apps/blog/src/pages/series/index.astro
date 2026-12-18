@@ -1,0 +1,30 @@
+---
+import { feedCards, loadEntries } from "../../lib/entries.ts";
+import { PAGE_META, homeGraph } from "../../lib/seo.ts";
+import { loadProfile } from "@abindran/profile";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const cards = feedCards(loadEntries()).filter((card) => card.kind === "series");
+---
+
+<BaseLayout
+  title={PAGE_META.series.title}
+  description={PAGE_META.series.description}
+  jsonLd={homeGraph(
+    loadProfile(),
+    "https://blog.abindran.com",
+    "blog.abindran.com",
+  )}
+>
+  <ul>
+    {cards.map((card) => (
+      <li>
+        <p>Series</p>
+        <a href={card.path}>{card.title}</a>
+        <time datetime={card.date}>{card.date}</time>
+        <p>{card.description}</p>
+        <p>{card.chapters} chapters</p>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>

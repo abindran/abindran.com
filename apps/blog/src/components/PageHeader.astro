@@ -1,0 +1,44 @@
+---
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<header>
+  <h1>{title}</h1>
+  <button type="button" data-theme-toggle>
+    Use light mode
+  </button>
+  <a href="/search/">Search</a>
+</header>
+<script is:inline>
+  (function () {
+    const button = document.querySelector("[data-theme-toggle]");
+    if (!button) return;
+    function active() {
+      const stored = document.documentElement.dataset.theme;
+      if (stored === "light" || stored === "dark") return stored;
+      return window.matchMedia("(prefers-color-scheme: dark)").matches
+        ? "dark"
+        : "light";
+    }
+    function paint() {
+      button.textContent =
+        active() === "dark" ? "Use light mode" : "Use dark mode";
+    }
+    paint();
+    button.addEventListener("click", function () {
+      const next = active() === "dark" ? "light" : "dark";
+      document.documentElement.dataset.theme = next;
+      try {
+        localStorage.setItem("theme", next);
+      } catch (error) {
+        void error;
+      }
+      paint();
+      document.dispatchEvent(new CustomEvent("themechange", { detail: next }));
+    });
+  })();
+</script>

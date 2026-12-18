@@ -1,5 +1,5 @@
 ---
-status: Draft
+status: Approved
 ---
 
 # Status
@@ -10,7 +10,7 @@ File: `SDD/prd/002-blog-v1/status.md`.
 
 ## Phase
 
-Current phase: Review the plan
+Current phase: Review the code
 
 The [PRD](prd.md) is `Approved`. The owner approved it at
 Gate 2 on 2026-12-18 with "Defaults, Approved 002 PRD".
@@ -18,10 +18,11 @@ The [spec](spec.md) is `Approved`. The owner approved it at
 Gate 4 on 2026-12-18 with "Defaults, Approved 002". The
 Gate 4 fresh-context spec review on 2026-12-18 gave the
 verdict Pass. See [Review](#review). The [plan](plan.md) is
-`Ready`. The Gate 6 fresh-context plan review on
-2026-12-18 gave the verdict Pass. The owner has not
-approved Gate 6. The next step is that approval, then
-Gate 7 (Tasks). `tasks.md` is not written.
+`Approved`. The owner approved Gate 6 on 2026-12-18 by
+merging PR #7. Wave A implementation and the local Gate 11
+checks are done. Gate 10 code review is pending a
+fresh-context reviewer. This file does not record that
+verdict.
 
 ## Approvals
 
@@ -29,9 +30,9 @@ Gate 7 (Tasks). `tasks.md` is not written.
 | --- | --- | --- |
 | 2026-12-18 | PRD | "Defaults, Approved 002 PRD" |
 | 2026-12-18 | Spec | "Defaults, Approved 002" |
-| pending | Plan | pending |
+| 2026-12-18 | Plan | "Merged PR #7" |
 
-The Plan row stays pending until the owner approves Gate 6.
+The Plan row records the Gate 6 approval.
 The Gate 2 approval accepted all five recommended defaults
 in the PRD open questions:
 
@@ -91,15 +92,20 @@ approved the spec at Gate 4. Follow
 Verdict: Pass. The Gate 6 fresh-context plan review of
 [plan](plan.md) at commit `2d9e057` on 2026-12-18 found
 1 Blocker, 10 Should-fix, and 5 Nits. All of them are
-fixed in this revision. The plan stays `Ready` until the
-owner approves Gate 6. The author of the plan did not
-review it. Follow
+fixed in this revision. The owner approved the plan at
+Gate 6. The author of the plan did not review it. Follow
 [review](../../_shared/skills/review/SKILL.md).
 
 - Plan. Gate 6 fresh-context review of commit `2d9e057`
   on 2026-12-18. Verdict: Pass. 1 Blocker (fixed), 10
-  Should-fix (fixed), 5 Nits (fixed). The owner has not
-  approved the plan.
+  Should-fix (fixed), 5 Nits (fixed). The owner approved
+  the plan at Gate 6 with "Merged PR #7".
+
+### Code
+
+Verdict: pending. A fresh-context reviewer has not
+reviewed the Wave A implementation. The author of this
+change does not record a Gate 10 verdict.
 
 Gate 2 nits 3 and 4 hold. `REQ-READ-003`, `REQ-READ-007`,
 and `REQ-ANA-002` have failure scenarios. `REQ-SEO-003`
@@ -190,24 +196,39 @@ Each check is one of `local`, `CI`, `unavailable`, or `not applicable`.
 
 | Check | Record |
 | --- | --- |
-| `pnpm traceability` | local |
+| `pnpm install --frozen-lockfile` | local |
+| `pnpm tokens:check` | local |
+| `pnpm typecheck` | local |
+| `pnpm lint` | local |
+| `pnpm format:check` | local |
+| `pnpm lint:styles` | local |
+| `pnpm lint:design-values` | local |
 | `pnpm design:lint` | local |
 | `pnpm design:drift` | local |
-| `pnpm tokens:check` | local |
-| `pnpm format:check` | local |
-| `pnpm lint` | local |
+| `pnpm build` | local |
+| `pnpm test:coverage` | local |
+| `pnpm traceability` | local |
+| `pnpm e2e` | local |
+| `pnpm seo:check` | local |
 | Fresh-context Gate 2 PRD review | local |
 | Fresh-context Gate 4 spec review | local |
 | Fresh-context Gate 6 plan review | local |
+| Fresh-context Gate 10 code review | pending |
 | GitHub Actions | CI |
 
-All six local checks exited `0` on 2026-12-18 for the
-Gate 6 revision, with Node 22.24.0 and pnpm 10.34.10.
-`pnpm format:check` skips `SDD/` through
-`.prettierignore`. `git diff` of `SDD/design/` is empty.
-The Gate 6 review of `2d9e057` is recorded under Review.
-The fixes are in this revision. GitHub Actions on commit
-`6d5fd8a` passed `static`, `unit`, `build`, `e2e`, `seo`,
-`traceability`, and `ci-pass`.
+Gate 11 local checks exited `0` on 2026-12-18 with Node
+22.24.0 and pnpm 10.34.10. `pnpm test:coverage` is
+statements 97.43% (1102/1131), branches 90.43% (813/899),
+functions 98.93% (185/187), and lines 97.48% (1084/1112),
+from 217 tests in 39 files. `pnpm traceability` reports
+every active Wave A and harness requirement and does not
+report `REQ-READ-008` or `REQ-XPOST-001` through
+`REQ-XPOST-003`. `pnpm e2e` passed 39 tests on
+`desktop-chromium` and `iphone-webkit` (`iPhone 15`).
+`pnpm seo:check` passed 3 tests. `git diff` of
+`SDD/design/` is empty. `pnpm format:check` skips `SDD/`
+through `.prettierignore`. The Gate 6 review of `2d9e057`
+is recorded under Review. GitHub Actions on this branch
+has not run yet.
 
 NEVER record a check as passed that did not run.

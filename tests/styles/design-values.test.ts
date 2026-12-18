@@ -9,7 +9,12 @@ import {
   scan,
   scanText,
 } from "../../scripts/design/check-values.ts";
-import { captureOutput, useTempDirs } from "../helpers.ts";
+import {
+  captureOutput,
+  readRepoFile,
+  readRepoJson,
+  useTempDirs,
+} from "../helpers.ts";
 
 function reasons(file: string, text: string): string[] {
   return scanText(file, text).map((finding) => finding.reason);
@@ -228,5 +233,15 @@ describe("lint:design-values", () => {
 
   test("[REQ-HAR-003] the repository apps pass the scan", () => {
     expect(scan(process.cwd())).toEqual([]);
+  });
+
+  test("[REQ-DES-001] the OG generator source has no color literal while color tokens are empty", () => {
+    const source = readRepoFile("scripts/og/generate.ts");
+    expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(source).not.toMatch(/rgb\(|hsl\(/);
+    const tokens = readRepoJson<{ color: Record<string, string> }>(
+      "SDD/design/tokens/tokens.json",
+    );
+    expect(tokens.color).toEqual({});
   });
 });

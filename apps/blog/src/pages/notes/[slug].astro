@@ -1,0 +1,56 @@
+---
+import { getCollection, render } from "astro:content";
+import Comments from "../../components/Comments.astro";
+import Entry from "../../components/Entry.astro";
+import NewsletterForm from "../../components/NewsletterForm.astro";
+import ViewCount from "../../components/ViewCount.astro";
+import { loadEntries, type ContentEntry } from "../../lib/entries.ts";
+import { ogImageUrl, pageGraph } from "../../lib/seo.ts";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+export async function getStaticPaths() {
+  const notes = await getCollection("notes", ({ data }) => data.draft !== true);
+  return notes.map((note) => ({ params: { slug: note.id }, props: { note } }));
+}
+
+const { note } = Astro.props;
+const { Content } = await render(note);
+const body =
+  loadEntries().find((entry) => entry.kind === "note" && entry.slug === note.id)
+    ?.body ?? "";
+const entry: ContentEntry = {
+  kind: "note",
+  file: "",
+  slug: note.id,
+  series: null,
+  title: note.data.title,
+  description: note.data.description,
+  publishedAt: note.data.publishedAt,
+  updatedAt: note.data.updatedAt ?? null,
+  tags: note.data.tags,
+  draft: false,
+  order: null,
+  body,
+};
+const path = `/notes/${note.id}/`;
+---
+
+<BaseLayout
+  title={entry.title}
+  description={entry.description}
+  ogType="article"
+  jsonLd={pageGraph(entry, ogImageUrl("https://blog.abindran.com", path))}
+>
+  <Entry
+    badge="Note"
+    publishedAt={entry.publishedAt}
+    updatedAt={entry.updatedAt}
+    body={body}
+    tags={entry.tags}
+  >
+    <ViewCount slot="views" slug={`notes/${note.id}`} />
+    <Content />
+  </Entry>
+  <Comments />
+  <NewsletterForm />
+</BaseLayout>

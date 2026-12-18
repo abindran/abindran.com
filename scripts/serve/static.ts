@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import type { IncomingMessage, Server, ServerResponse } from "node:http";
-import { extname, join, resolve, sep } from "node:path";
+import { basename, extname, join, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 
 /**
@@ -27,6 +27,9 @@ export const CONTENT_TYPES: Readonly<Record<string, string>> = {
  * @returns The content type, or `application/octet-stream` for an unknown extension.
  */
 export function contentType(file: string): string {
+  if (basename(file) === "rss.xml") {
+    return "application/rss+xml; charset=utf-8";
+  }
   return (
     CONTENT_TYPES[extname(file).toLowerCase()] ?? "application/octet-stream"
   );

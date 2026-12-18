@@ -1,6 +1,10 @@
 node_modules/
 apps/*/dist/
 apps/*/.astro/
+apps/*/public/og/
+apps/blog/public/cms-icon.png
+apps/blog/src/generated/
 coverage/
 test-results/
 playwright-report/
+tests/fixtures/blog-dist/
