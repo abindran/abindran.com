@@ -16,3 +16,8 @@
   and publish from an iPhone. The CMS workflow is responsive,
   mobile Safari and PWA-friendly, with touch-friendly editing,
   draft persistence, and one-tap publish from iOS.
+- That authoring workflow also works from a laptop or
+  desktop, with the same drafts, previews, and one-tap
+  publish.
+- SEO is non-negotiable. CI fails a page that breaks the SEO
+  rules in the tech stack.

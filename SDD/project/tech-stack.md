@@ -4,6 +4,16 @@ Versions are not pinned in this file yet. When the owner
 names a version, it is exact. NEVER use `^` or `~`.
 NEVER name a tool here that the owner has not approved.
 Feature 001 reads this file and does not invent pins.
+The owner named major lines on 2026-12-18. Exact versions
+are still not named. Each one is resolved at implementation
+from the lockfile as an exact version, and the owner reviews
+it in that pull request.
+
+## Runtime and package manager
+
+- MUST use pnpm.
+- MUST use Node 22 LTS.
+- The lockfile is `pnpm-lock.yaml`.
 
 ## Workspace
 
@@ -13,17 +23,19 @@ Feature 001 reads this file and does not invent pins.
 - `apps/main` MUST show a Blog link in navigation to
   `https://blog.abindran.com`.
 - `apps/blog` is the site at `blog.abindran.com`.
-- The framework for `apps/main` is an owner pin. It is not
-  named yet. Feature 001 still MUST create `apps/main` and
-  the Blog link.
+- `apps/main` MUST use Astro 5 with `output: 'static'`.
 - MUST commit the lockfile.
 - CI MUST install from that lockfile without updating it.
+  With pnpm that is `pnpm install --frozen-lockfile`.
 
 ## Blog
 
 `apps/blog` uses this stack.
 
 - MUST use Astro as a hybrid SSG.
+- MUST use Astro 5, static by default (`output: 'static'`),
+  with the Cloudflare adapter `@astrojs/cloudflare`. Only a
+  route that runs on a request opts out of prerendering.
 - MUST host on Cloudflare Pages.
 - Routes that run on a request MUST use Cloudflare Pages
   Functions or Workers.
@@ -39,7 +51,12 @@ Feature 001 reads this file and does not invent pins.
 - MUST use Giscus, backed by GitHub Discussions, for
   comments.
 - Interactive code sandboxes MUST be able to use Sandpack or
-  Godbolt. Which one a surface uses is a later spec.
+  Godbolt.
+- A JavaScript, TypeScript, React, HTML, or CSS sandbox MUST
+  use Sandpack.
+- A C, C++, Rust, or Linux snippet sandbox MUST use Godbolt
+  (Compiler Explorer).
+- The blog feature implements sandboxes. Feature 001 does not.
 
 ## Content
 
@@ -63,6 +80,9 @@ requirement in its PRD. The owner decides at Gate 1 whether
 001 implements that workflow or only the Playwright viewport
 that will verify it. The CMS and the harness MUST stay
 compatible with the platforms below.
+The owner decided on 2026-12-18: feature `002-blog-v1`
+implements the CMS workflow and the connectors. Feature 001
+keeps only the Playwright viewports that verify it.
 
 - A cross-post MUST publish the full article.
 - `canonical_url` MUST be the article URL on
@@ -74,7 +94,10 @@ compatible with the platforms below.
 ## Authoring
 
 - The author MUST be able to write content, preview it across
-  platforms, and publish from an iPhone.
+  platforms, and publish from a laptop or desktop and from an
+  iPhone.
+- Draft persistence, per-platform previews, and one-tap
+  publish MUST work on both laptop or desktop and iPhone.
 - The CMS workflow MUST be responsive, mobile Safari, and
   PWA-friendly.
 - Editing MUST be touch-friendly.
@@ -93,6 +116,25 @@ compatible with the platforms below.
   `font-family`, and `z-index`.
 - CI MUST run `@google/design.md lint` on
   `SDD/design/DESIGN.md`.
+- CI MUST fail when `SDD/design/DESIGN.md` and
+  `SDD/design/tokens/tokens.json` disagree. Empty token
+  objects stay valid until the owner supplies values.
+
+## SEO
+
+SEO is non-negotiable.
+
+- Every page MUST have exactly one non-empty `<title>`, one
+  non-empty `<meta name="description">`, and one
+  `<link rel="canonical">`.
+- A title or description MUST NOT repeat on two pages of the
+  same site.
+- Each site MUST serve a valid `sitemap.xml` and a valid
+  `robots.txt`.
+- An internal link MUST NOT be broken.
+- CI MUST fail on a missing or duplicate title or
+  description, a missing canonical, an invalid `sitemap.xml`
+  or `robots.txt`, or a broken internal link.
 
 ## Tests
 
@@ -111,12 +153,19 @@ This section is the only home for the `tests/` and
 - Playwright MUST include a mobile Safari / iOS viewport
   project. Use WebKit with an iPhone viewport. That project
   is how the harness covers the iPhone authoring workflow.
+- Playwright MUST also include a desktop project.
+- WebKit at an iPhone viewport is enough for CI. There is no
+  physical iOS device lab.
 
 ## Checks
 
 - MUST typecheck with TypeScript.
 - Lint MUST fail on any warning.
 - The build MUST produce `apps/main` and `apps/blog`.
+- A traceability check MUST fail on an untested requirement
+  ID or an orphan test. Follow
+  [traceability](../_shared/traceability.md).
+- A pre-commit hook MUST run lint and the format check.
 
 ## CI and host
 
@@ -124,6 +173,12 @@ This section is the only home for the `tests/` and
   typecheck, lint, Stylelint, `@google/design.md lint`,
   the token codegen check, Vitest, Playwright (including
   the iOS viewport and screenshot capture), and the build.
+- That run MUST also include the SEO check, the design drift
+  check, and the traceability check.
+- Deploys MUST use Wrangler to Cloudflare Pages from the
+  release workflow in [git](../_shared/skills/git/SKILL.md).
+  Deploys stay off until the owner connects the Cloudflare
+  secrets.
 - `apps/main` is served at `abindran.com` on Cloudflare Pages.
 - `apps/blog` is served at `blog.abindran.com` on Cloudflare
   Pages.
