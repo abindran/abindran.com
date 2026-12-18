@@ -41,7 +41,9 @@ describe("preview drawer", () => {
     expect(cms).toContain('platform.kind === "companion"');
     expect(cms).toContain("clearPlatformResults");
     expect(cms).toContain("syncResultsScope");
+    expect(cms).toContain("bumpResultsGeneration");
     expect(cms).toContain("resultStillCurrent");
+    expect(cms).toContain("requestGeneration");
     expect(cms).toContain('companionField.value = ""');
   });
 

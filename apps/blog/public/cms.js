@@ -23,6 +23,7 @@
   const store = "drafts";
   let platformResults = {};
   let resultsForId = location.pathname.replace(/\/+$/, "") || location.pathname;
+  let resultsGeneration = 0;
   let timer = 0;
   let previewTimer = 0;
   let applied = "";
@@ -192,12 +193,17 @@
     platformResults = {};
   }
 
+  function bumpResultsGeneration() {
+    resultsGeneration += 1;
+    clearPlatformResults();
+  }
+
   function syncResultsScope() {
     const id = draftId();
     if (id === resultsForId) return;
     resultsForId = id;
-    clearPlatformResults();
     companionField.value = "";
+    bumpResultsGeneration();
   }
 
   function paintPreviews() {
@@ -283,12 +289,16 @@
     previews.replaceChildren(heading, companionField, list);
   }
 
-  function resultStillCurrent(requestId) {
-    return requestId === resultsForId && draftId() === requestId;
+  function resultStillCurrent(requestId, requestGeneration) {
+    return (
+      requestId === resultsForId &&
+      draftId() === requestId &&
+      requestGeneration === resultsGeneration
+    );
   }
 
-  function showResult(platform, text, requestId) {
-    if (!resultStillCurrent(requestId)) return;
+  function showResult(platform, text, requestId, requestGeneration) {
+    if (!resultStillCurrent(requestId, requestGeneration)) return;
     platformResults[platform] = text;
     const node = previews.querySelector(`[data-result="${platform}"]`);
     if (node) node.textContent = text;
@@ -296,6 +306,7 @@
 
   async function distribute(platform, button) {
     const requestId = draftId();
+    const requestGeneration = resultsGeneration;
     const current = fields();
     const title = current.Title ? current.Title.value : "";
     const token = csrfToken();
@@ -317,11 +328,11 @@
           companion: companionField.value,
         }),
       });
-      if (!resultStillCurrent(requestId)) return;
+      if (!resultStillCurrent(requestId, requestGeneration)) return;
       const data = await response.json();
-      if (!resultStillCurrent(requestId)) return;
+      if (!resultStillCurrent(requestId, requestGeneration)) return;
       if (data.error === "over_limit") {
-        showResult(platform, "Over the limit", requestId);
+        showResult(platform, "Over the limit", requestId, requestGeneration);
         if (data.text) {
           try {
             await navigator.clipboard.writeText(data.text);
@@ -330,7 +341,7 @@
           }
         }
       } else if (data.mode === "copy" || data.status === "copy") {
-        showResult(platform, data.text || "copy", requestId);
+        showResult(platform, data.text || "copy", requestId, requestGeneration);
         if (data.text) {
           try {
             await navigator.clipboard.writeText(data.text);
@@ -339,20 +350,39 @@
           }
         }
       } else if (data.status === "published") {
-        showResult(platform, data.url || "published", requestId);
+        showResult(
+          platform,
+          data.url || "published",
+          requestId,
+          requestGeneration,
+        );
       } else if (data.status === "fallback") {
-        showResult(platform, data.text || data.error || "fallback", requestId);
+        showResult(
+          platform,
+          data.text || data.error || "fallback",
+          requestId,
+          requestGeneration,
+        );
       } else {
-        showResult(platform, data.error || String(response.status), requestId);
+        showResult(
+          platform,
+          data.error || String(response.status),
+          requestId,
+          requestGeneration,
+        );
       }
     } catch (error) {
       showResult(
         platform,
         error && error.message ? error.message : "error",
         requestId,
+        requestGeneration,
       );
     } finally {
-      if (resultStillCurrent(requestId) && !button.dataset.locked) {
+      if (
+        resultStillCurrent(requestId, requestGeneration) &&
+        !button.dataset.locked
+      ) {
         button.disabled = false;
       }
     }
@@ -600,8 +630,8 @@
     if (node) node.textContent = "";
     for (const control of Object.values(fields())) control.value = "";
     companionField.value = "";
-    clearPlatformResults();
     resultsForId = id;
+    bumpResultsGeneration();
     sessionStorage.removeItem("abindran-cms-status");
     status.textContent = "";
     paintPreview();
