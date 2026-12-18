@@ -270,6 +270,7 @@ Godbolt iframe is created only on activate.
 | 12 | Blocker | `chapterSlug` always prepends `Series` to the slug; with Keystatic `chapters/**` the slug is already `series/leaf`, so the canonical becomes `series/series/leaf` (`cms.js:128-133`) | Open |
 | 13 | Should-Fix | LinkedIn over-limit in `cms.js` uses companion-only `display` because `api` is false, while `preview-rows.ts` and Distribution count the payload with the appended canonical (`cms.js:207-209`, `preview-rows.ts:65-69`) | Open |
 | 14 | Should-Fix | Reddit preview checks title 300 only and never the body 10000 code-point limit from Distribution (`cms.js:76-83`, `preview-rows.ts:53-56`) | Open |
+| 15 | Should-Fix | CI `e2e` timed out after Sandpack keep-alive left `server.close()` hanging, and `build:phase-b` ran inside the 30s test | Fixed. `sandbox.spec.ts` closes connections; CI e2e runs `build:phase-b` before Playwright |
 
 ## Validation
 

@@ -45,13 +45,17 @@ async function serve(port: number): Promise<() => Promise<void>> {
       res.end("missing");
       return;
     }
-    res.writeHead(200, { "content-type": contentType(file) });
+    res.writeHead(200, {
+      "content-type": contentType(file),
+      connection: "close",
+    });
     res.end(readFileSync(file));
   });
   await new Promise<void>((resolve) => {
     server.listen(port, "127.0.0.1", resolve);
   });
   return async () => {
+    server.closeAllConnections();
     await new Promise<void>((resolve, reject) => {
       server.close((error) => (error ? reject(error) : resolve()));
     });
@@ -62,30 +66,40 @@ test(
   "sandboxes stay unloaded until click or a later scroll",
   { tag: "@REQ-READ-008" },
   async ({ page }, testInfo) => {
+    testInfo.setTimeout(120_000);
     await ensureBuild();
     const port = testInfo.project.name === "iphone-webkit" ? 4816 : 4815;
     const stop = await serve(port);
-    const hits: string[] = [];
-    page.on("request", (request) => {
-      hits.push(request.url());
-    });
-    await page.goto(`http://127.0.0.1:${String(port)}/posts/sandbox-post/`);
-    await page.waitForLoadState("load");
-    await expect(
-      page.getByRole("button", { name: "Load sandbox" }),
-    ).toHaveCount(2);
-    expect(hits.some((url) => /sandpack|godbolt/i.test(url))).toBe(false);
-    const html = await page.content();
-    expect(html.toLowerCase()).not.toContain("sandpack");
-    expect(html.toLowerCase()).not.toContain("godbolt");
-    expect(html).not.toMatch(/<iframe/i);
-    await page.getByRole("button", { name: "Load sandbox" }).first().click();
-    await expect
-      .poll(() => hits.some((url) => /sandpack/i.test(url)))
-      .toBe(true);
-    const path = testInfo.outputPath("sandbox.png");
-    await page.screenshot({ fullPage: true, path });
-    await testInfo.attach("sandbox", { path, contentType: "image/png" });
-    await stop();
+    try {
+      const hits: string[] = [];
+      page.on("request", (request) => {
+        hits.push(request.url());
+      });
+      await page.goto(`http://127.0.0.1:${String(port)}/posts/sandbox-post/`);
+      await page.waitForLoadState("load");
+      await expect(
+        page.getByRole("button", { name: "Load sandbox" }),
+      ).toHaveCount(2);
+      expect(hits.some((url) => /sandpack|godbolt/i.test(url))).toBe(false);
+      const html = await page.content();
+      expect(html.toLowerCase()).not.toContain("sandpack");
+      expect(html.toLowerCase()).not.toContain("godbolt");
+      expect(html).not.toMatch(/<iframe/i);
+      const host = page.locator("[data-sandbox]").first();
+      await host.getByRole("button", { name: "Load sandbox" }).click();
+      await expect
+        .poll(
+          () =>
+            hits.some((url) => /sandpack|codesandbox\.io/i.test(url)),
+          { timeout: 60_000 },
+        )
+        .toBe(true);
+      await expect(host).toHaveAttribute("data-loaded", "1");
+      const path = testInfo.outputPath("sandbox.png");
+      await page.screenshot({ fullPage: true, path });
+      await testInfo.attach("sandbox", { path, contentType: "image/png" });
+    } finally {
+      await stop();
+    }
   },
 );
