@@ -40,6 +40,13 @@ export function pagePaths(files: readonly string[]): string[] {
   return [...paths].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
 }
 
+function escapeXml(value: string): string {
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+}
+
 /**
  * Renders sitemap XML for page paths under a site origin.
  *
@@ -51,7 +58,7 @@ export function sitemapXml(site: URL, paths: readonly string[]): string {
   const urls = paths
     .map(
       (path) =>
-        `  <url>\n    <loc>${new URL(path, site).href}</loc>\n  </url>\n`,
+        `  <url>\n    <loc>${escapeXml(new URL(path, site).href)}</loc>\n  </url>\n`,
     )
     .join("");
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}</urlset>\n`;

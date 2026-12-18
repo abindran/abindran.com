@@ -1,0 +1,17 @@
+---
+import { loadProfile } from "@abindran/profile";
+import { PAGE_META, homeGraph } from "../../lib/seo.ts";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title={PAGE_META.confirmFailed.title}
+  description={PAGE_META.confirmFailed.description}
+  jsonLd={homeGraph(
+    loadProfile(),
+    "https://blog.abindran.com",
+    "blog.abindran.com",
+  )}
+>
+  <p>{PAGE_META.confirmFailed.description}</p>
+</BaseLayout>

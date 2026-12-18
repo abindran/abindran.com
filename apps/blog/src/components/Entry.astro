@@ -1,0 +1,40 @@
+---
+import { readingLabel } from "../lib/reading.ts";
+
+interface Props {
+  badge: string;
+  publishedAt: string;
+  updatedAt?: string | null;
+  body: string;
+  tags: readonly string[];
+  part?: string | null;
+  seriesTitle?: string | null;
+}
+
+const { badge, publishedAt, updatedAt, body, tags, part, seriesTitle } =
+  Astro.props;
+const showUpdated =
+  updatedAt !== undefined && updatedAt !== null && updatedAt !== publishedAt;
+---
+
+<article>
+  {badge === "" ? null : <p>{badge}</p>}
+  {seriesTitle ? <p>{seriesTitle}</p> : null}
+  {part ? <p>{part}</p> : null}
+  <p>
+    <time datetime={publishedAt}>{publishedAt}</time>
+    {showUpdated ? <time datetime={updatedAt}>{updatedAt}</time> : null}
+  </p>
+  <p>{readingLabel(body)}</p>
+  <slot name="views" />
+  {tags.length > 0 ? (
+    <ul>
+      {tags.map((tag) => (
+        <li>
+          <a href={`/tags/${tag}/`}>{tag}</a>
+        </li>
+      ))}
+    </ul>
+  ) : null}
+  <slot />
+</article>

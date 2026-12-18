@@ -1,8 +1,16 @@
 ---
+import { loadProfile } from "@abindran/profile";
+import { homeGraph } from "../../../blog/src/lib/seo.ts";
 import BaseLayout from "../layouts/BaseLayout.astro";
+
+const loaded = loadProfile();
 ---
 
-<BaseLayout title="abindran.com" description="abindran.com home page.">
+<BaseLayout
+  title="abindran.com"
+  description="abindran.com home page."
+  jsonLd={homeGraph(loaded, "https://abindran.com", "abindran.com")}
+>
   <nav>
     <a href="https://blog.abindran.com">Blog</a>
   </nav>

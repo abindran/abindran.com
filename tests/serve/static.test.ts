@@ -211,6 +211,7 @@ describe("serve:static", () => {
     expect(contentType("a.html")).toBe("text/html; charset=utf-8");
     expect(contentType("a.HTML")).toBe("text/html; charset=utf-8");
     expect(contentType("sitemap.xml")).toBe("application/xml; charset=utf-8");
+    expect(contentType("rss.xml")).toBe("application/rss+xml; charset=utf-8");
     expect(contentType("robots.txt")).toBe("text/plain; charset=utf-8");
     expect(contentType("a.css")).toBe("text/css; charset=utf-8");
     expect(contentType("a.js")).toBe("text/javascript; charset=utf-8");

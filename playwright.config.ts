@@ -39,9 +39,18 @@ export default defineConfig({
       testMatch: ["automation/seo/**/*.spec.ts"],
     },
   ],
-  webServer: Object.values(SITES).map((site) => ({
-    command: `node --disable-warning=ExperimentalWarning scripts/serve/static.ts --root ${site.root} --port ${String(site.port)} --host 127.0.0.1`,
-    url: `http://127.0.0.1:${String(site.port)}/`,
-    reuseExistingServer: !process.env["CI"],
-  })),
+  webServer: [
+    ...Object.values(SITES).map((site) => ({
+      command: `node --disable-warning=ExperimentalWarning scripts/serve/static.ts --root ${site.root} --port ${String(site.port)} --host 127.0.0.1`,
+      url: `http://127.0.0.1:${String(site.port)}/`,
+      reuseExistingServer: !process.env["CI"],
+    })),
+    {
+      command:
+        "pnpm --filter @abindran/blog dev -- --host 127.0.0.1 --port 4814",
+      url: "http://127.0.0.1:4814/keystatic/",
+      reuseExistingServer: !process.env["CI"],
+      timeout: 180_000,
+    },
+  ],
 });

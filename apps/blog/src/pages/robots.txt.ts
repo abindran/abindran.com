@@ -1,13 +1,13 @@
 import type { APIRoute } from "astro";
 
 /**
- * Builds the `robots.txt` body for a site origin.
+ * Builds the blog `robots.txt` body.
  *
  * @param site - The production site URL from `astro.config.mjs`.
  * @returns The `robots.txt` text with LF line endings and a trailing newline.
  */
 export function robotsTxt(site: URL): string {
-  return `User-agent: *\nAllow: /\nSitemap: ${new URL("/sitemap.xml", site).href}\n`;
+  return `User-agent: *\nAllow: /\nDisallow: /keystatic\nDisallow: /api\nSitemap: ${new URL("/sitemap.xml", site).href}\n`;
 }
 
 /**

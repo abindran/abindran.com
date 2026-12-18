@@ -26,8 +26,16 @@ const JOB_COMMANDS: Record<string, readonly string[]> = {
   ],
   unit: ["pnpm test:coverage"],
   build: ["pnpm build"],
-  e2e: ["pnpm exec playwright install --with-deps chromium webkit", "pnpm e2e"],
-  seo: ["pnpm exec playwright install --with-deps chromium", "pnpm seo:test"],
+  e2e: [
+    "pnpm exec playwright install --with-deps chromium webkit",
+    "pnpm --filter @abindran/blog build:fixture",
+    "pnpm e2e",
+  ],
+  seo: [
+    "pnpm exec playwright install --with-deps chromium",
+    "pnpm --filter @abindran/blog build:fixture",
+    "pnpm seo:test",
+  ],
   traceability: ["pnpm traceability"],
 };
 

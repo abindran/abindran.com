@@ -145,6 +145,7 @@ jobs:
           name: site-dist
           path: apps
       - run: pnpm exec playwright install --with-deps chromium webkit
+      - run: pnpm --filter @abindran/blog build:fixture
       - run: pnpm e2e
       - name: Upload playwright-report
         if: always()
@@ -192,6 +193,7 @@ jobs:
           name: site-dist
           path: apps
       - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm --filter @abindran/blog build:fixture
       - run: pnpm seo:test
       - name: Upload seo-report
         if: always()

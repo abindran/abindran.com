@@ -1,0 +1,8 @@
+{
+  "name": "blog.abindran.com CMS",
+  "short_name": "Blog CMS",
+  "start_url": "/keystatic/",
+  "scope": "/keystatic/",
+  "display": "standalone",
+  "icons": [{ "src": "/cms-icon.png", "sizes": "512x512", "type": "image/png" }]
+}

@@ -26,6 +26,7 @@ const MANIFESTS = [
   "apps/main/package.json",
   "apps/blog/package.json",
   "packages/design-tokens/package.json",
+  "packages/profile/package.json",
 ];
 
 const EXACT_VERSION =

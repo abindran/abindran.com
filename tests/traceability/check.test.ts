@@ -140,20 +140,50 @@ describe("traceability", () => {
 
   test("[REQ-HAR-008] this repository's 001 spec is active with every REQ-HAR heading and no deferred REQ-HAR-009", () => {
     const active = activeRequirements(ROOT);
+    const harness = [
+      "001",
+      "002",
+      "003",
+      "004",
+      "005",
+      "006",
+      "007",
+      "008",
+      "010",
+      "011",
+      "012",
+    ].map((n) => `REQ-HAR-${n}`);
+    for (const id of harness) {
+      expect(active).toContain(id);
+    }
+    expect(active).not.toContain("REQ-HAR-009");
+    expect(active).not.toContain("REQ-READ-008");
+    expect(active).not.toContain("REQ-XPOST-001");
     expect(active).toEqual(
       [
-        "001",
-        "002",
-        "003",
-        "004",
-        "005",
-        "006",
-        "007",
-        "008",
-        "010",
-        "011",
-        "012",
-      ].map((n) => `REQ-HAR-${n}`),
+        ...harness,
+        "REQ-ANA-001",
+        "REQ-ANA-002",
+        "REQ-BLOG-001",
+        "REQ-BLOG-002",
+        "REQ-BLOG-003",
+        "REQ-BLOG-004",
+        "REQ-CMS-001",
+        "REQ-CMS-002",
+        "REQ-CMS-003",
+        "REQ-DES-001",
+        "REQ-NWS-001",
+        "REQ-READ-001",
+        "REQ-READ-002",
+        "REQ-READ-003",
+        "REQ-READ-004",
+        "REQ-READ-005",
+        "REQ-READ-006",
+        "REQ-READ-007",
+        "REQ-SEO-001",
+        "REQ-SEO-002",
+        "REQ-SEO-003",
+      ].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)),
     );
   });
 

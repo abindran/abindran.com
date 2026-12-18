@@ -1,0 +1,88 @@
+---
+import { getCollection, render } from "astro:content";
+import Entry from "../../../components/Entry.astro";
+import NewsletterForm from "../../../components/NewsletterForm.astro";
+import {
+  chaptersOf,
+  entryPath,
+  loadEntries,
+  type ContentEntry,
+} from "../../../lib/entries.ts";
+import { ogImageUrl, pageGraph } from "../../../lib/seo.ts";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+
+export async function getStaticPaths() {
+  const chapters = await getCollection(
+    "chapters",
+    ({ data }) => data.draft !== true,
+  );
+  return chapters.map((chapter) => ({
+    params: {
+      series: chapter.data.series,
+      chapter: chapter.id.split("/").at(-1) ?? chapter.id,
+    },
+    props: { chapter },
+  }));
+}
+
+const { chapter } = Astro.props;
+const { Content } = await render(chapter);
+const entries = loadEntries();
+const slug = chapter.id.split("/").at(-1) ?? chapter.id;
+const seriesSlug = chapter.data.series;
+const source = entries.find(
+  (entry) =>
+    entry.kind === "chapter" &&
+    entry.series === seriesSlug &&
+    entry.slug === slug,
+);
+const series = entries.find(
+  (entry) => entry.kind === "series" && entry.slug === seriesSlug,
+);
+const ordered = chaptersOf(entries, seriesSlug);
+const index = ordered.findIndex((entry) => entry.slug === slug);
+const previous = index > 0 ? ordered[index - 1] : undefined;
+const next =
+  index >= 0 && index < ordered.length - 1 ? ordered[index + 1] : undefined;
+const body = source?.body ?? "";
+const entry: ContentEntry = {
+  kind: "chapter",
+  file: "",
+  slug,
+  series: seriesSlug,
+  title: chapter.data.title,
+  description: chapter.data.description,
+  publishedAt: chapter.data.publishedAt,
+  updatedAt: chapter.data.updatedAt ?? null,
+  tags: chapter.data.tags,
+  draft: false,
+  order: chapter.data.order,
+  body,
+};
+const path = `/series/${seriesSlug}/${slug}/`;
+---
+
+<BaseLayout
+  title={entry.title}
+  description={entry.description}
+  ogType="article"
+  jsonLd={pageGraph(entry, ogImageUrl("https://blog.abindran.com", path))}
+>
+  <Entry
+    badge=""
+    publishedAt={entry.publishedAt}
+    updatedAt={entry.updatedAt}
+    body={body}
+    tags={entry.tags}
+    part={`Part ${String(entry.order ?? 0)}`}
+    seriesTitle={series?.title ?? seriesSlug}
+  >
+    <nav>
+      {previous ? <a href={entryPath(previous)}>Previous</a> : null}
+      <a href={`/series/${seriesSlug}/`}>Series</a>
+      {next ? <a href={entryPath(next)}>Next</a> : null}
+    </nav>
+    <Content />
+  </Entry>
+  <NewsletterForm />
+</BaseLayout>

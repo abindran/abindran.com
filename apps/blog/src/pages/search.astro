@@ -1,0 +1,60 @@
+---
+import { loadProfile } from "@abindran/profile";
+import { PAGE_META, homeGraph } from "../lib/seo.ts";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title={PAGE_META.search.title}
+  description={PAGE_META.search.description}
+  jsonLd={homeGraph(
+    loadProfile(),
+    "https://blog.abindran.com",
+    "blog.abindran.com",
+  )}
+>
+  <form method="get" action="/search/">
+    <label>
+      Search
+      <input name="q" type="search" />
+    </label>
+    <button type="submit">Search</button>
+  </form>
+  <div data-search-root></div>
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline type="module">
+    const params = new URLSearchParams(location.search);
+    const query = (params.get("q") || "").trim();
+    const root = document.querySelector("[data-search-root]");
+    if (root && query !== "") {
+      const pagefind = await import("/pagefind/pagefind.js");
+      const found = await pagefind.search(query);
+      if (!found.results.length) {
+        const empty = document.createElement("p");
+        empty.textContent = "No matching entries.";
+        root.append(empty);
+      } else {
+        const list = document.createElement("ul");
+        for (const result of found.results) {
+          const data = await result.data();
+          const item = document.createElement("li");
+          const badge = document.createElement("span");
+          const address = String(data.url || "");
+          let label = "";
+          if (address.includes("/posts/")) label = "Post";
+          else if (address.includes("/notes/")) label = "Note";
+          else if (address.includes("/series/")) label = "Series";
+          badge.textContent = label;
+          const link = document.createElement("a");
+          link.href = data.url;
+          link.textContent = (data.meta && data.meta.title) || data.url;
+          const excerpt = document.createElement("p");
+          excerpt.innerHTML = data.excerpt || "";
+          item.append(badge, link, excerpt);
+          list.append(item);
+        }
+        root.append(list);
+      }
+    }
+  </script>
+</BaseLayout>

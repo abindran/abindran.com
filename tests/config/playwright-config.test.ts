@@ -63,27 +63,35 @@ describe("playwright config", () => {
     expect(project("seo")?.testMatch).toEqual(["automation/seo/**/*.spec.ts"]);
   });
 
-  test("[REQ-HAR-006] webServer serves main, blog, and the SEO fixture on ports 4810 to 4812 with the static server", () => {
+  test("[REQ-HAR-006] webServer serves static ports 4810 to 4813 and the blog dev server on 4814", () => {
     expect(
       webServers.map((server) => ({
         command: server?.command,
         url: server?.url,
         reuse: server?.reuseExistingServer,
       })),
-    ).toEqual(
-      [
+    ).toEqual([
+      ...[
         ["apps/main/dist", 4810],
         ["apps/blog/dist", 4811],
         ["tests/fixtures/seo-site", 4812],
+        ["tests/fixtures/blog-dist", 4813],
       ].map(([root, port]) => ({
         command: `node --disable-warning=ExperimentalWarning scripts/serve/static.ts --root ${String(root)} --port ${String(port)} --host 127.0.0.1`,
         url: `http://127.0.0.1:${String(port)}/`,
         reuse: !process.env["CI"],
       })),
-    );
+      {
+        command:
+          "pnpm --filter @abindran/blog dev -- --host 127.0.0.1 --port 4814",
+        url: "http://127.0.0.1:4814/keystatic/",
+        reuse: !process.env["CI"],
+      },
+    ]);
     expect(siteUrl("main")).toBe("http://127.0.0.1:4810");
     expect(siteUrl("blog")).toBe("http://127.0.0.1:4811");
     expect(siteUrl("fixture")).toBe("http://127.0.0.1:4812");
+    expect(siteUrl("blogFixtures")).toBe("http://127.0.0.1:4813");
     expect(SITES.main.origin).toBe("https://abindran.com");
     expect(SITES.blog.origin).toBe("https://blog.abindran.com");
   });
@@ -115,6 +123,8 @@ describe("playwright config", () => {
       "playwright test --project=desktop-chromium --project=iphone-webkit",
     );
     expect(scripts["seo:test"]).toBe("playwright test --project=seo");
-    expect(scripts["seo:check"]).toBe("pnpm build && pnpm seo:test");
+    expect(scripts["seo:check"]).toBe(
+      "pnpm build && pnpm --filter @abindran/blog build:fixture && pnpm seo:test",
+    );
   });
 });

@@ -1,0 +1,11 @@
+---
+import { stableJson } from "../lib/seo.ts";
+
+interface Props {
+  data: unknown;
+}
+
+const { data } = Astro.props;
+---
+
+<script type="application/ld+json" set:html={stableJson(data)} />

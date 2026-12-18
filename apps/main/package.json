@@ -4,12 +4,13 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "dev": "node --disable-warning=ExperimentalWarning ../../scripts/og/generate.ts && astro dev",
+    "build": "node --disable-warning=ExperimentalWarning ../../scripts/og/generate.ts && astro build",
     "typecheck": "astro check --minimumFailingSeverity warning"
   },
   "dependencies": {
     "@abindran/design-tokens": "workspace:*",
+    "@abindran/profile": "workspace:*",
     "astro": "5.18.2"
   }
 }

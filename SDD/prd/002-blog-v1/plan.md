@@ -1,5 +1,5 @@
 ---
-status: Ready
+status: Approved
 ---
 
 # Plan: Blog v1
@@ -10,10 +10,9 @@ status: Ready
 2026-12-18 ("Defaults, Approved 002"). See [status](status.md).
 PRD: [PRD 002](prd.md).
 
-This plan is `Ready`. The Gate 6 fresh-context review on
-2026-12-18 gave the verdict Pass. See [status](status.md).
-The author of this file did not review it. The Plan row
-stays pending until the owner approves.
+This plan is `Approved`. The Gate 6 fresh-context review on
+2026-12-18 gave the verdict Pass. The owner approved Gate 6
+on 2026-12-18 by merging PR #7. See [status](status.md).
 
 This plan adds no work the spec does not require. Commands,
 routes, status codes, and failure lines come from the spec

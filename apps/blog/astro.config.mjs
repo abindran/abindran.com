@@ -1,5 +1,39 @@
 import cloudflare from "@astrojs/cloudflare";
-import { defineConfig } from "astro/config";
+import mdx from "@astrojs/mdx";
+import react from "@astrojs/react";
+import keystatic from "@keystatic/astro";
+import { loadProfile } from "@abindran/profile";
+import expressiveCode from "astro-expressive-code";
+import { fileURLToPath } from "node:url";
+import { defineConfig, envField } from "astro/config";
+import { remarkDiagrams } from "./src/lib/diagram.ts";
+import { assertEntries, contentRoot, loadEntries } from "./src/lib/entries.ts";
+import { remarkMath } from "./src/lib/math.ts";
+import { homeDescription } from "./src/lib/seo.ts";
+
+function blogEntries() {
+  return {
+    name: "blog-entries",
+    hooks: {
+      "astro:config:setup"() {
+        try {
+          const loaded = loadProfile();
+          const descriptions = loadEntries()
+            .filter((entry) => !entry.draft)
+            .map((entry) => entry.description);
+          assertEntries(contentRoot(), homeDescription(loaded, descriptions));
+        } catch (error) {
+          const message =
+            error instanceof Error ? error.message : String(error);
+          process.stderr.write(
+            message.endsWith("\n") ? message : `${message}\n`,
+          );
+          process.exit(1);
+        }
+      },
+    },
+  };
+}
 
 export default defineConfig({
   site: "https://blog.abindran.com",
@@ -8,5 +42,84 @@ export default defineConfig({
   trailingSlash: "always",
   build: {
     format: "directory",
+  },
+  vite: {
+    resolve: {
+      alias: {
+        "astro:env/server": fileURLToPath(
+          new URL("./src/lib/astro-env-server.ts", import.meta.url),
+        ),
+      },
+    },
+    plugins: [
+      {
+        name: "keystatic-trailing-slash",
+        configureServer(server) {
+          const handle = (req, _res, next) => {
+            const url = req.url ?? "";
+            const [path, query] = url.split("?");
+            if (
+              (path.startsWith("/api/keystatic") ||
+                path.startsWith("/keystatic")) &&
+              path.length > 1 &&
+              !path.endsWith("/")
+            ) {
+              req.url = `${path}/${query === undefined ? "" : `?${query}`}`;
+            }
+            next();
+          };
+          return () => {
+            server.middlewares.stack.unshift({ route: "", handle });
+          };
+        },
+      },
+    ],
+  },
+  integrations: [
+    expressiveCode({
+      themes: ["github-light"],
+      useDarkModeMediaQuery: false,
+      styleOverrides: {
+        borderColor: "currentColor",
+        codeBackground: "transparent",
+        frames: {
+          shadowColor: "transparent",
+          editorBackground: "transparent",
+          editorTabBarBackground: "transparent",
+          editorTabBarBorderColor: "currentColor",
+          terminalBackground: "transparent",
+          terminalTitlebarBackground: "transparent",
+          terminalTitlebarBorder: "currentColor",
+          terminalTitlebarForeground: "currentColor",
+          frameBoxShadow: "transparent",
+        },
+      },
+    }),
+    mdx(),
+    react(),
+    keystatic(),
+    blogEntries(),
+  ],
+  env: {
+    schema: {
+      KEYSTATIC_GITHUB_CLIENT_ID: envField.string({
+        context: "server",
+        access: "secret",
+        optional: true,
+      }),
+      KEYSTATIC_GITHUB_CLIENT_SECRET: envField.string({
+        context: "server",
+        access: "secret",
+        optional: true,
+      }),
+      KEYSTATIC_SECRET: envField.string({
+        context: "server",
+        access: "secret",
+        optional: true,
+      }),
+    },
+  },
+  markdown: {
+    remarkPlugins: [remarkMath, remarkDiagrams],
   },
 });

@@ -1,0 +1,61 @@
+---
+const repo = import.meta.env.PUBLIC_GISCUS_REPO ?? "";
+const repoId = import.meta.env.PUBLIC_GISCUS_REPO_ID ?? "";
+const category = import.meta.env.PUBLIC_GISCUS_CATEGORY ?? "";
+const categoryId = import.meta.env.PUBLIC_GISCUS_CATEGORY_ID ?? "";
+const enabled =
+  repo !== "" && repoId !== "" && category !== "" && categoryId !== "";
+---
+
+{enabled ? (
+  <section aria-label="Comments">
+    <h2>Comments</h2>
+    <p id="comments-fallback" hidden>
+      Comments are unavailable.
+    </p>
+    <script
+      id="giscus-script"
+      src="https://giscus.app/client.js"
+      data-repo={repo}
+      data-repo-id={repoId}
+      data-category={category}
+      data-category-id={categoryId}
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="0"
+      data-emit-metadata="0"
+      data-input-position="bottom"
+      data-theme="light"
+      data-lang="en"
+      async
+      onerror="document.getElementById('comments-fallback').hidden = false"
+    />
+    <script is:inline>
+      (function () {
+        const el = document.getElementById("giscus-script");
+        if (!el) return;
+        const stored = document.documentElement.dataset.theme;
+        const theme =
+          stored === "light" || stored === "dark"
+            ? stored
+            : window.matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+        el.setAttribute("data-theme", theme);
+        el.addEventListener("error", function () {
+          const fallback = document.getElementById("comments-fallback");
+          if (fallback) fallback.hidden = false;
+        });
+        document.addEventListener("themechange", function (event) {
+          const frame = document.querySelector("iframe.giscus-frame");
+          if (!(frame instanceof HTMLIFrameElement) || !frame.contentWindow)
+            return;
+          frame.contentWindow.postMessage(
+            { giscus: { setConfig: { theme: event.detail } } },
+            "https://giscus.app",
+          );
+        });
+      })();
+    </script>
+  </section>
+) : null}

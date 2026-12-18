@@ -4,6 +4,9 @@ SDD/
 pnpm-lock.yaml
 packages/design-tokens/generated/
 tests/fixtures/
+apps/*/public/og/
+apps/blog/public/cms-icon.png
+apps/blog/src/generated/
 node_modules/
 apps/*/dist/
 apps/*/.astro/

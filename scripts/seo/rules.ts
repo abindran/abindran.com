@@ -16,7 +16,16 @@ export type SeoCode =
   | "SEO_SITEMAP_MISSING"
   | "SEO_TITLE_DUPLICATE"
   | "SEO_TITLE_MISSING"
-  | "SEO_TITLE_MULTIPLE";
+  | "SEO_TITLE_MULTIPLE"
+  | "SEO_OG_MISSING"
+  | "SEO_OG_IMAGE"
+  | "SEO_JSONLD_INVALID"
+  | "SEO_RSS_INVALID"
+  | "SEO_RSS_LINK_MISSING"
+  | "SEO_ASSET_BUDGET"
+  | "SEO_CWV_LCP"
+  | "SEO_CWV_CLS"
+  | "SEO_CWV_INP";
 
 /**
  * Sitemap namespace required on the `urlset` root.
@@ -48,6 +57,53 @@ export interface SitemapParse {
 }
 
 /**
+ * Open Graph and Twitter tags read from one page.
+ */
+export interface OpenGraph {
+  readonly title: string | null;
+  readonly description: string | null;
+  readonly url: string | null;
+  readonly image: string | null;
+  readonly type: string | null;
+  readonly twitterCard: string | null;
+  readonly twitterTitle: string | null;
+  readonly twitterDescription: string | null;
+  readonly twitterImage: string | null;
+}
+
+/**
+ * A content image on a page.
+ */
+export interface ContentImage {
+  readonly bytes: number;
+  readonly width: string | null;
+  readonly height: string | null;
+}
+
+/**
+ * Markup flags used by the asset budget.
+ */
+export interface MarkupFlags {
+  readonly pagefind: boolean;
+  readonly sandpack: boolean;
+  readonly godbolt: boolean;
+  readonly giscus: boolean;
+  readonly giscusAllowed: boolean;
+  readonly renderBlocking: boolean;
+}
+
+/**
+ * A fetched OG image.
+ */
+export interface OgImage {
+  readonly status: number;
+  readonly contentType: string;
+  readonly bytes: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/**
  * One crawled HTML page of a site.
  */
 export interface PageRecord {
@@ -57,6 +113,17 @@ export interface PageRecord {
   readonly descriptions: readonly (string | null)[];
   readonly canonicals: readonly (string | null)[];
   readonly links: readonly string[];
+  readonly openGraph?: OpenGraph;
+  readonly jsonLd?: readonly string[];
+  readonly rssLink?: boolean;
+  readonly scriptGzip?: number;
+  readonly fontRequests?: number;
+  readonly htmlBytes?: number;
+  readonly lcp?: number | null;
+  readonly cls?: number | null;
+  readonly inp?: number | null;
+  readonly contentImages?: readonly ContentImage[];
+  readonly markup?: MarkupFlags;
 }
 
 /**
@@ -80,6 +147,10 @@ export interface SiteReport {
   readonly sitemap: FetchedText & { readonly parse: SitemapParse | null };
   readonly pages: readonly PageRecord[];
   readonly requests: readonly RequestRecord[];
+  readonly rss?: FetchedText;
+  readonly cssGzip?: number;
+  readonly homepageHtmlLimit?: number;
+  readonly ogImages?: Readonly<Record<string, OgImage>>;
 }
 
 /**
@@ -499,6 +570,288 @@ function checkLinks(
   }
 }
 
+const MEASURED_ORIGINS = new Set([
+  "https://abindran.com",
+  "https://blog.abindran.com",
+]);
+
+function isBlogOrigin(origin: string): boolean {
+  return MEASURED_ORIGINS.has(origin);
+}
+
+function textOf(value: string | null | undefined): string {
+  return (value ?? "").trim();
+}
+
+function checkBlogSeo(site: SiteReport, emit: Emit): void {
+  const blog = site.origin === "https://blog.abindran.com";
+  for (const page of site.pages) {
+    const graph = page.openGraph;
+    const fields: readonly [string, string][] = [
+      ["og:title", textOf(graph?.title)],
+      ["og:description", textOf(graph?.description)],
+      ["og:url", textOf(graph?.url)],
+      ["og:image", textOf(graph?.image)],
+      ["og:type", textOf(graph?.type)],
+      ["twitter:card", textOf(graph?.twitterCard)],
+      ["twitter:title", textOf(graph?.twitterTitle)],
+      ["twitter:description", textOf(graph?.twitterDescription)],
+      ["twitter:image", textOf(graph?.twitterImage)],
+    ];
+    for (const [name, value] of fields) {
+      if (value === "") {
+        emit("SEO_OG_MISSING", page.path, `${name} is missing`);
+      }
+    }
+    const image = textOf(graph?.image);
+    if (image !== "") {
+      const fetched = site.ogImages?.[image];
+      if (
+        fetched === undefined ||
+        fetched.status !== 200 ||
+        !fetched.contentType.toLowerCase().includes("image/png") ||
+        fetched.width !== 1200 ||
+        fetched.height !== 630 ||
+        fetched.bytes > 200 * 1024
+      ) {
+        emit(
+          "SEO_OG_IMAGE",
+          page.path,
+          `og:image ${image} is not a 1200x630 PNG within 200 KiB`,
+        );
+      }
+    }
+    checkJsonLd(site.origin, page, emit);
+    if (page.path === "/" && page.rssLink !== true) {
+      emit("SEO_RSS_LINK_MISSING", page.path, "no RSS autodiscovery link");
+    }
+    if (page.lcp === undefined || page.lcp === null || page.lcp > 2500) {
+      emit("SEO_CWV_LCP", page.path, `LCP ${String(page.lcp ?? "missing")} ms`);
+    }
+    if ((page.cls ?? 0) > 0.1) {
+      emit("SEO_CWV_CLS", page.path, `CLS ${String(page.cls)}`);
+    }
+    if (
+      blog &&
+      (page.inp === undefined || page.inp === null || page.inp > 200)
+    ) {
+      emit("SEO_CWV_INP", page.path, `INP ${String(page.inp ?? "missing")} ms`);
+    }
+    if (page.path !== "/search/" && (page.scriptGzip ?? 0) > 20 * 1024) {
+      emit("SEO_ASSET_BUDGET", page.path, "same-origin JS gzip exceeds 20 KiB");
+    }
+    if ((page.fontRequests ?? 0) > 0) {
+      emit(
+        "SEO_ASSET_BUDGET",
+        page.path,
+        "font request while fontFamily is empty",
+      );
+    }
+    if (page.path === "/") {
+      const limit = site.homepageHtmlLimit ?? 30 * 1024;
+      if ((page.htmlBytes ?? 0) > limit) {
+        emit(
+          "SEO_ASSET_BUDGET",
+          page.path,
+          "homepage HTML exceeds its byte cap",
+        );
+      }
+    }
+    for (const image of page.contentImages ?? []) {
+      if (
+        image.bytes > 2 * 1024 * 1024 ||
+        image.width === null ||
+        image.height === null
+      ) {
+        emit(
+          "SEO_ASSET_BUDGET",
+          page.path,
+          "content image exceeds 2 MiB or lacks dimensions",
+        );
+      }
+    }
+    const markup = page.markup;
+    if (markup !== undefined) {
+      if (markup.renderBlocking) {
+        emit(
+          "SEO_ASSET_BUDGET",
+          page.path,
+          "render-blocking third-party script",
+        );
+      }
+      if (
+        (markup.pagefind && page.path !== "/search/") ||
+        markup.sandpack ||
+        markup.godbolt
+      ) {
+        emit("SEO_ASSET_BUDGET", page.path, "disallowed third-party reference");
+      }
+      if (markup.giscus && !markup.giscusAllowed) {
+        emit(
+          "SEO_ASSET_BUDGET",
+          page.path,
+          "giscus reference is not an async body script",
+        );
+      }
+    }
+  }
+  if (blog && (site.cssGzip ?? 0) > 15 * 1024) {
+    emit("SEO_ASSET_BUDGET", "/", "CSS gzip exceeds 15 KiB");
+  }
+  if (blog) {
+    checkRss(site, emit);
+  }
+}
+
+function checkRss(site: SiteReport, emit: Emit): void {
+  const rss = site.rss;
+  if (rss === undefined || rss.status !== 200) {
+    emit(
+      "SEO_RSS_INVALID",
+      "/rss.xml",
+      `status ${String(rss?.status ?? "missing")}`,
+    );
+    return;
+  }
+  if (!rss.contentType.toLowerCase().startsWith("application/rss+xml")) {
+    emit(
+      "SEO_RSS_INVALID",
+      "/rss.xml",
+      `content type ${rss.contentType || "(none)"}`,
+    );
+  }
+  if (!rss.body.includes("<rss") || !rss.body.includes('version="2.0"')) {
+    emit("SEO_RSS_INVALID", "/rss.xml", "not RSS 2.0");
+  }
+  for (const match of rss.body.matchAll(/<link>([^<]*)<\/link>/g)) {
+    const link = match[1] ?? "";
+    if (link === `${site.origin}/`) {
+      continue;
+    }
+    if (
+      !link.startsWith(`${site.origin}/`) ||
+      link.includes("?") ||
+      !link.endsWith("/")
+    ) {
+      emit("SEO_RSS_INVALID", "/rss.xml", `item link ${link} is not canonical`);
+    }
+  }
+}
+
+function checkJsonLd(origin: string, page: PageRecord, emit: Emit): void {
+  const scripts = page.jsonLd ?? [];
+  const required = jsonLdTypes(origin, page.path);
+  if (scripts.length !== 1 && (required.length > 0 || scripts.length > 1)) {
+    emit(
+      "SEO_JSONLD_INVALID",
+      page.path,
+      `${String(scripts.length)} JSON-LD scripts`,
+    );
+    return;
+  }
+  if (scripts.length === 0) {
+    return;
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(scripts[0] ?? "") as unknown;
+  } catch {
+    emit("SEO_JSONLD_INVALID", page.path, "JSON-LD is not parseable");
+    return;
+  }
+  const nodes = graphNodes(parsed);
+  for (const type of required) {
+    const node = nodes.find((entry) => entry["@type"] === type);
+    if (node === undefined) {
+      emit("SEO_JSONLD_INVALID", page.path, `missing ${type}`);
+      continue;
+    }
+    if (!jsonLdFields(type, node, origin)) {
+      emit("SEO_JSONLD_INVALID", page.path, `${type} lacks a required field`);
+    }
+  }
+}
+
+function graphNodes(value: unknown): Record<string, unknown>[] {
+  if (value === null || typeof value !== "object") {
+    return [];
+  }
+  const record = value as Record<string, unknown>;
+  const graph = record["@graph"];
+  if (Array.isArray(graph)) {
+    return graph.filter(
+      (entry): entry is Record<string, unknown> =>
+        entry !== null && typeof entry === "object",
+    );
+  }
+  return [record];
+}
+
+function jsonLdTypes(origin: string, path: string): string[] {
+  if (path === "/") {
+    return ["Person", "WebSite"];
+  }
+  if (origin !== "https://blog.abindran.com") {
+    return [];
+  }
+  if (
+    /^\/posts\/[^/]+\/$/.test(path) ||
+    /^\/series\/[^/]+\/[^/]+\/$/.test(path)
+  ) {
+    return ["BlogPosting", "BreadcrumbList"];
+  }
+  if (/^\/notes\/[^/]+\/$/.test(path)) {
+    return ["Article", "BreadcrumbList"];
+  }
+  if (/^\/series\/[^/]+\/$/.test(path) || /^\/tags\/[^/]+\/$/.test(path)) {
+    return ["BreadcrumbList"];
+  }
+  return [];
+}
+
+function jsonLdFields(
+  type: string,
+  node: Record<string, unknown>,
+  origin: string,
+): boolean {
+  const text = (key: string): boolean =>
+    typeof node[key] === "string" && node[key] !== "";
+  if (type === "Person") {
+    return (
+      node["@id"] === "https://abindran.com/#person" &&
+      text("name") &&
+      node["url"] === "https://abindran.com/" &&
+      Array.isArray(node["sameAs"])
+    );
+  }
+  if (type === "WebSite") {
+    return text("name") && node["url"] === origin;
+  }
+  if (type === "BlogPosting" || type === "Article") {
+    const author = node["author"];
+    const authorId =
+      author !== null && typeof author === "object"
+        ? (author as Record<string, unknown>)["@id"]
+        : undefined;
+    return (
+      text("headline") &&
+      text("description") &&
+      text("datePublished") &&
+      text("dateModified") &&
+      authorId === "https://abindran.com/#person" &&
+      text("mainEntityOfPage") &&
+      text("image")
+    );
+  }
+  if (type === "BreadcrumbList") {
+    return (
+      Array.isArray(node["itemListElement"]) &&
+      node["itemListElement"].length > 0
+    );
+  }
+  return true;
+}
+
 /**
  * Applies every SEO rule to a collected report.
  *
@@ -553,6 +906,9 @@ export function evaluateReport(report: SeoReport): SeoFailure[] {
       checkSitemapPages(site, locs, requests, emit);
     }
     checkLinks(site, origins, requests, emit);
+    if (isBlogOrigin(site.origin)) {
+      checkBlogSeo(site, emit);
+    }
   }
   return failures.sort(
     (a, b) =>

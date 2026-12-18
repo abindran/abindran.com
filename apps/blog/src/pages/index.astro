@@ -1,12 +1,40 @@
 ---
+import { loadProfile } from "@abindran/profile";
+import NewsletterForm from "../components/NewsletterForm.astro";
+import { feedCards, loadEntries } from "../lib/entries.ts";
+import { homeDescription, homeGraph } from "../lib/seo.ts";
 import BaseLayout from "../layouts/BaseLayout.astro";
+
+const loaded = loadProfile();
+const entries = loadEntries();
+const cards = feedCards(entries);
+const description = homeDescription(
+  loaded,
+  entries.filter((entry) => !entry.draft).map((entry) => entry.description),
+);
+const badge = { post: "Post", note: "Note", series: "Series" } as const;
 ---
 
 <BaseLayout
   title="blog.abindran.com"
-  description="blog.abindran.com home page."
+  description={description}
+  jsonLd={homeGraph(loaded, "https://blog.abindran.com", "blog.abindran.com")}
 >
-  <main>
-    <h1>blog.abindran.com</h1>
-  </main>
+  {loaded.bio !== "" ? <p>{loaded.bio}</p> : null}
+  {cards.length === 0 ? (
+    <p>No published entries.</p>
+  ) : (
+    <ol>
+      {cards.map((card) => (
+        <li>
+          <p>{badge[card.kind]}</p>
+          <a href={card.path}>{card.title}</a>
+          <time datetime={card.date}>{card.date}</time>
+          <p>{card.description}</p>
+          {card.chapters === null ? null : <p>{card.chapters} chapters</p>}
+        </li>
+      ))}
+    </ol>
+  )}
+  <NewsletterForm />
 </BaseLayout>

@@ -40,12 +40,15 @@ describe("typecheck, lint, and build", () => {
       expect(readRepoJson<TsConfig>(`apps/${app}/tsconfig.json`).extends).toBe(
         "astro/tsconfigs/strictest",
       );
-      expect(
-        readRepoJson<Manifest>(`apps/${app}/package.json`).scripts?.[
-          "typecheck"
-        ],
-      ).toBe("astro check --minimumFailingSeverity warning");
     }
+    expect(
+      readRepoJson<Manifest>("apps/main/package.json").scripts?.["typecheck"],
+    ).toBe("astro check --minimumFailingSeverity warning");
+    expect(
+      readRepoJson<Manifest>("apps/blog/package.json").scripts?.["typecheck"],
+    ).toBe(
+      "node --disable-warning=ExperimentalWarning ../../scripts/blog/view-manifest.ts && astro check --minimumFailingSeverity warning",
+    );
     expect(scripts["typecheck"]).toBe(
       'tsc -p tsconfig.json && pnpm -r --filter "./apps/*" run typecheck',
     );
@@ -54,11 +57,16 @@ describe("typecheck, lint, and build", () => {
   test("[REQ-HAR-007] lint runs ESLint with --max-warnings 0 and build builds both apps", () => {
     expect(scripts["lint"]).toMatch(/^eslint .*--max-warnings 0\b/);
     expect(scripts["build"]).toBe('pnpm -r --filter "./apps/*" run build');
-    for (const app of ["main", "blog"]) {
-      expect(
-        readRepoJson<Manifest>(`apps/${app}/package.json`).scripts?.["build"],
-      ).toBe("astro build");
-    }
+    expect(
+      readRepoJson<Manifest>("apps/main/package.json").scripts?.["build"],
+    ).toBe(
+      "node --disable-warning=ExperimentalWarning ../../scripts/og/generate.ts && astro build",
+    );
+    expect(
+      readRepoJson<Manifest>("apps/blog/package.json").scripts?.["build"],
+    ).toBe(
+      "node --disable-warning=ExperimentalWarning ../../scripts/blog/view-manifest.ts && node --disable-warning=ExperimentalWarning ../../scripts/og/generate.ts && astro build && pagefind --site dist",
+    );
   });
 
   const tempDir = useTempDirs();

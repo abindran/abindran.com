@@ -1,0 +1,13 @@
+---
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+---
+
+<span data-view-count hidden data-view-slug={slug}></span>
+<script>
+  import { applyViewCount } from "../scripts/views.ts";
+  applyViewCount();
+</script>
