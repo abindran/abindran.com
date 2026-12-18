@@ -122,8 +122,13 @@ and wipe. Commit `cdd195b` added `clearPlatformResults`
 and `syncResultsScope`. An independent fresh-context Gate
 10 review of `origin/main...HEAD` at `cdd195b` on
 2026-12-18 confirmed finding 20 Fixed and recorded
-findings 21–22. Authors did not review their own work.
-Follow [review](../../_shared/skills/review/SKILL.md).
+findings 21–22. Commit `8d2098c` added `resultStillCurrent`
+and companion clear in `syncResultsScope`. An independent
+fresh-context Gate 10 review of `origin/main...HEAD` at
+`8d2098c` on 2026-12-18 confirmed finding 22 Fixed and
+kept finding 21 Open for Discard. Authors did not review
+their own work. Follow
+[review](../../_shared/skills/review/SKILL.md).
 
 - Code. Gate 10 fresh-context review of Wave A on
   2026-12-18. Verdict: Pass. 0 Blockers, 3 Should-Fix
@@ -159,6 +164,13 @@ Follow [review](../../_shared/skills/review/SKILL.md).
   `REQ-XPOST-001`–`003` still hold for sandbox lazy-load
   and server distribute contracts; CMS result and companion
   scope after Discard or navigation still leak (21–22).
+- Code. Independent Gate 10 fresh-context review of Wave B
+  at commit `8d2098c` (`origin/main...HEAD`) on
+  2026-12-18. Verdict: Changes needed. 0 Blockers, 1
+  Should-Fix (finding 21 Open for Discard). Finding 22
+  Fixed. Path-change half of finding 21 Fixed via
+  `resultStillCurrent`. Open Nits 8, 10, 18, 19, and 23.
+  `REQ-READ-008` and `REQ-XPOST-001`–`003` still hold.
 
 Checked with no finding: `git diff main -- SDD/design/` is
 empty; no `^`/`~` dependency ranges and no Tailwind;
@@ -293,7 +305,12 @@ post-Pass delta `02a1c5b..4d0b324` (product change in
 finding 20. Verdict: Changes needed. A fifth independent
 fresh-context Gate 10 review of `origin/main...HEAD` at
 `cdd195b` on 2026-12-18 confirmed finding 20 Fixed and
-found findings 21–22. Verdict: Changes needed. Follow
+found findings 21–22. Verdict: Changes needed. A sixth
+independent fresh-context Gate 10 review of
+`origin/main...HEAD` at `8d2098c` on 2026-12-18 confirmed
+finding 22 Fixed, confirmed path-change gating for
+finding 21, and kept finding 21 Open for Discard.
+Verdict: Changes needed. Follow
 [review](../../_shared/skills/review/SKILL.md).
 
 Checked with no finding at `02a1c5b`: `git diff
@@ -339,7 +356,22 @@ when `draftId()` changes; finding 20 is Fixed. `REQ-READ-008`
 lazy-load in `sandbox.ts` / `sandbox.spec.ts` still holds.
 `REQ-XPOST-001`–`003` server paths in `distribute.ts` and
 the seven-platform drawer still hold for a single open
-entry. Findings 21–22 are Fixed.
+entry. Findings 21–22 remained Open at that head.
+
+Checked at `8d2098c` against `origin/main...HEAD`,
+especially `apps/blog/public/cms.js`: `syncResultsScope`
+clears `companionField` on draft id change
+(`cms.js:195-201`); finding 22 Fixed. `distribute`
+captures `requestId` and `showResult` gates on
+`resultStillCurrent` (`cms.js:286-295`, `:298`,
+`:320-322`); path change makes `draftId()` diverge so
+late writes stop. Discard still sets `resultsForId` to
+the same `draftId()` (`cms.js:596-604`), so a late
+response after Discard still passes `resultStillCurrent`
+and repollutes `platformResults`; finding 21 Open.
+No new Blocker or Should-Fix. `REQ-READ-008` lazy-load
+and `REQ-XPOST-001`–`003` server and drawer contracts
+still hold. Open Nits 8, 10, 18, 19, and 23.
 
 | # | Severity | Finding | State |
 | --- | --- | --- | --- |
@@ -363,9 +395,9 @@ entry. Findings 21–22 are Fixed.
 | 18 | Nit | `godboltUrl` builds `https://godbolt.org/#lang=...&source=...` (`sandbox.ts:62-64`). Compiler Explorer does not treat that hash as editor client state, so the Godbolt iframe may not show the fixture source | Open |
 | 19 | Nit | `PreviewDrawer` in `previews.tsx` is unused; the live drawer is `cms.js`. `previews.tsx:29-35` cannot disable an API button because `previewRows` rewrites over-limit API buttons to `Copy` | Open |
 | 20 | Should-Fix | `platformResults` is never cleared on Discard, path change, or draft id change, so `paintPreviews` can restore another entry's distribute outcome after discard or navigation (`cms.js:24`, `:247-249`, `:568-577`) | Fixed. Confirmed at `cdd195b`: `clearPlatformResults` (`cms.js:191-193`), `syncResultsScope` on `draftId()` change (`:195-200`, `:203`), Discard clears then repaints (`:588-593`) |
-| 21 | Should-Fix | `showResult` / in-flight `distribute` do not check `resultsForId` / `draftId()`, so a late response after Discard or path change writes back into `platformResults` and the current row (`cms.js:285-288`, `:291-344`) | Fixed. `distribute` captures `requestId`; `showResult` no-ops unless `resultStillCurrent` |
-| 22 | Should-Fix | `companionField` clears on Discard only; path / `draftId()` change via `syncResultsScope` leaves the previous entry's companion, so X/LinkedIn/Bluesky counts and payloads stay wrong after navigation (`cms.js:19-22`, `:195-200`, `:587-589`) | Fixed. `syncResultsScope` clears companion on draft id change |
-| 23 | Nit | `[REQ-XPOST-001]` Vitest only asserts `cms.js` contains `clearPlatformResults` / `syncResultsScope` strings, not Discard or path-change clear behavior (`preview.test.ts:42-43`) | Open |
+| 21 | Should-Fix | `showResult` / in-flight `distribute` do not check `resultsForId` / `draftId()`, so a late response after Discard or path change writes back into `platformResults` and the current row (`cms.js:286-295`, `:297-358`) | Open. Path change Fixed at `8d2098c` via `requestId` + `resultStillCurrent`. Discard still Open: Discard keeps the same `draftId` / `resultsForId` (`cms.js:596-604`), so late `showResult` still writes |
+| 22 | Should-Fix | `companionField` clears on Discard only; path / `draftId()` change via `syncResultsScope` leaves the previous entry's companion, so X/LinkedIn/Bluesky counts and payloads stay wrong after navigation (`cms.js:19-22`, `:195-201`, `:602`) | Fixed. Confirmed at `8d2098c`: `syncResultsScope` clears `companionField.value` on draft id change (`cms.js:195-201`) |
+| 23 | Nit | `[REQ-XPOST-001]` Vitest only asserts `cms.js` contains `clearPlatformResults` / `syncResultsScope` / `resultStillCurrent` strings, not Discard or path-change clear behavior (`preview.test.ts:42-45`) | Open |
 
 ## Validation
 
@@ -411,5 +443,8 @@ at HEAD `4d0b324` is Changes needed: finding 17 Fixed;
 finding 20 Open then. Independent Gate 10 review of
 `cdd195b` is Changes needed: finding 20 Fixed; findings
 21–22 Open Should-Fix; Nits 8, 10, 18, 19, and 23 Open.
+Independent Gate 10 review of `8d2098c` is Changes
+needed: finding 22 Fixed; finding 21 Open for Discard
+(path-change half Fixed); Nits 8, 10, 18, 19, and 23 Open.
 
 NEVER record a check as passed that did not run.
