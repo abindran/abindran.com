@@ -19,10 +19,14 @@ Gate 4 on 2026-12-18 with "Defaults, Approved 002". The
 Gate 4 fresh-context spec review on 2026-12-18 gave the
 verdict Pass. See [Review](#review). The [plan](plan.md) is
 `Approved`. The owner approved Gate 6 on 2026-12-18 by
-merging PR #7. Wave A implementation and Gate 9 tests are
-done. The Gate 10 fresh-context code review on 2026-12-18
-gave the verdict Pass. The open pull request is gate
-Verify. Gate 12 human merge stays with the owner. See
+merging PR #7. Wave A is merged. Wave B restores Phase B
+headings into `spec.md`, implements sandboxes and
+cross-posting, and adds Gate 9 tests. The open draft pull
+request is gate Verify. The independent Gate 10 review at
+`02a1c5b` is Pass. Later fresh-context reviews of post-Pass
+`cms.js` deltas recorded findings 20–22. At HEAD
+`75a8981`, finding 21 is Fixed and Gate 10 Wave B is
+Pass. Gate 12 human merge stays with the owner. See
 [Review](#review).
 
 ## Approvals
@@ -104,17 +108,68 @@ Gate 6. The author of the plan did not review it. Follow
 
 ### Code
 
-Verdict: Pass. The Gate 10 fresh-context code review of
-`feature__002_blog_v1_wave_a` (`git diff main...HEAD`) on
-2026-12-18 found 0 Blockers, 3 Should-fix, and 2 Nits. All
-Should-fix findings are fixed. The author of the Wave A
-implementation did not review it. Follow
-[review](../../_shared/skills/review/SKILL.md).
+Verdict: Pass. Wave A Gate 10 at
+`feature__002_blog_v1_wave_a` on 2026-12-18 found 0
+Blockers, 3 Should-Fix (fixed), and 2 Nits. Wave B Gate 10
+at product HEAD `02a1c5b` on 2026-12-18 found 0 Blockers,
+0 Should-Fix, and 4 open Nits (then numbered 8, 10, 17,
+18). Finding 16 is Fixed. Post-Pass commits through
+`75a8981` addressed findings 17 and 20–22. An independent
+fresh-context Gate 10 review of `origin/main...HEAD` at
+`75a8981` on 2026-12-18 confirmed finding 21 Fixed
+(including Discard via `bumpResultsGeneration` /
+`requestGeneration` in `resultStillCurrent`), finding 22
+Fixed, no new Blocker or Should-Fix, and open Nits 8, 10,
+18, 19, and 23. Authors did not review their own work.
+Follow [review](../../_shared/skills/review/SKILL.md).
 
 - Code. Gate 10 fresh-context review of Wave A on
-  2026-12-18. Verdict: Pass. 0 Blockers, 3 Should-fix
-  (fixed), 2 Nits (1 fixed with Should-fix work, 1 open).
+  2026-12-18. Verdict: Pass. 0 Blockers, 3 Should-Fix
+  (fixed), 2 Nits (1 fixed with Should-Fix work, 1 open).
   Gate 12 human merge stays with the owner.
+- Code. Independent Gate 10 fresh-context review of Wave B
+  distribute and sandbox files at commit `9459410` on
+  2026-12-18. Verdict: Changes needed. 1 Blocker and 3
+  Should-Fix (findings 11-14) fixed in a follow-up commit.
+- Code. Independent Gate 10 fresh-context review of Wave B
+  at commit `4ee5552` (`origin/main...HEAD`) on
+  2026-12-18. Verdict: Changes needed. 1 Blocker and 2
+  Nits. Findings 11-15 confirmed Fixed. Finding 16 was
+  Open; fixed in `02a1c5b`.
+- Code. Independent Gate 10 fresh-context review of Wave B
+  at commit `02a1c5b` (`origin/main...HEAD`) on
+  2026-12-18. Verdict: Pass. 0 Blockers, 0 Should-Fix,
+  4 Nits open (then 8, 10, 17, 18). Finding 16 confirmed
+  Fixed. That Pass covered product HEAD before `6a6b467`.
+- Code. Independent Gate 10 fresh-context review of the
+  post-Pass `cms.js` delta (`02a1c5b..4d0b324`, product
+  change in `6a6b467`) on 2026-12-18. Verdict: Changes
+  needed. 0 Blockers, 1 Should-Fix (finding 20). Finding
+  17 Fixed for same-entry debounce and result restore.
+  `REQ-READ-008` and `REQ-XPOST-001`–`003` still hold for
+  sandbox lazy-load and distribute contracts. See
+  Findings, Gate 10 code review (Wave B).
+- Code. Independent Gate 10 fresh-context review of Wave B
+  at commit `cdd195b` (`origin/main...HEAD`) on
+  2026-12-18. Verdict: Changes needed. 0 Blockers, 2
+  Should-Fix (findings 21–22). Finding 20 confirmed Fixed.
+  Open Nits 8, 10, 18, 19, and 23. `REQ-READ-008` and
+  `REQ-XPOST-001`–`003` still hold for sandbox lazy-load
+  and server distribute contracts; CMS result and companion
+  scope after Discard or navigation still leak (21–22).
+- Code. Independent Gate 10 fresh-context review of Wave B
+  at commit `8d2098c` (`origin/main...HEAD`) on
+  2026-12-18. Verdict: Changes needed. 0 Blockers, 1
+  Should-Fix (finding 21 Open for Discard). Finding 22
+  Fixed. Path-change half of finding 21 Fixed via
+  `resultStillCurrent`. Open Nits 8, 10, 18, 19, and 23.
+  `REQ-READ-008` and `REQ-XPOST-001`–`003` still hold.
+- Code. Independent Gate 10 fresh-context review of Wave B
+  at commit `75a8981` (`origin/main...HEAD`) on
+  2026-12-18. Verdict: Pass. 0 Blockers, 0 Should-Fix.
+  Finding 21 Fixed including Discard. Finding 22 Fixed.
+  Open Nits 8, 10, 18, 19, and 23. `REQ-READ-008` and
+  `REQ-XPOST-001`–`003` still hold.
 
 Checked with no finding: `git diff main -- SDD/design/` is
 empty; no `^`/`~` dependency ranges and no Tailwind;
@@ -214,18 +269,155 @@ not edited. Open questions: none.
 | 15 | Nit | `REQ-SEO-003` omits A4, which limits Pagefind to `/search/` (`:1182`) | Fixed |
 | 16 | Nit | Production publish says it does not deploy, and does not name `Committed.` or forbid the release workflow and Wrangler (`:800-802`) | Fixed |
 
-### Findings, Gate 10 code review
+### Findings, Gate 10 code review (Wave A)
 
 Line numbers refer to `feature__002_blog_v1_wave_a` at
 commit `4b1c063` before the review fixes.
 
 | # | Severity | Finding | State |
 | --- | --- | --- | --- |
-| 1 | Should-fix | Spec names `apps/blog/src/scripts/views.ts` exporting the view-count parser, but the parser lived only inline in `ViewCount.astro` (`ViewCount.astro:10-34`, spec Analytics) | Fixed. Added `apps/blog/src/scripts/views.ts` with `viewCountLabel` and `applyViewCount`. `ViewCount.astro` imports it. `tests/blog/views.test.ts` asserts 200-only labels |
-| 2 | Should-fix | Successful publish did not delete the browser draft; `cms.js` omitted `abindran-cms-draft-index` and treated a localStorage failure as hard failure even when IndexedDB succeeded (`cms.js:111-122`, `:180-198`) | Fixed. `cms.js` maintains the draft index, clears both stores on successful Publish and Discard, and reports `Draft was not saved.` only when both stores reject |
-| 3 | Should-fix | Keystatic image fields had no Alt text field, against the CMS image contract (`keystatic.config.ts:27-31`) | Fixed. Added `imageAlt` with label `Alt text`, max length 200, and description `Add a description of the image.` Preview reads that field |
+| 1 | Should-Fix | Spec names `apps/blog/src/scripts/views.ts` exporting the view-count parser, but the parser lived only inline in `ViewCount.astro` (`ViewCount.astro:10-34`, spec Analytics) | Fixed. Added `apps/blog/src/scripts/views.ts` with `viewCountLabel` and `applyViewCount`. `ViewCount.astro` imports it. `tests/blog/views.test.ts` asserts 200-only labels |
+| 2 | Should-Fix | Successful publish did not delete the browser draft; `cms.js` omitted `abindran-cms-draft-index` and treated a localStorage failure as hard failure even when IndexedDB succeeded (`cms.js:111-122`, `:180-198`) | Fixed. `cms.js` maintains the draft index, clears both stores on successful Publish and Discard, and reports `Draft was not saved.` only when both stores reject |
+| 3 | Should-Fix | Keystatic image fields had no Alt text field, against the CMS image contract (`keystatic.config.ts:27-31`) | Fixed. Added `imageAlt` with label `Alt text`, max length 200, and description `Add a description of the image.` Preview reads that field |
 | 4 | Nit | `@keystatic/core@0.6.10` `fields.image` has no MIME or 2 MiB size validation API for PNG/JPEG/WEBP/GIF (`keystatic.config.ts:27-31`) | Open. Owner awareness. The pinned release cannot express those field errors without a custom control |
 | 5 | Nit | Optimistic Publish clears the draft on the same path as `Saved locally.` / `Committed.`, so a later Keystatic validation failure can drop a kept draft (`cms.js` publish) | Open. Same optimism as the success status text. Local e2e covers the successful path |
+
+### Findings, Gate 10 code review (Wave B)
+
+Author pass on `feature__002_blog_v1_wave_b` found 1
+Blocker, 5 Should-Fix, and 4 Nits; those items were
+addressed in `9459410`. An independent fresh-context
+security and correctness review of Wave B at commit
+`9459410` on 2026-12-18 found 1 Blocker and 3 Should-Fix
+(findings 11-14). A second independent fresh-context Gate
+10 review of `origin/main...HEAD` at commit `4ee5552` on
+2026-12-18 confirmed findings 11-15 Fixed and recorded
+finding 16 as a new Blocker. A third independent
+fresh-context Gate 10 review of `origin/main...HEAD` at
+commit `02a1c5b` on 2026-12-18 confirmed finding 16 Fixed
+and found no new Blocker or Should-Fix for
+`REQ-READ-008` or `REQ-XPOST-001`–`003`. Verdict: Pass.
+A fourth independent fresh-context Gate 10 review of the
+post-Pass delta `02a1c5b..4d0b324` (product change in
+`6a6b467` to `apps/blog/public/cms.js` and
+`tests/blog/distribute.test.ts`) on 2026-12-18 found
+finding 20. Verdict: Changes needed. A fifth independent
+fresh-context Gate 10 review of `origin/main...HEAD` at
+`cdd195b` on 2026-12-18 confirmed finding 20 Fixed and
+found findings 21–22. Verdict: Changes needed. A sixth
+independent fresh-context Gate 10 review of
+`origin/main...HEAD` at `8d2098c` on 2026-12-18 confirmed
+finding 22 Fixed, confirmed path-change gating for
+finding 21, and kept finding 21 Open for Discard.
+Verdict: Changes needed. A seventh independent
+fresh-context Gate 10 review of `origin/main...HEAD` at
+`75a8981` on 2026-12-18 confirmed finding 21 Fixed
+including Discard, confirmed finding 22 Fixed, and found
+no new Blocker or Should-Fix. Verdict: Pass. Follow
+[review](../../_shared/skills/review/SKILL.md).
+
+Checked with no finding at `02a1c5b`: `git diff
+origin/main -- SDD/design/` is empty; no invented design
+tokens and no `^`/`~` dependency ranges
+(`@codesandbox/sandpack-react` is exactly `2.20.0`); no
+unwanted inline comments in Wave B product sources; Vitest
+tests under `tests/` carry `[REQ-...]` and Playwright
+tests under `automation/` carry `@REQ-...` for
+`REQ-READ-008` and `REQ-XPOST-001`–`003`; CSRF cookie is
+`SameSite=Strict` and `Secure` on `https:`; production
+`authorizeDistribute` requires a Keystatic-named cookie
+and fails closed; fallback `error` strings do not embed
+secrets; server rebuilds trailing-slash canonicals and
+rejects mismatches; body key allowlist and
+markdown/companion length checks run; X and Bluesky
+over-limit and publish payloads use `companionCopy`;
+Sandpack is dynamic-`import()` only after click or
+post-load scroll; Godbolt iframe is created only on
+activate; findings 11-14 fixes are present in `cms.js`
+and `preview-rows.ts`; CI e2e prebuilds `build:phase-b`
+and `sandbox.spec.ts` calls `closeAllConnections()`
+(finding 15); `secretsFromLocals` prefers
+`locals.runtime.env` then `process.env`, and
+`[platform].ts` calls `secretsFromLocals(context.locals)`
+(finding 16); Vitest Wave B distribute, preview, and
+sandbox suites pass on that head.
+
+Checked on the post-Pass delta at `4d0b324`:
+`schedulePreviews` debounces Keystatic-driven
+`paintPreview` / `paintPreviews` at 50ms; `distribute`
+clears the pending preview timer; `showResult` restores
+same-entry results after a repaint; the new Vitest case
+pins chapter `canonicalUrl` once; `REQ-READ-008` sandbox
+lazy-load is unchanged; `REQ-XPOST-001`–`003` server and
+drawer contracts still hold.
+
+Checked at `cdd195b` against `origin/main...HEAD`,
+especially `apps/blog/public/cms.js`: Discard calls
+`clearPlatformResults` and `paintPreviews`;
+`paintPreviews` calls `syncResultsScope`, which clears
+when `draftId()` changes; finding 20 is Fixed. `REQ-READ-008`
+lazy-load in `sandbox.ts` / `sandbox.spec.ts` still holds.
+`REQ-XPOST-001`–`003` server paths in `distribute.ts` and
+the seven-platform drawer still hold for a single open
+entry. Findings 21–22 remained Open at that head.
+
+Checked at `8d2098c` against `origin/main...HEAD`,
+especially `apps/blog/public/cms.js`: `syncResultsScope`
+clears `companionField` on draft id change
+(`cms.js:195-201`); finding 22 Fixed. `distribute`
+captures `requestId` and `showResult` gates on
+`resultStillCurrent` (`cms.js:286-295`, `:298`,
+`:320-322`); path change makes `draftId()` diverge so
+late writes stop. Discard still sets `resultsForId` to
+the same `draftId()` (`cms.js:596-604`), so a late
+response after Discard still passes `resultStillCurrent`
+and repollutes `platformResults`; finding 21 Open at
+that head.
+No new Blocker or Should-Fix. `REQ-READ-008` lazy-load
+and `REQ-XPOST-001`–`003` server and drawer contracts
+still hold. Open Nits 8, 10, 18, 19, and 23.
+
+Checked at `75a8981` against `origin/main...HEAD`,
+especially `apps/blog/public/cms.js`: Discard and
+`syncResultsScope` call `bumpResultsGeneration`
+(`cms.js:196-199`, `:206`, `:634`), which increments
+`resultsGeneration` and clears `platformResults`.
+`distribute` captures `requestGeneration`
+(`cms.js:309`); `showResult` and in-flight checks use
+`resultStillCurrent` with matching generation
+(`cms.js:292-297`, `:301`, `:331-333`). Same-draftId
+Discard no longer admits a late write. Finding 21
+Fixed. Finding 22 remains Fixed. No new Blocker or
+Should-Fix. `REQ-READ-008` lazy-load in `sandbox.ts` /
+`sandbox.spec.ts` still holds. `REQ-XPOST-001`–`003`
+server paths in `distribute.ts` and the seven-platform
+drawer still hold. Open Nits 8, 10, 18, 19, and 23.
+
+| # | Severity | Finding | State |
+| --- | --- | --- | --- |
+| 1 | Blocker | Live preview drawer lacked over-limit copy UI | Fixed. `cms.js` shows `Over the limit`, disables the API button, and keeps `Copy` enabled |
+| 2 | Should-Fix | CSRF cookie omitted `Secure` on HTTPS | Fixed. Sets `Secure` when `location.protocol` is `https:` |
+| 3 | Should-Fix | Bluesky counts used code points in the drawer | Fixed. Uses `Intl.Segmenter` graphemes |
+| 4 | Should-Fix | Distribute requests sent empty tags | Fixed. `tagsFromForm` collects every `Tag` input |
+| 5 | Should-Fix | Chapter canonicals omitted the series segment | Fixed. Prefixed only when the slug has no `/` |
+| 6 | Should-Fix | Validation text still described Wave A-only traceability | Fixed in this section |
+| 7 | Nit | Dev.to test omitted outbound canonical assertion | Fixed |
+| 8 | Nit | Sandbox Playwright covers click only | Open |
+| 9 | Nit | Companion defaulted to 40 characters | Fixed. Starts empty |
+| 10 | Nit | Hashnode uses `redirect: "follow"` | Open |
+| 11 | Should-Fix | `tagsFromForm` reads a scalar `Tags.value`, but Keystatic tags are `fields.array` of `Tag` inputs, so CMS distribute still sends `[]` (`cms.js:141-148`, `keystatic.config.ts:7-10`) | Fixed. Collects every `Tag` labeled input. Confirmed at `4ee5552` (`cms.js:145-157`) |
+| 12 | Blocker | `chapterSlug` always prepends `Series` to the slug; with Keystatic `chapters/**` the slug is already `series/leaf`, so the canonical becomes `series/series/leaf` (`cms.js:128-133`) | Fixed. Prefixed only when the slug has no `/`. Confirmed at `4ee5552` (`cms.js:129-137`) |
+| 13 | Should-Fix | LinkedIn over-limit in `cms.js` uses companion-only `display` because `api` is false, while `preview-rows.ts` and Distribution count the payload with the appended canonical (`cms.js:207-209`, `preview-rows.ts:65-69`) | Fixed. Companion platforms use payload for over-limit. Confirmed at `4ee5552` (`cms.js:222-227`, `preview-rows.ts:68-73`) |
+| 14 | Should-Fix | Reddit preview checks title 300 only and never the body 10000 code-point limit from Distribution (`cms.js:76-83`, `preview-rows.ts:53-56`) | Fixed. Title 300 and body 10000 both trip over-limit. Confirmed at `4ee5552` (`cms.js:219-221`, `preview-rows.ts:66-73`) |
+| 15 | Should-Fix | CI `e2e` timed out after Sandpack keep-alive left `server.close()` hanging, and `build:phase-b` ran inside the 30s test | Fixed. `sandbox.spec.ts` closes connections; CI e2e runs `build:phase-b` before Playwright. Confirmed at `4ee5552`; CI `e2e` green |
+| 16 | Blocker | `POST /api/distribute/<platform>/` reads platform secrets only from `process.env` (`[platform].ts:10-27`, `:50`). On Cloudflare Pages the Worker env is `context.locals.runtime.env`, so configured `DEVTO_API_KEY`, Hashnode, X, and Bluesky secrets never enable the API path in production | Fixed. Confirmed at `02a1c5b`: `secretsFromLocals` (`distribute.ts:69-87`) prefers `locals.runtime.env`, falls back to `process.env`; route uses `secretsFromLocals(context.locals)` (`[platform].ts:30`); Vitest covers prefer-runtime and process fallback |
+| 17 | Should-Fix | At `02a1c5b`, `paintPreviews` on every Keystatic `MutationObserver` tick could freeze Chromium via Reddit `bodyText()`, and a repaint detached in-flight distribute result nodes (`cms.js` paint path) | Fixed in `6a6b467`. Debounces via `schedulePreviews` (50ms) and restores same-entry results from `platformResults` (`cms.js:24`, `:503-508`, `:247-249`, `:272-275`) |
+| 18 | Nit | `godboltUrl` builds `https://godbolt.org/#lang=...&source=...` (`sandbox.ts:62-64`). Compiler Explorer does not treat that hash as editor client state, so the Godbolt iframe may not show the fixture source | Open |
+| 19 | Nit | `PreviewDrawer` in `previews.tsx` is unused; the live drawer is `cms.js`. `previews.tsx:29-35` cannot disable an API button because `previewRows` rewrites over-limit API buttons to `Copy` | Open |
+| 20 | Should-Fix | `platformResults` is never cleared on Discard, path change, or draft id change, so `paintPreviews` can restore another entry's distribute outcome after discard or navigation (`cms.js:24`, `:247-249`, `:568-577`) | Fixed. Confirmed at `cdd195b`: `clearPlatformResults` (`cms.js:191-193`), `syncResultsScope` on `draftId()` change (`:195-200`, `:203`), Discard clears then repaints (`:588-593`) |
+| 21 | Should-Fix | `showResult` / in-flight `distribute` do not check `resultsForId` / `draftId()`, so a late response after Discard or path change writes back into `platformResults` and the current row (`cms.js:286-295`, `:297-358`) | Fixed. Confirmed at `75a8981`: `bumpResultsGeneration` on Discard and path change (`cms.js:196-199`, `:206`, `:634`); `resultStillCurrent` requires matching `requestGeneration` (`cms.js:292-297`, `:301`, `:309`) |
+| 22 | Should-Fix | `companionField` clears on Discard only; path / `draftId()` change via `syncResultsScope` leaves the previous entry's companion, so X/LinkedIn/Bluesky counts and payloads stay wrong after navigation (`cms.js:19-22`, `:195-201`, `:602`) | Fixed. Confirmed at `8d2098c`: `syncResultsScope` clears `companionField.value` on draft id change (`cms.js:195-201`) |
+| 23 | Nit | `[REQ-XPOST-001]` Vitest only asserts `cms.js` contains `clearPlatformResults` / `syncResultsScope` / `resultStillCurrent` strings, not Discard or path-change clear behavior (`preview.test.ts:42-45`) | Open |
 
 ## Validation
 
@@ -253,19 +445,30 @@ Each check is one of `local`, `CI`, `unavailable`, or `not applicable`.
 | Fresh-context Gate 10 code review | local |
 | GitHub Actions | CI |
 
-Gate 10 local re-verification exited `0` on 2026-12-18 with
-Node 22.24.0 and pnpm 10.34.10 after the Should-fix fixes.
-`pnpm test:coverage` is statements 97.43% (1102/1131),
-branches 90.43% (813/899), functions 98.93% (185/187), and
-lines 97.48% (1084/1112), from 217 tests in 39 files.
-`pnpm traceability` reports every active Wave A and harness
-requirement and does not report `REQ-READ-008` or
+Wave B local verification exited `0` on 2026-12-18 with
+Node 22.24.0 and pnpm 10.34.10. `pnpm test:coverage` is
+statements 97.43% (1102/1131), branches 90.43% (813/899),
+functions 98.93% (185/187), and lines 97.48% (1084/1112).
+`pnpm traceability` reports every active harness, Wave A,
+and Wave B requirement, including `REQ-READ-008` and
 `REQ-XPOST-001` through `REQ-XPOST-003`. `pnpm e2e` passed
-39 tests on `desktop-chromium` and `iphone-webkit`
+47 tests on `desktop-chromium` and `iphone-webkit`
 (`iPhone 15`). `pnpm seo:check` passed 3 tests. `git diff`
-of `SDD/design/` is empty. `pnpm format:check` skips `SDD/`
-through `.prettierignore`. The Gate 10 review verdict is
-Pass under Review. GitHub Actions on this branch has not
-been re-recorded after this push.
+of `SDD/design/` is empty. Independent Gate 10 Wave B
+review at `02a1c5b` is Pass: findings 11-16 Fixed; open
+Nits were then 8, 10, 17, and 18. Vitest on that head
+passed 229 tests. GitHub Actions on `4ee5552` was green
+(`e2e`, `ci-pass`). Post-Pass Gate 10 review of `6a6b467`
+at HEAD `4d0b324` is Changes needed: finding 17 Fixed;
+finding 20 Open then. Independent Gate 10 review of
+`cdd195b` is Changes needed: finding 20 Fixed; findings
+21–22 Open Should-Fix; Nits 8, 10, 18, 19, and 23 Open.
+Independent Gate 10 review of `8d2098c` is Changes
+needed: finding 22 Fixed; finding 21 Open for Discard
+(path-change half Fixed); Nits 8, 10, 18, 19, and 23 Open.
+Independent Gate 10 review of `75a8981` is Pass: finding
+21 Fixed including Discard; finding 22 Fixed; no new
+Blocker or Should-Fix; Nits 8, 10, 18, 19, and 23 Open.
+`REQ-READ-008` and `REQ-XPOST-001`–`003` still hold.
 
 NEVER record a check as passed that did not run.

@@ -29,6 +29,7 @@ const JOB_COMMANDS: Record<string, readonly string[]> = {
   e2e: [
     "pnpm exec playwright install --with-deps chromium webkit",
     "pnpm --filter @abindran/blog build:fixture",
+    "pnpm --filter @abindran/blog build:phase-b",
     "pnpm e2e",
   ],
   seo: [

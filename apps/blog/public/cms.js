@@ -14,9 +14,379 @@
   discard.textContent = "Discard draft";
   const preview = document.createElement("section");
   preview.setAttribute("aria-label", "Preview");
+  const previews = document.createElement("section");
+  previews.setAttribute("aria-label", "Previews");
+  const companionField = document.createElement("textarea");
+  companionField.setAttribute("aria-label", "Companion");
+  companionField.rows = 3;
+  companionField.value = "";
   const store = "drafts";
+  let platformResults = {};
+  let resultsForId = location.pathname.replace(/\/+$/, "") || location.pathname;
+  let resultsGeneration = 0;
   let timer = 0;
+  let previewTimer = 0;
   let applied = "";
+
+  const PLATFORMS = [
+    {
+      id: "devto",
+      label: "Dev.to",
+      button: "Cross-post",
+      kind: "title",
+      limit: 128,
+      api: true,
+    },
+    {
+      id: "hashnode",
+      label: "Hashnode",
+      button: "Cross-post",
+      kind: "title",
+      limit: 150,
+      api: true,
+    },
+    {
+      id: "medium",
+      label: "Medium",
+      button: "Copy",
+      kind: "title",
+      api: false,
+    },
+    {
+      id: "x",
+      label: "X",
+      button: "Post",
+      kind: "companion",
+      limit: 280,
+      api: true,
+    },
+    {
+      id: "linkedin",
+      label: "LinkedIn",
+      button: "Copy",
+      kind: "companion",
+      limit: 3000,
+      api: false,
+    },
+    {
+      id: "bluesky",
+      label: "Bluesky",
+      button: "Post",
+      kind: "companion",
+      limit: 300,
+      graphemes: true,
+      api: true,
+    },
+    {
+      id: "reddit",
+      label: "Reddit",
+      button: "Copy",
+      kind: "reddit",
+      limit: 300,
+      bodyLimit: 10000,
+      api: false,
+    },
+  ];
+
+  function csrfToken() {
+    const match = document.cookie
+      .split("; ")
+      .find((part) => part.startsWith("abindran_csrf="));
+    if (match) return match.slice("abindran_csrf=".length);
+    const token = crypto.randomUUID().replace(/-/g, "");
+    const secure = location.protocol === "https:" ? "; Secure" : "";
+    document.cookie = `abindran_csrf=${token}; path=/; SameSite=Strict${secure}`;
+    return token;
+  }
+
+  function codePoints(text) {
+    return Array.from(text).length;
+  }
+
+  function graphemes(text) {
+    if (typeof Intl !== "undefined" && Intl.Segmenter) {
+      return Array.from(
+        new Intl.Segmenter("en", { granularity: "grapheme" }).segment(text),
+      ).length;
+    }
+    return codePoints(text);
+  }
+
+  function companionWithCanonical(companion, canonical) {
+    return companion.includes(canonical)
+      ? companion
+      : `${companion}\n${canonical}`;
+  }
+
+  function slugValue(current) {
+    const title = current.Title ? current.Title.value : "";
+    return (
+      (current.Slug && current.Slug.value) ||
+      title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") ||
+      "entry"
+    );
+  }
+
+  function chapterSlug(current) {
+    const series = current.Series
+      ? String(current.Series.value || "").trim()
+      : "";
+    const leaf = slugValue(current);
+    if (leaf.includes("/")) return leaf;
+    if (series) return `${series}/${leaf}`;
+    return leaf;
+  }
+
+  function entrySlug(current) {
+    return collectionFor() === "chapters"
+      ? chapterSlug(current)
+      : slugValue(current);
+  }
+
+  function tagsFromForm() {
+    const tags = [];
+    for (const label of document.querySelectorAll("label")) {
+      const name = (label.textContent || "").trim();
+      if (name !== "Tag") continue;
+      const control =
+        label.control || label.querySelector("input, textarea, select");
+      if (!control) continue;
+      const value = String(control.value || "").trim();
+      if (value) tags.push(value);
+    }
+    return tags;
+  }
+
+  function canonicalFor(slug) {
+    const path = location.pathname;
+    if (path.includes("/collection/notes/")) {
+      return `https://blog.abindran.com/notes/${slug || "entry"}/`;
+    }
+    if (path.includes("/collection/chapters/")) {
+      return `https://blog.abindran.com/series/${slug || "entry"}/`;
+    }
+    return `https://blog.abindran.com/posts/${slug || "entry"}/`;
+  }
+
+  function collectionFor() {
+    const path = location.pathname;
+    if (path.includes("/collection/notes/")) return "notes";
+    if (path.includes("/collection/chapters/")) return "chapters";
+    return "posts";
+  }
+
+  function wrapUrl(target, href) {
+    target.replaceChildren();
+    const parts = href.split(/(?=\/)/);
+    for (const part of parts) {
+      target.append(document.createTextNode(part));
+      if (part.startsWith("/")) {
+        target.append(document.createElement("wbr"));
+      }
+    }
+  }
+
+  function clearPlatformResults() {
+    platformResults = {};
+  }
+
+  function bumpResultsGeneration() {
+    resultsGeneration += 1;
+    clearPlatformResults();
+  }
+
+  function syncResultsScope() {
+    const id = draftId();
+    if (id === resultsForId) return;
+    resultsForId = id;
+    companionField.value = "";
+    bumpResultsGeneration();
+  }
+
+  function paintPreviews() {
+    syncResultsScope();
+    const current = fields();
+    const title = current.Title ? current.Title.value : "";
+    const slug = entrySlug(current);
+    const canonical = canonicalFor(slug);
+    const payloadCompanion = companionWithCanonical(
+      companionField.value,
+      canonical,
+    );
+    const heading = document.createElement("h2");
+    heading.textContent = "Previews";
+    const list = document.createElement("ul");
+    for (const platform of PLATFORMS) {
+      const row = document.createElement("li");
+      row.dataset.platform = platform.id;
+      const name = document.createElement("span");
+      name.textContent = platform.label;
+      const count = document.createElement("span");
+      let display = codePoints(title);
+      let payload = display;
+      if (platform.kind === "companion") {
+        display = platform.graphemes
+          ? graphemes(companionField.value)
+          : codePoints(companionField.value);
+        payload = platform.graphemes
+          ? graphemes(payloadCompanion)
+          : codePoints(payloadCompanion);
+      } else if (platform.kind === "reddit") {
+        display = codePoints(title);
+        payload = display;
+      }
+      const bodyOver =
+        platform.kind === "reddit" &&
+        codePoints(bodyText()) > platform.bodyLimit;
+      const overLimit =
+        (platform.limit !== undefined &&
+          (platform.kind === "companion"
+            ? payload > platform.limit
+            : display > platform.limit)) ||
+        bodyOver;
+      count.textContent =
+        platform.id === "medium" || platform.limit === undefined
+          ? String(display)
+          : `${display}/${platform.limit}`;
+      const url = document.createElement("span");
+      wrapUrl(url, canonical);
+      const nodes = [name, count, url];
+      if (overLimit) {
+        const warn = document.createElement("span");
+        warn.textContent = "Over the limit";
+        nodes.push(warn);
+      }
+      const action = document.createElement("button");
+      action.type = "button";
+      action.textContent = platform.button;
+      const result = document.createElement("span");
+      result.dataset.result = platform.id;
+      if (platformResults[platform.id]) {
+        result.textContent = platformResults[platform.id];
+      }
+      if (overLimit && platform.api) {
+        action.disabled = true;
+        action.dataset.locked = "1";
+        const copy = document.createElement("button");
+        copy.type = "button";
+        copy.textContent = "Copy";
+        copy.addEventListener("click", () => {
+          void distribute(platform.id, copy);
+        });
+        nodes.push(action, copy, result);
+      } else {
+        action.addEventListener("click", () => {
+          void distribute(platform.id, action);
+        });
+        nodes.push(action, result);
+      }
+      row.append(...nodes);
+      list.append(row);
+    }
+    previews.replaceChildren(heading, companionField, list);
+  }
+
+  function resultStillCurrent(requestId, requestGeneration) {
+    return (
+      requestId === resultsForId &&
+      draftId() === requestId &&
+      requestGeneration === resultsGeneration
+    );
+  }
+
+  function showResult(platform, text, requestId, requestGeneration) {
+    if (!resultStillCurrent(requestId, requestGeneration)) return;
+    platformResults[platform] = text;
+    const node = previews.querySelector(`[data-result="${platform}"]`);
+    if (node) node.textContent = text;
+  }
+
+  async function distribute(platform, button) {
+    const requestId = draftId();
+    const requestGeneration = resultsGeneration;
+    const current = fields();
+    const title = current.Title ? current.Title.value : "";
+    const token = csrfToken();
+    window.clearTimeout(previewTimer);
+    button.disabled = true;
+    try {
+      const response = await fetch(`/api/distribute/${platform}/`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-abindran-csrf": token,
+        },
+        body: JSON.stringify({
+          collection: collectionFor(),
+          slug: entrySlug(current),
+          title: title || "Untitled",
+          markdown: bodyText(),
+          tags: tagsFromForm(),
+          companion: companionField.value,
+        }),
+      });
+      if (!resultStillCurrent(requestId, requestGeneration)) return;
+      const data = await response.json();
+      if (!resultStillCurrent(requestId, requestGeneration)) return;
+      if (data.error === "over_limit") {
+        showResult(platform, "Over the limit", requestId, requestGeneration);
+        if (data.text) {
+          try {
+            await navigator.clipboard.writeText(data.text);
+          } catch {
+            void data;
+          }
+        }
+      } else if (data.mode === "copy" || data.status === "copy") {
+        showResult(platform, data.text || "copy", requestId, requestGeneration);
+        if (data.text) {
+          try {
+            await navigator.clipboard.writeText(data.text);
+          } catch {
+            void data;
+          }
+        }
+      } else if (data.status === "published") {
+        showResult(
+          platform,
+          data.url || "published",
+          requestId,
+          requestGeneration,
+        );
+      } else if (data.status === "fallback") {
+        showResult(
+          platform,
+          data.text || data.error || "fallback",
+          requestId,
+          requestGeneration,
+        );
+      } else {
+        showResult(
+          platform,
+          data.error || String(response.status),
+          requestId,
+          requestGeneration,
+        );
+      }
+    } catch (error) {
+      showResult(
+        platform,
+        error && error.message ? error.message : "error",
+        requestId,
+        requestGeneration,
+      );
+    } finally {
+      if (
+        resultStillCurrent(requestId, requestGeneration) &&
+        !button.dataset.locked
+      ) {
+        button.disabled = false;
+      }
+    }
+  }
 
   function draftId() {
     return location.pathname.replace(/\/+$/, "") || location.pathname;
@@ -188,6 +558,14 @@
     preview.replaceChildren(...nodes);
   }
 
+  function schedulePreviews() {
+    window.clearTimeout(previewTimer);
+    previewTimer = window.setTimeout(() => {
+      paintPreview();
+      paintPreviews();
+    }, 50);
+  }
+
   function schedule() {
     window.clearTimeout(timer);
     timer = window.setTimeout(() => {
@@ -195,7 +573,7 @@
       if (record.body === "" && record.title === "") return;
       void persist(record);
     }, 300);
-    paintPreview();
+    schedulePreviews();
   }
 
   async function restore() {
@@ -251,9 +629,13 @@
     const node = editor();
     if (node) node.textContent = "";
     for (const control of Object.values(fields())) control.value = "";
+    companionField.value = "";
+    resultsForId = id;
+    bumpResultsGeneration();
     sessionStorage.removeItem("abindran-cms-status");
     status.textContent = "";
     paintPreview();
+    paintPreviews();
     void clearDraft(id);
   });
   document.addEventListener("input", schedule);
@@ -263,11 +645,16 @@
     if (document.body.querySelector("[data-cms-tools]")) return;
     const tools = document.createElement("div");
     tools.setAttribute("data-cms-tools", "");
-    tools.append(top, preview, bottom, discard, status);
+    tools.append(top, preview, previews, bottom, discard, status);
     const saved = sessionStorage.getItem("abindran-cms-status");
     if (saved) status.textContent = saved;
+    paintPreviews();
     document.body.prepend(tools);
   }
+
+  companionField.addEventListener("input", () => {
+    schedulePreviews();
+  });
 
   mount();
   new MutationObserver((records) => {
@@ -279,7 +666,7 @@
     });
     if (internal) return;
     mount();
-    paintPreview();
+    schedulePreviews();
     void restore();
   }).observe(document.documentElement, { childList: true, subtree: true });
   window.setTimeout(() => {

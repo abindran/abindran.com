@@ -146,6 +146,7 @@ jobs:
           path: apps
       - run: pnpm exec playwright install --with-deps chromium webkit
       - run: pnpm --filter @abindran/blog build:fixture
+      - run: pnpm --filter @abindran/blog build:phase-b
       - run: pnpm e2e
       - name: Upload playwright-report
         if: always()

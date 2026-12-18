@@ -2,6 +2,7 @@
 import { getCollection, render } from "astro:content";
 import Entry from "../../../components/Entry.astro";
 import NewsletterForm from "../../../components/NewsletterForm.astro";
+import Sandbox from "../../../components/Sandbox.tsx";
 import {
   chaptersOf,
   entryPath,
@@ -82,7 +83,11 @@ const path = `/series/${seriesSlug}/${slug}/`;
       <a href={`/series/${seriesSlug}/`}>Series</a>
       {next ? <a href={entryPath(next)}>Next</a> : null}
     </nav>
-    <Content />
+    <Content components={{ Sandbox }} />
   </Entry>
   <NewsletterForm />
+  <script>
+    import { bindSandboxes } from "../../../scripts/sandbox.ts";
+    bindSandboxes();
+  </script>
 </BaseLayout>

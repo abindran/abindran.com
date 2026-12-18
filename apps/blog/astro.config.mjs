@@ -9,6 +9,7 @@ import { defineConfig, envField } from "astro/config";
 import { remarkDiagrams } from "./src/lib/diagram.ts";
 import { assertEntries, contentRoot, loadEntries } from "./src/lib/entries.ts";
 import { remarkMath } from "./src/lib/math.ts";
+import { remarkSandbox } from "./src/lib/sandbox.ts";
 import { homeDescription } from "./src/lib/seo.ts";
 
 function blogEntries() {
@@ -120,6 +121,6 @@ export default defineConfig({
     },
   },
   markdown: {
-    remarkPlugins: [remarkMath, remarkDiagrams],
+    remarkPlugins: [remarkMath, remarkDiagrams, remarkSandbox],
   },
 });
