@@ -157,8 +157,8 @@ describe("traceability", () => {
       expect(active).toContain(id);
     }
     expect(active).not.toContain("REQ-HAR-009");
-    expect(active).not.toContain("REQ-READ-008");
-    expect(active).not.toContain("REQ-XPOST-001");
+    expect(active).toContain("REQ-READ-008");
+    expect(active).toContain("REQ-XPOST-001");
     expect(active).toEqual(
       [
         ...harness,
@@ -180,9 +180,13 @@ describe("traceability", () => {
         "REQ-READ-005",
         "REQ-READ-006",
         "REQ-READ-007",
+        "REQ-READ-008",
         "REQ-SEO-001",
         "REQ-SEO-002",
         "REQ-SEO-003",
+        "REQ-XPOST-001",
+        "REQ-XPOST-002",
+        "REQ-XPOST-003",
       ].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)),
     );
   });

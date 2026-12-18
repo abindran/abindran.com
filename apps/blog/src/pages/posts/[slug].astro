@@ -3,6 +3,7 @@ import { getCollection, render } from "astro:content";
 import Comments from "../../components/Comments.astro";
 import Entry from "../../components/Entry.astro";
 import NewsletterForm from "../../components/NewsletterForm.astro";
+import Sandbox from "../../components/Sandbox.tsx";
 import ViewCount from "../../components/ViewCount.astro";
 import { loadEntries, type ContentEntry } from "../../lib/entries.ts";
 import { ogImageUrl, pageGraph } from "../../lib/seo.ts";
@@ -49,8 +50,12 @@ const path = `/posts/${post.id}/`;
     tags={entry.tags}
   >
     <ViewCount slot="views" slug={`posts/${post.id}`} />
-    <Content />
+    <Content components={{ Sandbox }} />
   </Entry>
   <Comments />
   <NewsletterForm />
+  <script>
+    import { bindSandboxes } from "../../scripts/sandbox.ts";
+    bindSandboxes();
+  </script>
 </BaseLayout>

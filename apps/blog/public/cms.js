@@ -14,9 +14,183 @@
   discard.textContent = "Discard draft";
   const preview = document.createElement("section");
   preview.setAttribute("aria-label", "Preview");
+  const previews = document.createElement("section");
+  previews.setAttribute("aria-label", "Previews");
+  const companionField = document.createElement("textarea");
+  companionField.setAttribute("aria-label", "Companion");
+  companionField.rows = 3;
+  companionField.value = "x".repeat(40);
   const store = "drafts";
   let timer = 0;
   let applied = "";
+
+  const PLATFORMS = [
+    { id: "devto", label: "Dev.to", button: "Cross-post", kind: "article" },
+    {
+      id: "hashnode",
+      label: "Hashnode",
+      button: "Cross-post",
+      kind: "article",
+    },
+    { id: "medium", label: "Medium", button: "Copy", kind: "article" },
+    { id: "x", label: "X", button: "Post", kind: "companion", limit: 280 },
+    {
+      id: "linkedin",
+      label: "LinkedIn",
+      button: "Copy",
+      kind: "companion",
+      limit: 3000,
+    },
+    {
+      id: "bluesky",
+      label: "Bluesky",
+      button: "Post",
+      kind: "companion",
+      limit: 300,
+    },
+    { id: "reddit", label: "Reddit", button: "Copy", kind: "article" },
+  ];
+
+  function csrfToken() {
+    const match = document.cookie
+      .split("; ")
+      .find((part) => part.startsWith("abindran_csrf="));
+    if (match) return match.slice("abindran_csrf=".length);
+    const token = crypto.randomUUID().replace(/-/g, "");
+    document.cookie = `abindran_csrf=${token}; path=/; SameSite=Strict`;
+    return token;
+  }
+
+  function codePoints(text) {
+    return Array.from(text).length;
+  }
+
+  function canonicalFor(slug) {
+    const path = location.pathname;
+    if (path.includes("/collection/notes/")) {
+      return `https://blog.abindran.com/notes/${slug || "entry"}/`;
+    }
+    if (path.includes("/collection/chapters/")) {
+      return `https://blog.abindran.com/series/${slug || "entry"}/`;
+    }
+    return `https://blog.abindran.com/posts/${slug || "entry"}/`;
+  }
+
+  function collectionFor() {
+    const path = location.pathname;
+    if (path.includes("/collection/notes/")) return "notes";
+    if (path.includes("/collection/chapters/")) return "chapters";
+    return "posts";
+  }
+
+  function wrapUrl(target, href) {
+    target.replaceChildren();
+    const parts = href.split(/(?=\/)/);
+    for (const part of parts) {
+      target.append(document.createTextNode(part));
+      if (part.startsWith("/")) {
+        target.append(document.createElement("wbr"));
+      }
+    }
+  }
+
+  function paintPreviews() {
+    const current = fields();
+    const title = current.Title ? current.Title.value : "";
+    const slug =
+      (current.Slug && current.Slug.value) ||
+      title
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") ||
+      "entry";
+    const canonical = canonicalFor(slug);
+    const heading = document.createElement("h2");
+    heading.textContent = "Previews";
+    const list = document.createElement("ul");
+    for (const platform of PLATFORMS) {
+      const row = document.createElement("li");
+      row.dataset.platform = platform.id;
+      const name = document.createElement("span");
+      name.textContent = platform.label;
+      const count = document.createElement("span");
+      let value = codePoints(title);
+      if (platform.kind === "companion") {
+        value = codePoints(companionField.value);
+      }
+      count.textContent =
+        platform.id === "medium"
+          ? String(value)
+          : platform.limit
+            ? `${value}/${platform.limit}`
+            : String(value);
+      const url = document.createElement("span");
+      wrapUrl(url, canonical);
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = platform.button;
+      const result = document.createElement("span");
+      result.dataset.result = platform.id;
+      button.addEventListener("click", () => {
+        void distribute(platform.id, result, button);
+      });
+      row.append(name, count, url, button, result);
+      list.append(row);
+    }
+    previews.replaceChildren(heading, companionField, list);
+  }
+
+  async function distribute(platform, result, button) {
+    const current = fields();
+    const slug = current.Slug ? current.Slug.value : "";
+    const title = current.Title ? current.Title.value : "";
+    const token = csrfToken();
+    button.disabled = true;
+    try {
+      const response = await fetch(`/api/distribute/${platform}/`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          "x-abindran-csrf": token,
+        },
+        body: JSON.stringify({
+          collection: collectionFor(),
+          slug:
+            slug ||
+            title
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, "-")
+              .replace(/^-|-$/g, "") ||
+            "entry",
+          title: title || "Untitled",
+          markdown: bodyText(),
+          tags: [],
+          companion: companionField.value,
+        }),
+      });
+      const data = await response.json();
+      if (data.mode === "copy" || data.status === "copy") {
+        result.textContent = data.text || "copy";
+        if (data.text) {
+          try {
+            await navigator.clipboard.writeText(data.text);
+          } catch {
+            void data;
+          }
+        }
+      } else if (data.status === "published") {
+        result.textContent = data.url || "published";
+      } else if (data.status === "fallback") {
+        result.textContent = data.text || data.error || "fallback";
+      } else {
+        result.textContent = data.error || String(response.status);
+      }
+    } catch (error) {
+      result.textContent = error && error.message ? error.message : "error";
+    } finally {
+      button.disabled = false;
+    }
+  }
 
   function draftId() {
     return location.pathname.replace(/\/+$/, "") || location.pathname;
@@ -196,6 +370,7 @@
       void persist(record);
     }, 300);
     paintPreview();
+    paintPreviews();
   }
 
   async function restore() {
@@ -263,11 +438,16 @@
     if (document.body.querySelector("[data-cms-tools]")) return;
     const tools = document.createElement("div");
     tools.setAttribute("data-cms-tools", "");
-    tools.append(top, preview, bottom, discard, status);
+    tools.append(top, preview, previews, bottom, discard, status);
     const saved = sessionStorage.getItem("abindran-cms-status");
     if (saved) status.textContent = saved;
+    paintPreviews();
     document.body.prepend(tools);
   }
+
+  companionField.addEventListener("input", () => {
+    paintPreviews();
+  });
 
   mount();
   new MutationObserver((records) => {
@@ -280,6 +460,7 @@
     if (internal) return;
     mount();
     paintPreview();
+    paintPreviews();
     void restore();
   }).observe(document.documentElement, { childList: true, subtree: true });
   window.setTimeout(() => {

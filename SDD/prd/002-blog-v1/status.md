@@ -19,11 +19,12 @@ Gate 4 on 2026-12-18 with "Defaults, Approved 002". The
 Gate 4 fresh-context spec review on 2026-12-18 gave the
 verdict Pass. See [Review](#review). The [plan](plan.md) is
 `Approved`. The owner approved Gate 6 on 2026-12-18 by
-merging PR #7. Wave A implementation and Gate 9 tests are
-done. The Gate 10 fresh-context code review on 2026-12-18
-gave the verdict Pass. The open pull request is gate
-Verify. Gate 12 human merge stays with the owner. See
-[Review](#review).
+merging PR #7. Wave A is merged. Wave B restores Phase B
+headings into `spec.md`, implements sandboxes and
+cross-posting, and adds Gate 9 tests. The open draft pull
+request is gate Verify, awaiting an independent
+fresh-context Gate 10 code review. Gate 12 human merge
+stays with the owner. See [Review](#review).
 
 ## Approvals
 

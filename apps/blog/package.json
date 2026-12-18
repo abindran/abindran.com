@@ -8,6 +8,7 @@
     "build": "node --disable-warning=ExperimentalWarning ../../scripts/blog/view-manifest.ts && node --disable-warning=ExperimentalWarning ../../scripts/og/generate.ts && astro build && pagefind --site dist",
     "typecheck": "node --disable-warning=ExperimentalWarning ../../scripts/blog/view-manifest.ts && astro check --minimumFailingSeverity warning",
     "build:fixture": "BLOG_CONTENT_ROOT=../../tests/fixtures/blog-content BLOG_PROFILE=../../tests/fixtures/blog-profile.json node --disable-warning=ExperimentalWarning ../../scripts/blog/view-manifest.ts && BLOG_CONTENT_ROOT=../../tests/fixtures/blog-content BLOG_PROFILE=../../tests/fixtures/blog-profile.json node --disable-warning=ExperimentalWarning ../../scripts/og/generate.ts && BLOG_CONTENT_ROOT=../../tests/fixtures/blog-content BLOG_PROFILE=../../tests/fixtures/blog-profile.json astro build --config astro.fixture.config.mjs && pagefind --site ../../tests/fixtures/blog-dist",
+    "build:phase-b": "BLOG_CONTENT_ROOT=../../tests/fixtures/blog-phase-b BLOG_PROFILE=../../tests/fixtures/blog-profile.json node --disable-warning=ExperimentalWarning ../../scripts/blog/view-manifest.ts && BLOG_CONTENT_ROOT=../../tests/fixtures/blog-phase-b BLOG_PROFILE=../../tests/fixtures/blog-profile.json node --disable-warning=ExperimentalWarning ../../scripts/og/generate.ts && BLOG_CONTENT_ROOT=../../tests/fixtures/blog-phase-b BLOG_PROFILE=../../tests/fixtures/blog-profile.json astro build --config astro.phase-b.config.mjs && pagefind --site ../../tests/fixtures/blog-phase-b-dist",
     "d1:migrate": "node --disable-warning=ExperimentalWarning ../../scripts/blog/d1-migrate.ts"
   },
   "dependencies": {
@@ -16,6 +17,7 @@
     "@astrojs/cloudflare": "12.6.13",
     "@astrojs/mdx": "4.3.14",
     "@astrojs/react": "4.4.2",
+    "@codesandbox/sandpack-react": "2.20.0",
     "@keystar/ui": "0.10.2",
     "@keystatic/astro": "6.0.0",
     "@keystatic/core": "0.6.10",

@@ -45,7 +45,7 @@ test(
     ]);
     await chooser.setFiles(png(`${slug}.png`));
     await page.getByLabel("Alt text").fill(`${slug} alt`);
-    const preview = page.getByRole("region", { name: "Preview" });
+    const preview = page.getByRole("region", { name: "Preview", exact: true });
     await expect(preview).toContainText(`Note ${slug}`);
     await expect(
       preview.getByRole("img", { name: `${slug} alt` }),

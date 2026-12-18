@@ -8,3 +8,4 @@ coverage/
 test-results/
 playwright-report/
 tests/fixtures/blog-dist/
+tests/fixtures/blog-phase-b-dist/
