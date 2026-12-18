@@ -74,8 +74,9 @@ compatible with the platforms below.
 ## Authoring
 
 - The author MUST be able to write content, preview it across
-  those platforms, and publish from an iPhone.
-- The CMS workflow MUST be mobile Safari and PWA-friendly.
+  platforms, and publish from an iPhone.
+- The CMS workflow MUST be responsive, mobile Safari, and
+  PWA-friendly.
 - Editing MUST be touch-friendly.
 - A draft MUST persist across a reload.
 - Publish from iOS MUST be one tap.

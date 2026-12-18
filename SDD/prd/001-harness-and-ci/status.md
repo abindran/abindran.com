@@ -20,6 +20,16 @@ Current phase: PRD
 
 No gate is approved. This draft does not approve itself.
 
+## Inputs
+
+- 2026-12-18. "the author must be able to write content,
+  preview across platforms, and publish from their iPhone
+  (mobile Safari / PWA-friendly responsive CMS workflow,
+  touch-friendly editing, draft persistence, and one-tap
+  publish from iOS)." Recorded in the constitution and the
+  tech stack. The harness covers it with mobile Safari / iOS
+  viewport testing in `REQ-HAR-006`.
+
 ## Review
 
 Verdict: not recorded. The author does not review this draft.

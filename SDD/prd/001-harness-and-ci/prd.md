@@ -147,8 +147,13 @@ requirement it covers. Follow
 The system shall run Playwright tests under `automation/`.
 Each of those tests shall carry `@REQ-...`. The system shall
 capture screenshots for visual QA and shall keep them as
-artifacts. The system shall include a mobile Safari / iOS
-viewport project that uses WebKit and an iPhone viewport.
+artifacts. The system shall cover mobile viewports. That
+coverage shall include a mobile Safari / iOS viewport
+project that uses WebKit and an iPhone viewport, so the
+iPhone authoring rule in
+[constitution](../../project/constitution.md) and
+[tech stack](../../project/tech-stack.md) can be tested
+from the harness.
 Follow [traceability](../../_shared/traceability.md).
 
 - Given a Playwright test under `automation/` tagged

@@ -13,6 +13,6 @@
   the blog. A cross-post's canonical URL points at the blog.
 - Analytics are privacy-first and first-party.
 - The author can write content, preview it across platforms,
-  and publish from an iPhone. The CMS workflow is mobile
-  Safari and PWA-friendly, editing is touch-friendly, a draft
-  persists, and publish from iOS is one tap.
+  and publish from an iPhone. The CMS workflow is responsive,
+  mobile Safari and PWA-friendly, with touch-friendly editing,
+  draft persistence, and one-tap publish from iOS.
