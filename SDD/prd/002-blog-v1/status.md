@@ -23,10 +23,11 @@ merging PR #7. Wave A is merged. Wave B restores Phase B
 headings into `spec.md`, implements sandboxes and
 cross-posting, and adds Gate 9 tests. The open draft pull
 request is gate Verify. The independent Gate 10 review at
-`02a1c5b` is Pass. A later fresh-context review of the
-post-Pass `cms.js` delta (`6a6b467`, HEAD `4d0b324`) is
-Changes needed (finding 20). Gate 12 human merge stays
-with the owner. See [Review](#review).
+`02a1c5b` is Pass. Later fresh-context reviews of post-Pass
+`cms.js` deltas recorded findings 20–22. At HEAD
+`75a8981`, finding 21 is Fixed and Gate 10 Wave B is
+Pass. Gate 12 human merge stays with the owner. See
+[Review](#review).
 
 ## Approvals
 
@@ -107,28 +108,20 @@ Gate 6. The author of the plan did not review it. Follow
 
 ### Code
 
-Verdict: Changes needed. Wave A Gate 10 at
+Verdict: Pass. Wave A Gate 10 at
 `feature__002_blog_v1_wave_a` on 2026-12-18 found 0
 Blockers, 3 Should-Fix (fixed), and 2 Nits. Wave B Gate 10
 at product HEAD `02a1c5b` on 2026-12-18 found 0 Blockers,
 0 Should-Fix, and 4 open Nits (then numbered 8, 10, 17,
-18). Finding 16 is Fixed. Post-Pass commit `6a6b467`
-changed `apps/blog/public/cms.js` and
-`tests/blog/distribute.test.ts`. A fresh-context review of
-that delta at branch HEAD `4d0b324` on 2026-12-18 found 0
-Blockers, 1 Should-Fix (finding 20), and open Nits 8, 10,
-18, 19. Finding 17 is Fixed for same-entry paint freeze
-and wipe. Commit `cdd195b` added `clearPlatformResults`
-and `syncResultsScope`. An independent fresh-context Gate
-10 review of `origin/main...HEAD` at `cdd195b` on
-2026-12-18 confirmed finding 20 Fixed and recorded
-findings 21–22. Commit `8d2098c` added `resultStillCurrent`
-and companion clear in `syncResultsScope`. An independent
+18). Finding 16 is Fixed. Post-Pass commits through
+`75a8981` addressed findings 17 and 20–22. An independent
 fresh-context Gate 10 review of `origin/main...HEAD` at
-`8d2098c` on 2026-12-18 confirmed finding 22 Fixed and
-kept finding 21 Open for Discard. Authors did not review
-their own work. Follow
-[review](../../_shared/skills/review/SKILL.md).
+`75a8981` on 2026-12-18 confirmed finding 21 Fixed
+(including Discard via `bumpResultsGeneration` /
+`requestGeneration` in `resultStillCurrent`), finding 22
+Fixed, no new Blocker or Should-Fix, and open Nits 8, 10,
+18, 19, and 23. Authors did not review their own work.
+Follow [review](../../_shared/skills/review/SKILL.md).
 
 - Code. Gate 10 fresh-context review of Wave A on
   2026-12-18. Verdict: Pass. 0 Blockers, 3 Should-Fix
@@ -171,6 +164,12 @@ their own work. Follow
   Fixed. Path-change half of finding 21 Fixed via
   `resultStillCurrent`. Open Nits 8, 10, 18, 19, and 23.
   `REQ-READ-008` and `REQ-XPOST-001`–`003` still hold.
+- Code. Independent Gate 10 fresh-context review of Wave B
+  at commit `75a8981` (`origin/main...HEAD`) on
+  2026-12-18. Verdict: Pass. 0 Blockers, 0 Should-Fix.
+  Finding 21 Fixed including Discard. Finding 22 Fixed.
+  Open Nits 8, 10, 18, 19, and 23. `REQ-READ-008` and
+  `REQ-XPOST-001`–`003` still hold.
 
 Checked with no finding: `git diff main -- SDD/design/` is
 empty; no `^`/`~` dependency ranges and no Tailwind;
@@ -310,7 +309,11 @@ independent fresh-context Gate 10 review of
 `origin/main...HEAD` at `8d2098c` on 2026-12-18 confirmed
 finding 22 Fixed, confirmed path-change gating for
 finding 21, and kept finding 21 Open for Discard.
-Verdict: Changes needed. Follow
+Verdict: Changes needed. A seventh independent
+fresh-context Gate 10 review of `origin/main...HEAD` at
+`75a8981` on 2026-12-18 confirmed finding 21 Fixed
+including Discard, confirmed finding 22 Fixed, and found
+no new Blocker or Should-Fix. Verdict: Pass. Follow
 [review](../../_shared/skills/review/SKILL.md).
 
 Checked with no finding at `02a1c5b`: `git diff
@@ -368,10 +371,27 @@ captures `requestId` and `showResult` gates on
 late writes stop. Discard still sets `resultsForId` to
 the same `draftId()` (`cms.js:596-604`), so a late
 response after Discard still passes `resultStillCurrent`
-and repollutes `platformResults`; finding 21 Open.
+and repollutes `platformResults`; finding 21 Open at
+that head.
 No new Blocker or Should-Fix. `REQ-READ-008` lazy-load
 and `REQ-XPOST-001`–`003` server and drawer contracts
 still hold. Open Nits 8, 10, 18, 19, and 23.
+
+Checked at `75a8981` against `origin/main...HEAD`,
+especially `apps/blog/public/cms.js`: Discard and
+`syncResultsScope` call `bumpResultsGeneration`
+(`cms.js:196-199`, `:206`, `:634`), which increments
+`resultsGeneration` and clears `platformResults`.
+`distribute` captures `requestGeneration`
+(`cms.js:309`); `showResult` and in-flight checks use
+`resultStillCurrent` with matching generation
+(`cms.js:292-297`, `:301`, `:331-333`). Same-draftId
+Discard no longer admits a late write. Finding 21
+Fixed. Finding 22 remains Fixed. No new Blocker or
+Should-Fix. `REQ-READ-008` lazy-load in `sandbox.ts` /
+`sandbox.spec.ts` still holds. `REQ-XPOST-001`–`003`
+server paths in `distribute.ts` and the seven-platform
+drawer still hold. Open Nits 8, 10, 18, 19, and 23.
 
 | # | Severity | Finding | State |
 | --- | --- | --- | --- |
@@ -395,7 +415,7 @@ still hold. Open Nits 8, 10, 18, 19, and 23.
 | 18 | Nit | `godboltUrl` builds `https://godbolt.org/#lang=...&source=...` (`sandbox.ts:62-64`). Compiler Explorer does not treat that hash as editor client state, so the Godbolt iframe may not show the fixture source | Open |
 | 19 | Nit | `PreviewDrawer` in `previews.tsx` is unused; the live drawer is `cms.js`. `previews.tsx:29-35` cannot disable an API button because `previewRows` rewrites over-limit API buttons to `Copy` | Open |
 | 20 | Should-Fix | `platformResults` is never cleared on Discard, path change, or draft id change, so `paintPreviews` can restore another entry's distribute outcome after discard or navigation (`cms.js:24`, `:247-249`, `:568-577`) | Fixed. Confirmed at `cdd195b`: `clearPlatformResults` (`cms.js:191-193`), `syncResultsScope` on `draftId()` change (`:195-200`, `:203`), Discard clears then repaints (`:588-593`) |
-| 21 | Should-Fix | `showResult` / in-flight `distribute` do not check `resultsForId` / `draftId()`, so a late response after Discard or path change writes back into `platformResults` and the current row (`cms.js:286-295`, `:297-358`) | Fixed. `bumpResultsGeneration` on Discard and path change; `resultStillCurrent` requires matching `requestGeneration` |
+| 21 | Should-Fix | `showResult` / in-flight `distribute` do not check `resultsForId` / `draftId()`, so a late response after Discard or path change writes back into `platformResults` and the current row (`cms.js:286-295`, `:297-358`) | Fixed. Confirmed at `75a8981`: `bumpResultsGeneration` on Discard and path change (`cms.js:196-199`, `:206`, `:634`); `resultStillCurrent` requires matching `requestGeneration` (`cms.js:292-297`, `:301`, `:309`) |
 | 22 | Should-Fix | `companionField` clears on Discard only; path / `draftId()` change via `syncResultsScope` leaves the previous entry's companion, so X/LinkedIn/Bluesky counts and payloads stay wrong after navigation (`cms.js:19-22`, `:195-201`, `:602`) | Fixed. Confirmed at `8d2098c`: `syncResultsScope` clears `companionField.value` on draft id change (`cms.js:195-201`) |
 | 23 | Nit | `[REQ-XPOST-001]` Vitest only asserts `cms.js` contains `clearPlatformResults` / `syncResultsScope` / `resultStillCurrent` strings, not Discard or path-change clear behavior (`preview.test.ts:42-45`) | Open |
 
@@ -446,5 +466,9 @@ finding 20 Open then. Independent Gate 10 review of
 Independent Gate 10 review of `8d2098c` is Changes
 needed: finding 22 Fixed; finding 21 Open for Discard
 (path-change half Fixed); Nits 8, 10, 18, 19, and 23 Open.
+Independent Gate 10 review of `75a8981` is Pass: finding
+21 Fixed including Discard; finding 22 Fixed; no new
+Blocker or Should-Fix; Nits 8, 10, 18, 19, and 23 Open.
+`REQ-READ-008` and `REQ-XPOST-001`–`003` still hold.
 
 NEVER record a check as passed that did not run.
