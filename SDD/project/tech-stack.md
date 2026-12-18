@@ -1,0 +1,132 @@
+# Tech stack
+
+Versions are not pinned in this file yet. When the owner
+names a version, it is exact. NEVER use `^` or `~`.
+NEVER name a tool here that the owner has not approved.
+Feature 001 reads this file and does not invent pins.
+
+## Workspace
+
+- MUST be one monorepo.
+- MUST contain `apps/main` and `apps/blog`.
+- `apps/main` is the site at `abindran.com`.
+- `apps/main` MUST show a Blog link in navigation to
+  `https://blog.abindran.com`.
+- `apps/blog` is the site at `blog.abindran.com`.
+- The framework for `apps/main` is an owner pin. It is not
+  named yet. Feature 001 still MUST create `apps/main` and
+  the Blog link.
+- MUST commit the lockfile.
+- CI MUST install from that lockfile without updating it.
+
+## Blog
+
+`apps/blog` uses this stack.
+
+- MUST use Astro as a hybrid SSG.
+- MUST host on Cloudflare Pages.
+- Routes that run on a request MUST use Cloudflare Pages
+  Functions or Workers.
+- MUST use Cloudflare D1 for privacy-first custom analytics
+  and live view counts.
+- MUST use Keystatic as the Git-backed headless CMS.
+- MUST use Resend for newsletter signup and broadcasts.
+- MUST use Expressive Code for syntax highlighting and a
+  copy control.
+- MUST use KaTeX for LaTeX math.
+- MUST use Mermaid for diagrams.
+- MUST use Pagefind for static search.
+- MUST use Giscus, backed by GitHub Discussions, for
+  comments.
+- Interactive code sandboxes MUST be able to use Sandpack or
+  Godbolt. Which one a surface uses is a later spec.
+
+## Content
+
+- The homepage MUST be one chronological feed of Posts,
+  Notes, and Series.
+- Each feed item MUST show a Post, Note, or Series badge.
+- The homepage MUST show a short intro bio above the feed.
+- Posts MUST live under `/posts`.
+- Notes and TILs MUST live under `/notes`.
+- Series MUST live under `/series`. A Linux series is one
+  series.
+- Tags MUST be available on entries.
+- The blog MUST publish an RSS feed.
+
+## Distribution
+
+This section records the planned distribution behavior. The
+upcoming blog feature PRD is the expected home for the
+connectors. Feature 001 records the iPhone authoring
+requirement in its PRD. The owner decides at Gate 1 whether
+001 implements that workflow or only the Playwright viewport
+that will verify it. The CMS and the harness MUST stay
+compatible with the platforms below.
+
+- A cross-post MUST publish the full article.
+- `canonical_url` MUST be the article URL on
+  `blog.abindran.com`.
+- The CMS MUST publish a companion post, with a live preview
+  per platform, for Dev.to, Hashnode, Medium, X (Twitter),
+  LinkedIn, Bluesky, and Reddit.
+
+## Authoring
+
+- The author MUST be able to write content, preview it across
+  platforms, and publish from an iPhone.
+- The CMS workflow MUST be responsive, mobile Safari, and
+  PWA-friendly.
+- Editing MUST be touch-friendly.
+- A draft MUST persist across a reload.
+- Publish from iOS MUST be one tap.
+
+## Design
+
+- Design values MUST come from [design source](../design/README.md).
+- The token file is `SDD/design/tokens/tokens.json`.
+- A Node script that uses only Node built-ins MUST generate
+  CSS custom properties and the Tailwind theme bridge from
+  that file.
+- Stylelint `declaration-strict-value` MUST enforce the
+  design source rules for `color`, `background-color`,
+  `font-family`, and `z-index`.
+- CI MUST run `@google/design.md lint` on
+  `SDD/design/DESIGN.md`.
+
+## Tests
+
+This section is the only home for the `tests/` and
+`automation/` layouts.
+
+- MUST use Vitest.
+- Vitest tests MUST live under `tests/`.
+- A Vitest test name MUST include `[REQ-...]`. Follow
+  [traceability](../_shared/traceability.md).
+- MUST use Playwright.
+- Playwright tests MUST live under `automation/`.
+- A Playwright test MUST carry the `@REQ-...` tag.
+- Playwright MUST capture screenshots for visual QA and
+  MUST keep those screenshots as artifacts.
+- Playwright MUST include a mobile Safari / iOS viewport
+  project. Use WebKit with an iPhone viewport. That project
+  is how the harness covers the iPhone authoring workflow.
+
+## Checks
+
+- MUST typecheck with TypeScript.
+- Lint MUST fail on any warning.
+- The build MUST produce `apps/main` and `apps/blog`.
+
+## CI and host
+
+- GitHub Actions MUST run on every pull request: install,
+  typecheck, lint, Stylelint, `@google/design.md lint`,
+  the token codegen check, Vitest, Playwright (including
+  the iOS viewport and screenshot capture), and the build.
+- `apps/main` is served at `abindran.com` on Cloudflare Pages.
+- `apps/blog` is served at `blog.abindran.com` on Cloudflare
+  Pages.
+- Tagging and version bump rules live only in
+  [git](../_shared/skills/git/SKILL.md). NEVER restate them
+  here.
