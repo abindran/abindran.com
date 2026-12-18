@@ -35,5 +35,52 @@ describe("preview drawer", () => {
     expect(cms).toContain("Over the limit");
     expect(cms).toContain("/api/distribute/");
     expect(cms).toContain("Intl.Segmenter");
+    expect(cms).toContain('name !== "Tag"');
+    expect(cms).toContain('leaf.includes("/")');
+    expect(cms).toContain("bodyLimit: 10000");
+    expect(cms).toContain('platform.kind === "companion"');
+  });
+
+  test("[REQ-XPOST-001] LinkedIn over-limit uses the companion plus canonical payload", () => {
+    const short = previewRows({
+      collection: "posts",
+      slug: "fixture-post",
+      title: "Fixture post",
+      companion: "x".repeat(2990),
+    });
+    const linkedin = short.find((row) => row.platform === "linkedin");
+    expect(linkedin?.overLimit).toBe(true);
+    expect(linkedin?.countLabel).toBe("2990/3000");
+  });
+
+  test("[REQ-XPOST-001] Reddit over-limit covers title 300 and body 10000", () => {
+    const titleOver = previewRows({
+      collection: "posts",
+      slug: "fixture-post",
+      title: "t".repeat(301),
+      companion: "",
+      body: "ok",
+    });
+    expect(titleOver.find((row) => row.platform === "reddit")?.overLimit).toBe(
+      true,
+    );
+    const bodyOver = previewRows({
+      collection: "posts",
+      slug: "fixture-post",
+      title: "ok",
+      companion: "",
+      body: "b".repeat(10001),
+    });
+    expect(bodyOver.find((row) => row.platform === "reddit")?.overLimit).toBe(
+      true,
+    );
+    const ok = previewRows({
+      collection: "posts",
+      slug: "fixture-post",
+      title: "ok",
+      companion: "",
+      body: "b".repeat(10000),
+    });
+    expect(ok.find((row) => row.platform === "reddit")?.overLimit).toBe(false);
   });
 });

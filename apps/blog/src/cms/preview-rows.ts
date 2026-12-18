@@ -16,6 +16,7 @@ export interface PreviewInput {
   readonly slug: string;
   readonly title: string;
   readonly companion: string;
+  readonly body?: string;
 }
 
 /**
@@ -62,11 +63,14 @@ export function previewRows(input: PreviewInput): PreviewRow[] {
       count = codePoints(input.title);
       payloadCount = count;
     }
+    const redditBodyOver =
+      platform === "reddit" && codePoints(input.body ?? "") > 10000;
     const overLimit =
-      limit !== null &&
-      (platform === "x" || platform === "linkedin" || platform === "bluesky"
-        ? payloadCount > limit
-        : count > limit);
+      (limit !== null &&
+        (platform === "x" || platform === "linkedin" || platform === "bluesky"
+          ? payloadCount > limit
+          : count > limit)) ||
+      redditBodyOver;
     const countLabel =
       platform === "medium"
         ? String(count)

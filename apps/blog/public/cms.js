@@ -77,8 +77,9 @@
       id: "reddit",
       label: "Reddit",
       button: "Copy",
-      kind: "title",
+      kind: "reddit",
       limit: 300,
+      bodyLimit: 10000,
       api: false,
     },
   ];
@@ -126,8 +127,11 @@
   }
 
   function chapterSlug(current) {
-    const series = current.Series ? current.Series.value : "";
+    const series = current.Series
+      ? String(current.Series.value || "").trim()
+      : "";
     const leaf = slugValue(current);
+    if (leaf.includes("/")) return leaf;
     if (series) return `${series}/${leaf}`;
     return leaf;
   }
@@ -138,13 +142,18 @@
       : slugValue(current);
   }
 
-  function tagsFromForm(current) {
-    const raw = current.Tags ? current.Tags.value : "";
-    if (!raw) return [];
-    return String(raw)
-      .split(/[\s,]+/)
-      .map((tag) => tag.trim())
-      .filter(Boolean);
+  function tagsFromForm() {
+    const tags = [];
+    for (const label of document.querySelectorAll("label")) {
+      const name = (label.textContent || "").trim();
+      if (name !== "Tag") continue;
+      const control =
+        label.control || label.querySelector("input, textarea, select");
+      if (!control) continue;
+      const value = String(control.value || "").trim();
+      if (value) tags.push(value);
+    }
+    return tags;
   }
 
   function canonicalFor(slug) {
@@ -203,10 +212,19 @@
         payload = platform.graphemes
           ? graphemes(payloadCompanion)
           : codePoints(payloadCompanion);
+      } else if (platform.kind === "reddit") {
+        display = codePoints(title);
+        payload = display;
       }
+      const bodyOver =
+        platform.kind === "reddit" &&
+        codePoints(bodyText()) > platform.bodyLimit;
       const overLimit =
-        platform.limit !== undefined &&
-        (platform.api ? payload > platform.limit : display > platform.limit);
+        (platform.limit !== undefined &&
+          (platform.kind === "companion"
+            ? payload > platform.limit
+            : display > platform.limit)) ||
+        bodyOver;
       count.textContent =
         platform.id === "medium" || platform.limit === undefined
           ? String(display)
@@ -263,7 +281,7 @@
           slug: entrySlug(current),
           title: title || "Untitled",
           markdown: bodyText(),
-          tags: tagsFromForm(current),
+          tags: tagsFromForm(),
           companion: companionField.value,
         }),
       });

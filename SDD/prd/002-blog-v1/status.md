@@ -119,7 +119,8 @@ implementation did not review it. Follow
 - Code. Independent Gate 10 fresh-context review of Wave B
   distribute and sandbox files at commit `9459410` on
   2026-12-18. Verdict: Changes needed. 1 Blocker and 3
-  Should-Fix open (findings 11-14). See Findings, Gate 10
+  Should-Fix (findings 11-14) fixed in a follow-up commit.
+  Awaiting a fresh-context Pass. See Findings, Gate 10
   code review (Wave B).
 
 Checked with no finding: `git diff main -- SDD/design/` is
@@ -259,17 +260,17 @@ Godbolt iframe is created only on activate.
 | 1 | Blocker | Live preview drawer lacked over-limit copy UI | Fixed. `cms.js` shows `Over the limit`, disables the API button, and keeps `Copy` enabled |
 | 2 | Should-Fix | CSRF cookie omitted `Secure` on HTTPS | Fixed. Sets `Secure` when `location.protocol` is `https:` |
 | 3 | Should-Fix | Bluesky counts used code points in the drawer | Fixed. Uses `Intl.Segmenter` graphemes |
-| 4 | Should-Fix | Distribute requests sent empty tags | Reopened by independent review (see 11) |
-| 5 | Should-Fix | Chapter canonicals omitted the series segment | Reopened by independent review (see 12) |
+| 4 | Should-Fix | Distribute requests sent empty tags | Fixed. `tagsFromForm` collects every `Tag` input |
+| 5 | Should-Fix | Chapter canonicals omitted the series segment | Fixed. Prefixed only when the slug has no `/` |
 | 6 | Should-Fix | Validation text still described Wave A-only traceability | Fixed in this section |
 | 7 | Nit | Dev.to test omitted outbound canonical assertion | Fixed |
 | 8 | Nit | Sandbox Playwright covers click only | Open |
 | 9 | Nit | Companion defaulted to 40 characters | Fixed. Starts empty |
 | 10 | Nit | Hashnode uses `redirect: "follow"` | Open |
-| 11 | Should-Fix | `tagsFromForm` reads a scalar `Tags.value`, but Keystatic tags are `fields.array` of `Tag` inputs, so CMS distribute still sends `[]` (`cms.js:141-148`, `keystatic.config.ts:7-10`) | Open |
-| 12 | Blocker | `chapterSlug` always prepends `Series` to the slug; with Keystatic `chapters/**` the slug is already `series/leaf`, so the canonical becomes `series/series/leaf` (`cms.js:128-133`) | Open |
-| 13 | Should-Fix | LinkedIn over-limit in `cms.js` uses companion-only `display` because `api` is false, while `preview-rows.ts` and Distribution count the payload with the appended canonical (`cms.js:207-209`, `preview-rows.ts:65-69`) | Open |
-| 14 | Should-Fix | Reddit preview checks title 300 only and never the body 10000 code-point limit from Distribution (`cms.js:76-83`, `preview-rows.ts:53-56`) | Open |
+| 11 | Should-Fix | `tagsFromForm` reads a scalar `Tags.value`, but Keystatic tags are `fields.array` of `Tag` inputs, so CMS distribute still sends `[]` (`cms.js:141-148`, `keystatic.config.ts:7-10`) | Fixed. Collects every `Tag` labeled input |
+| 12 | Blocker | `chapterSlug` always prepends `Series` to the slug; with Keystatic `chapters/**` the slug is already `series/leaf`, so the canonical becomes `series/series/leaf` (`cms.js:128-133`) | Fixed. Prefixed only when the slug has no `/` |
+| 13 | Should-Fix | LinkedIn over-limit in `cms.js` uses companion-only `display` because `api` is false, while `preview-rows.ts` and Distribution count the payload with the appended canonical (`cms.js:207-209`, `preview-rows.ts:65-69`) | Fixed. Companion platforms use payload for over-limit |
+| 14 | Should-Fix | Reddit preview checks title 300 only and never the body 10000 code-point limit from Distribution (`cms.js:76-83`, `preview-rows.ts:53-56`) | Fixed. Title 300 and body 10000 both trip over-limit |
 | 15 | Should-Fix | CI `e2e` timed out after Sandpack keep-alive left `server.close()` hanging, and `build:phase-b` ran inside the 30s test | Fixed. `sandbox.spec.ts` closes connections; CI e2e runs `build:phase-b` before Playwright |
 
 ## Validation
@@ -308,8 +309,7 @@ and Wave B requirement, including `REQ-READ-008` and
 47 tests on `desktop-chromium` and `iphone-webkit`
 (`iPhone 15`). `pnpm seo:check` passed 3 tests. `git diff`
 of `SDD/design/` is empty. Independent Gate 10 Wave B
-review at `9459410` is Changes needed (findings 11-14
-open). The draft pull request awaits fixes and a
-fresh-context Pass verdict.
+findings 11-14 and the CI e2e hang (15) are fixed. The
+draft pull request awaits a fresh-context Pass verdict.
 
 NEVER record a check as passed that did not run.

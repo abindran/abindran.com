@@ -88,11 +88,9 @@ test(
       const host = page.locator("[data-sandbox]").first();
       await host.getByRole("button", { name: "Load sandbox" }).click();
       await expect
-        .poll(
-          () =>
-            hits.some((url) => /sandpack|codesandbox\.io/i.test(url)),
-          { timeout: 60_000 },
-        )
+        .poll(() => hits.some((url) => /sandpack|codesandbox\.io/i.test(url)), {
+          timeout: 60_000,
+        })
         .toBe(true);
       await expect(host).toHaveAttribute("data-loaded", "1");
       const path = testInfo.outputPath("sandbox.png");
