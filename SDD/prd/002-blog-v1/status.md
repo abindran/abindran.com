@@ -118,9 +118,12 @@ changed `apps/blog/public/cms.js` and
 that delta at branch HEAD `4d0b324` on 2026-12-18 found 0
 Blockers, 1 Should-Fix (finding 20), and open Nits 8, 10,
 18, 19. Finding 17 is Fixed for same-entry paint freeze
-and wipe. Authors did not review their own work. Follow
-[review](../../_shared/skills/review/SKILL.md).
-
+and wipe. Commit `cdd195b` added `clearPlatformResults`
+and `syncResultsScope`. An independent fresh-context Gate
+10 review of `origin/main...HEAD` at `cdd195b` on
+2026-12-18 confirmed finding 20 Fixed and recorded
+findings 21–22. Authors did not review their own work.
+Follow [review](../../_shared/skills/review/SKILL.md).
 
 - Code. Gate 10 fresh-context review of Wave A on
   2026-12-18. Verdict: Pass. 0 Blockers, 3 Should-Fix
@@ -148,6 +151,14 @@ and wipe. Authors did not review their own work. Follow
   `REQ-READ-008` and `REQ-XPOST-001`–`003` still hold for
   sandbox lazy-load and distribute contracts. See
   Findings, Gate 10 code review (Wave B).
+- Code. Independent Gate 10 fresh-context review of Wave B
+  at commit `cdd195b` (`origin/main...HEAD`) on
+  2026-12-18. Verdict: Changes needed. 0 Blockers, 2
+  Should-Fix (findings 21–22). Finding 20 confirmed Fixed.
+  Open Nits 8, 10, 18, 19, and 23. `REQ-READ-008` and
+  `REQ-XPOST-001`–`003` still hold for sandbox lazy-load
+  and server distribute contracts; CMS result and companion
+  scope after Discard or navigation still leak (21–22).
 
 Checked with no finding: `git diff main -- SDD/design/` is
 empty; no `^`/`~` dependency ranges and no Tailwind;
@@ -279,7 +290,10 @@ A fourth independent fresh-context Gate 10 review of the
 post-Pass delta `02a1c5b..4d0b324` (product change in
 `6a6b467` to `apps/blog/public/cms.js` and
 `tests/blog/distribute.test.ts`) on 2026-12-18 found
-finding 20. Verdict: Changes needed. Follow
+finding 20. Verdict: Changes needed. A fifth independent
+fresh-context Gate 10 review of `origin/main...HEAD` at
+`cdd195b` on 2026-12-18 confirmed finding 20 Fixed and
+found findings 21–22. Verdict: Changes needed. Follow
 [review](../../_shared/skills/review/SKILL.md).
 
 Checked with no finding at `02a1c5b`: `git diff
@@ -315,7 +329,17 @@ clears the pending preview timer; `showResult` restores
 same-entry results after a repaint; the new Vitest case
 pins chapter `canonicalUrl` once; `REQ-READ-008` sandbox
 lazy-load is unchanged; `REQ-XPOST-001`–`003` server and
-drawer contracts still hold. Finding 20 is Fixed.
+drawer contracts still hold.
+
+Checked at `cdd195b` against `origin/main...HEAD`,
+especially `apps/blog/public/cms.js`: Discard calls
+`clearPlatformResults` and `paintPreviews`;
+`paintPreviews` calls `syncResultsScope`, which clears
+when `draftId()` changes; finding 20 is Fixed. `REQ-READ-008`
+lazy-load in `sandbox.ts` / `sandbox.spec.ts` still holds.
+`REQ-XPOST-001`–`003` server paths in `distribute.ts` and
+the seven-platform drawer still hold for a single open
+entry. Findings 21–22 remain Open.
 
 | # | Severity | Finding | State |
 | --- | --- | --- | --- |
@@ -338,7 +362,10 @@ drawer contracts still hold. Finding 20 is Fixed.
 | 17 | Should-Fix | At `02a1c5b`, `paintPreviews` on every Keystatic `MutationObserver` tick could freeze Chromium via Reddit `bodyText()`, and a repaint detached in-flight distribute result nodes (`cms.js` paint path) | Fixed in `6a6b467`. Debounces via `schedulePreviews` (50ms) and restores same-entry results from `platformResults` (`cms.js:24`, `:503-508`, `:247-249`, `:272-275`) |
 | 18 | Nit | `godboltUrl` builds `https://godbolt.org/#lang=...&source=...` (`sandbox.ts:62-64`). Compiler Explorer does not treat that hash as editor client state, so the Godbolt iframe may not show the fixture source | Open |
 | 19 | Nit | `PreviewDrawer` in `previews.tsx` is unused; the live drawer is `cms.js`. `previews.tsx:29-35` cannot disable an API button because `previewRows` rewrites over-limit API buttons to `Copy` | Open |
-| 20 | Should-Fix | `platformResults` is never cleared on Discard, path change, or draft id change, so `paintPreviews` can restore another entry's distribute outcome after discard or navigation (`cms.js:24`, `:247-249`, `:568-577`) | Fixed. Cleared on Discard and whenever `draftId()` changes via `syncResultsScope` |
+| 20 | Should-Fix | `platformResults` is never cleared on Discard, path change, or draft id change, so `paintPreviews` can restore another entry's distribute outcome after discard or navigation (`cms.js:24`, `:247-249`, `:568-577`) | Fixed. Confirmed at `cdd195b`: `clearPlatformResults` (`cms.js:191-193`), `syncResultsScope` on `draftId()` change (`:195-200`, `:203`), Discard clears then repaints (`:588-593`) |
+| 21 | Should-Fix | `showResult` / in-flight `distribute` do not check `resultsForId` / `draftId()`, so a late response after Discard or path change writes back into `platformResults` and the current row (`cms.js:285-288`, `:291-344`) | Open |
+| 22 | Should-Fix | `companionField` clears on Discard only; path / `draftId()` change via `syncResultsScope` leaves the previous entry's companion, so X/LinkedIn/Bluesky counts and payloads stay wrong after navigation (`cms.js:19-22`, `:195-200`, `:587-589`) | Open |
+| 23 | Nit | `[REQ-XPOST-001]` Vitest only asserts `cms.js` contains `clearPlatformResults` / `syncResultsScope` strings, not Discard or path-change clear behavior (`preview.test.ts:42-43`) | Open |
 
 ## Validation
 
@@ -381,8 +408,8 @@ Nits were then 8, 10, 17, and 18. Vitest on that head
 passed 229 tests. GitHub Actions on `4ee5552` was green
 (`e2e`, `ci-pass`). Post-Pass Gate 10 review of `6a6b467`
 at HEAD `4d0b324` is Changes needed: finding 17 Fixed;
-finding 20 Fixed via `clearPlatformResults` /
-`syncResultsScope`. Nits 8, 10, 18, and 19 remain Open.
-Awaiting a fresh-context Pass.
+finding 20 Open then. Independent Gate 10 review of
+`cdd195b` is Changes needed: finding 20 Fixed; findings
+21–22 Open Should-Fix; Nits 8, 10, 18, 19, and 23 Open.
 
 NEVER record a check as passed that did not run.
