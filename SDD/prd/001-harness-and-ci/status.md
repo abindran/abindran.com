@@ -10,12 +10,25 @@ File: `SDD/prd/001-harness-and-ci/status.md`.
 
 ## Phase
 
-Current phase: Review the plan
+Current phase: Verify
 
 The [PRD](prd.md) is `Approved`. The [spec](spec.md) is
-`Approved`. The [plan](plan.md) is `Draft`. It moves to
-`Ready` when a fresh-context review says Pass, or the owner
-decides, and it goes to the owner for Gate 6.
+`Approved`. The [plan](plan.md) is `Approved`. The owner
+approved it at Gate 6 on 2026-12-18, which is the owner
+decision the plan review verdict allows. `status` moved from
+`Draft` to `Approved` in one change, with no separate
+`Ready` change. Gate 7 wrote [tasks](tasks.md). Gate 8
+implemented phases A1 to A7 in the working tree. Gate 9 wrote
+the tests for phases B1 to B7, and every task in
+[tasks](tasks.md) is ticked. The Gate 10 fresh-context code
+review on 2026-12-18 gave the verdict Pass. See
+[Review](#review). Every plan check passed locally after the
+review fixes. See [Validation](#validation). Nothing is
+committed yet. The next step is Gate 11 (Verify): commit and
+open the pull request per
+[git](../../_shared/skills/git/SKILL.md), listing the open
+owner items below. See
+[Implementation notes](#implementation-notes).
 
 ## Approvals
 
@@ -23,6 +36,7 @@ decides, and it goes to the owner for Gate 6.
 | --- | --- | --- |
 | 2026-12-18 | PRD | "Approved 001 PRD." |
 | 2026-12-18 | Spec | "Approve 001 spec" |
+| 2026-12-18 | Plan | "Defaults , approved 001 plan" |
 
 The full PRD approval message was "Approved 001 PRD. - use
 Claude code opus model if needed". The full spec approval
@@ -31,15 +45,31 @@ with the Gate 4 defaults shown to the owner: OQ-1 to OQ-5,
 the `trailingSlash: 'always'` URL form, the wording of
 REQ-HAR-011 and REQ-HAR-012, placeholder home page titles
 and descriptions, Draft specs kept in `SDD/prd/` until
-Deliver, and the no-comments code rule. The plan is not
-approved.
+Deliver, and the no-comments code rule.
+
+The full plan approval message was "Defaults , approved 001
+plan". It approved the plan at commit `d9dbe28` with these
+defaults:
+
+1. `prettier-plugin-astro` is approved, so Prettier formats
+   `.astro` files. Recorded in the
+   [tech stack](../../project/tech-stack.md), the
+   [spec](spec.md), and the [plan](plan.md).
+2. OQ-6. A first-parent subject without a valid `[TYPE]`
+   prefix is ignored when the version bump is computed. The
+   first release stays `v0.1.0`.
+3. The spec edits made after the Gate 4 approval, listed
+   below, are accepted: the placeholder descriptions
+   `abindran.com home page.` and
+   `blog.abindran.com home page.` until `002-blog-v1`, the
+   root devDependencies list, and the Owner-only Pages step.
 
 ### Spec edits after the Gate 4 approval
 
-The owner approved commit `9dce0f5`. The owner has not seen
-the edits below. They are listed for the owner to
-acknowledge or reject at Gate 6. None of them is an owner
-approval.
+The owner approved commit `9dce0f5`. The edits below were
+listed for the owner to acknowledge or reject at Gate 6.
+The owner accepted them on 2026-12-18 with "Defaults ,
+approved 001 plan".
 
 Made in commit `bb2b0eb`:
 
@@ -101,11 +131,12 @@ Made in the Gate 6 revision:
 
 ## Review
 
-Verdict: Changes needed. The Gate 6 fresh-context review of
-the [plan](plan.md) at commit `bb2b0eb` found 1 Blocker. The
-verdict stays Changes needed until a fresh review of the
-revision says Pass, or the owner decides. The author does
-not review this revision. Follow
+Verdict: Pass. The Gate 10 fresh-context code review of the
+working tree on `feature__001_harness_and_ci` (base
+`d9dbe28`) on 2026-12-18 found 0 Blockers, 1 Should-fix, and
+4 Nits. The Should-fix is fixed. One earlier owner item is
+still open and goes in the pull request. See
+[Findings, code review](#findings-code-review). Follow
 [review](../../_shared/skills/review/SKILL.md).
 
 - PRD. No fresh-context review verdict was recorded before
@@ -129,9 +160,12 @@ not review this revision. Follow
 - Plan. Drafted on 2026-12-18 in commit `bb2b0eb`.
 - Plan. Gate 6 fresh-context review of commit `bb2b0eb` on
   2026-12-18. Verdict: Changes needed. 1 Blocker, 5
-  Should-fix, 10 Nits. The verdict stays Changes needed
-  until a fresh review of the revision says Pass, or the
-  owner decides.
+  Should-fix, 10 Nits. The owner approved the revision at
+  Gate 6 on 2026-12-18, which is the owner decision this
+  verdict allows.
+- Code. Gate 10 fresh-context review of the working tree on
+  2026-12-18. Verdict: Pass. 0 Blockers, 1 Should-fix
+  (fixed), 4 Nits.
 
 ### Findings, first review
 
@@ -214,24 +248,59 @@ folder are in `SDD/prd/001-harness-and-ci/`.
 | 15 | Nit | `typecheck` listed twice in A2; "major lines" overstated (`plan.md:149-150`, `:160-161`, `:68-69`) | Fixed |
 | 16 | Nit | Spec claims a `Ready` step; plan `Draft`; phase `Plan` (`spec.md:9-10`; `status.md:13`; `plan.md:2`) | Fixed. Spec says `Draft` to `Approved` in one commit. Phase is "Review the plan". The plan stays `Draft` until a Pass or owner decision, then moves to `Ready` |
 
+### Findings, code review
+
+Gate 10, 2026-12-18. Fresh-context review of the uncommitted
+working tree against the [spec](spec.md), the
+[plan](plan.md), the [tech stack](../../project/tech-stack.md),
+and the [AI root](../../AI_ROOT.md). Line numbers refer to
+the working tree after the fixes.
+
+Checked with no finding: no inline or explanatory comments
+in any new `.ts`, `.mjs`, `.astro`, `.css`, `.yml`, `.yaml`,
+or shell file, and TSDoc only on exports; every dependency
+in the four `package.json` files is an exact version or
+`workspace:*`; `git diff d9dbe28 -- SDD/design/` is empty, so
+`tokens.json` keeps six empty groups and `DESIGN.md` is
+unchanged; `.gitignore` covers `node_modules/`, `dist/`,
+`.astro/`, `coverage/`, `test-results/`, and
+`playwright-report/`, and `git status` shows no scratch file;
+`.githooks/pre-commit` is mode `0755`, `core.hooksPath` is
+`.githooks`, and the hook exits `0` on this tree; the
+traceability matrix rows all have tests; every workflow
+`uses:` is pinned to a 40-character SHA; the release bump
+table matches the git skill.
+
+| # | Severity | Finding | State |
+| --- | --- | --- | --- |
+| 1 | Should-fix | `SEO_LINK_BROKEN` check threw `URIError: URI malformed` on a link fragment with a bad percent escape, such as `#%zz`. The SEO check then crashed with a stack trace and no `<code> <site> <path> <detail>` line (`scripts/seo/rules.ts:490`) | Fixed. A malformed fragment is compared as written, so it reports `SEO_LINK_BROKEN ... has no element with id "%zz"`. Test added in `tests/seo/rules.test.ts:513` |
+| 2 | Nit | `concurrency` groups `push` runs by ref. GitHub keeps one pending run per group and cancels an older pending one, so three quick merges to `main` can leave one squash commit with no `ci-pass` (`.github/workflows/ci.yml:14-16`) | Open. The code follows the spec text "group by workflow and ref". Owner decides whether to group `push` runs by SHA |
+| 3 | Nit | With the `tag` input, the release does not check that the tagged commit is reachable from `origin/main` (`.github/workflows/release.yml:58-67`) | Open. Spec step 4 does not require it. Tag protection, owner-only, limits who can create a `v*` tag |
+| 4 | Nit | Sitemap `<loc>` text is not XML-escaped (`apps/main/src/pages/sitemap.xml.ts:54`, same in `apps/blog`) | Open. No 001 page name needs escaping, and the SEO check fails on invalid XML. `002-blog-v1` can escape it when it adds dynamic routes |
+| 5 | Nit | Root `tsconfig.json` adds `lib` with `DOM` and `skipLibCheck: true`, which the spec's option list does not name (`tsconfig.json:10`, `:14`) | No change. `DOM` types the `page.evaluate` callbacks in `automation/`. The spec's listed options are all set |
+
+Still open from Gate 8, not a new finding: `engines.node` is
+`>=22.18.0` (`package.json:8`), and the spec says "restricted
+to the 22 line". The code and the spec disagree, so the owner
+decides. The reviewer did not change it. See
+[Implementation notes](#implementation-notes).
+
 ### Open owner-confirmation items
 
 Settled by the owner on 2026-12-18 with "Approve 001 spec":
 first review finding 9, second review findings 5 and 6, and
 OQ-1 to OQ-5. See the [spec](spec.md#open-questions).
 
-Still open. These were not in the Gate 4 defaults shown to
-the owner, so the approval does not settle them. The
-[plan](plan.md) follows the spec text, or the spec's
-proposal, as a working default that is not owner-confirmed.
-None of them blocks the plan. OQ-6 blocks phase A7, and
-`prettier-plugin-astro` blocks the A1 Prettier setup.
+Settled by the owner on 2026-12-18 with "Defaults ,
+approved 001 plan": the plan, OQ-6,
+`prettier-plugin-astro`, and the spec edits made after the
+Gate 4 approval.
 
-- OQ-6. How the release treats a first-parent subject with
-  no `[TYPE]` prefix. Spec proposal: map it to `none` and
-  list it in the job summary. MUST be settled before the
-  release script is written, because `main` already has
-  such a subject. A7 does not start until then.
+Still open. These were not among the defaults the owner
+confirmed, so the approvals do not settle them. The
+[plan](plan.md) follows the spec text as a working default
+that is not owner-confirmed.
+
 - Finding 16. Confirm the pre-commit hook checks the working
   tree, not the staged content, and confirm it runs
   `lint:styles` and `lint:design-values` beyond the PRD.
@@ -244,13 +313,129 @@ None of them blocks the plan. OQ-6 blocks phase A7, and
 - Finding 22. The drift check compares colors with the
   `DESIGN.md` hex, so `tokens.json` colors must be hex.
 - Finding 26. Node 22 reaches end of life on 2027-04-30.
-- OQ-1. `prettier-plugin-astro` is a proposal, because
-  Prettier needs it to format `.astro` files. The default
-  shown to the owner named Prettier without it. Pending
-  owner confirmation at Gate 6. Not approved.
-- The spec edits made after the Gate 4 approval, listed
-  above. Pending owner acknowledgement at Gate 6.
-- The plan, at Gate 6: "Approved 001 Plan".
+
+## Implementation notes
+
+Gate 8, 2026-12-18. Phases A1 to A7 are in the working tree
+on `feature__001_harness_and_ci`. Nothing is committed. The
+owner reviews these items in the implementation pull request.
+None of them is an owner approval.
+
+Exact versions, resolved from the registry with no `^` or
+`~`:
+
+| Package | Version | Where |
+| --- | --- | --- |
+| pnpm (`packageManager`) | `10.34.10` | root |
+| `astro` | `5.18.2` | both apps |
+| `@astrojs/cloudflare` | `12.6.13`, peer `astro ^5.7.0`. 13.x and later need Astro 6 | `apps/blog` |
+| `@astrojs/check` | `0.9.12` | root |
+| `typescript` | `5.9.3`. Astro 5's `tsconfck` and `zod-to-ts` peer on TypeScript 5, and `@astrojs/check` and `typescript-eslint` do not accept 7.x | root |
+| `eslint` | `10.17.0` | root |
+| `typescript-eslint` | `8.76.0` | root |
+| `eslint-plugin-astro` | `3.2.3` | root |
+| `prettier` | `3.10.3` | root |
+| `prettier-plugin-astro` | `1.1.2` | root |
+| `stylelint` | `18.2.0` | root |
+| `stylelint-declaration-strict-value` | `1.13.0` | root |
+| `@google/design.md` | `0.5.0` | root |
+| `vitest`, `@vitest/coverage-v8` | `5.1.2` | root |
+| `@playwright/test` | `1.66.1` | root |
+| `wrangler` | `4.176.0` | root |
+
+`onlyBuiltDependencies` is an empty list. Install, build, and
+the Playwright run work with the build scripts of `esbuild`,
+`sharp`, and `workerd` skipped. pnpm prints an "Ignored build
+scripts" notice for them.
+
+Action pins in both workflows: `actions/checkout` v7.0.1
+`3d3c42e5aac5ba805825da76410c181273ba90b1`,
+`actions/setup-node` v7.2.0
+`8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce`, `actions/cache`
+v6.1.0 `55cc8345863c7cc4c66a329aec7e433d2d1c52a9`,
+`actions/upload-artifact` v7.0.2
+`cf430e030ddbb5b0abf93d22962f4752f3646cd9`,
+`actions/download-artifact` v8.0.2
+`9000827ccba6bdab643e8b6fd33ac0654aef8333`.
+
+Owner decisions needed. The code does not settle these:
+
+- `engines.node`. The spec says "restricted to the 22 line
+  at or above" 22.18.0. The implementation request on
+  2026-12-18 asked for `>=22.18.0`, so that Node 22.18 and
+  later and Node 24 both install. `package.json` has
+  `>=22.18.0`. `.nvmrc` is `22`, so CI runs Node 22. The
+  owner decides whether `engines.node` stays `>=22.18.0`,
+  which needs a spec change, or becomes `>=22.18.0 <23`.
+- Node floor of the pinned tools. `engine-strict=true` makes
+  pnpm refuse a dependency whose `engines` rejects the
+  running Node. `eslint-plugin-astro` 3.2.3 needs
+  `^22.22.3`, `stylelint` 18.2.0 needs `^22.22.2`, and
+  `wrangler` 4.176.0 needs `>=22.19.0`. So the effective
+  Node 22 floor is 22.22.3, above the 22.18.0 in the spec
+  and the tech stack. CI reads `22` from `.nvmrc` and gets
+  the latest 22.x, which meets it. The owner decides whether
+  to raise the floor or pin older tool releases.
+- `@types/node`. It is not a direct dependency, because the
+  tech stack does not list it and the plan says to stop and
+  ask before adding one. The root `tsc` run gets Node types
+  only through `vitest.config.ts`: Vite's type declarations
+  reference `node`, so pnpm's auto-installed `@types/node`
+  26.6.12, a Vite peer, is pulled in. `pnpm typecheck` passes
+  today, but that path is incidental and checks Node 22
+  scripts against Node 26 types. The owner decides whether
+  to add `@types/node` on the 22 line as a root
+  devDependency.
+
+Other notes:
+
+- The blog build and `astro check` print a `@astrojs/cloudflare`
+  notice about the `SESSION` KV binding and a warning that
+  Cloudflare does not support `sharp` at runtime. Neither
+  fails a check. The spec's blog config is only
+  `adapter: cloudflare()`, so no adapter option was added.
+- The SEO fixture site uses the production origin
+  `https://seo-fixture.test`, a reserved name. It is never
+  requested. The crawler maps it to port 4812.
+- `release:next-version --to HEAD` prints `none` on this
+  branch, because no first-parent subject has a `[TYPE]`
+  prefix. After the `[FEATURE]` squash merge it gives
+  `v0.1.0`.
+- Both workflows set `defaults.run.shell: bash`, so a failing
+  command in a pipe, such as `wrangler ... | tee`, fails the
+  step.
+
+Gate 9, 2026-12-18. Tests B1 to B7 are in the working tree.
+Nothing is committed.
+
+- `scripts/design/lint.ts` changed at Gate 9 for
+  `REQ-HAR-004`. `designmdBin()` used `import.meta.resolve`,
+  which the Vitest module runner does not support, so the
+  in-process tests the spec's Conventions require could not
+  call it. It now finds the installed `@google/design.md`
+  `package.json` with `findPackageJSON` from `node:module`
+  (Node 22.14 and later, inside the 22.18.0 floor) and runs
+  that package's `designmd` bin entry. `pnpm design:lint`
+  behaves the same. The Gate 10 reviewer checks this change.
+- `vitest list --json` counts a call to any helper whose name
+  ends in `Test`, such as `vitestTest(...)`, as a test. The
+  traceability test helpers are named `vitestEntry` and
+  `playwrightEntry` for that reason.
+- `automation/viewport/iphone.spec.ts` checks touch support
+  with `"ontouchstart" in window`. WebKit on Linux reports
+  `navigator.maxTouchPoints` as `0` even with the
+  `iPhone 15` descriptor's `hasTouch: true`.
+- Test fixtures added: `tests/fixtures/styles/tokens.css`
+  declares one placeholder custom property per checked group
+  with the value `fixture`, for the Stylelint `tokensFile`
+  option. `tests/fixtures/design/error.md` and
+  `tests/fixtures/design/warning.md` trigger a `broken-ref`
+  error and a `section-order` warning. No fixture is a design
+  value. `SDD/design/tokens/tokens.json` and
+  `SDD/design/DESIGN.md` are unchanged.
+- Shared test helpers live in `tests/helpers.ts` and
+  `tests/workflow-text.ts`. They are not test files, because
+  `test.include` matches only `*.test.ts`.
 
 ## Validation
 
@@ -260,13 +445,24 @@ Each check is one of `local`, `CI`, `unavailable`, or `not applicable`.
 | --- | --- |
 | Link check of changed SDD files | local |
 | `@google/design.md lint` on `SDD/design/DESIGN.md` | local |
-| Vitest | not applicable |
-| Playwright | not applicable |
-| TypeScript | not applicable |
-| Stylelint | not applicable |
-| Build | not applicable |
-| SEO check | not applicable |
-| Traceability check | not applicable |
+| `pnpm install --frozen-lockfile` | local |
+| Token codegen check | local |
+| Vitest with coverage | local |
+| Playwright `desktop-chromium` | local |
+| Playwright `iphone-webkit` | local |
+| Playwright `seo` | local |
+| TypeScript | local |
+| ESLint | local |
+| Prettier | local |
+| Stylelint | local |
+| Design-value scan | local |
+| Design drift check | local |
+| Build | local |
+| SEO check | local |
+| Traceability check | local |
+| Pre-commit hook | local |
+| Release preflight and next version | local |
+| Node 22 run | unavailable |
 | GitHub Actions | unavailable |
 
 `@google/design.md lint` 0.5.0 reported 0 errors, 0 warnings,
@@ -277,5 +473,135 @@ no broken relative links or anchors with the Gate 5 plan and
 again with the Gate 6 revision. No code exists yet, so the
 code checks did not run. The Gate 6 review of `bb2b0eb` is
 recorded under Review. The revision has not been reviewed.
+
+Gate 8 local results on 2026-12-18, Node 24.24.0 and pnpm
+10.34.10. Node 22 was not available on this machine, so no
+check ran on Node 22.
+
+- Exit `0`: `pnpm install --frozen-lockfile`,
+  `pnpm tokens:check`, `pnpm typecheck`, `pnpm lint`,
+  `pnpm format:check`, `pnpm lint:styles` (no CSS file),
+  `pnpm lint:design-values`, `pnpm design:lint` (0 errors,
+  0 warnings, 6 infos), `pnpm design:drift`, `pnpm build`,
+  `pnpm seo:check` (both sites, no failures).
+- `pnpm tokens:generate` twice gave equal `sha256sum`
+  lists. `tokens.css` is `:root {\n}\n`.
+- Expected Gate 8 failures, from the plan: `pnpm test` and
+  `pnpm test:coverage` exit `1` with "No test files found";
+  `pnpm e2e` exits `1` with "No tests found";
+  `pnpm traceability` exits `1` and names every active
+  requirement except `REQ-HAR-010` as having no tagged test.
+  `vitest list --json` exited `0`, so the check reached the
+  requirement step.
+- Scratch checks, each reverted: `color: red` and other
+  literals fail `pnpm lint:styles`; a `<style>` block fails
+  `pnpm lint:design-values` with one
+  `lint:design-values: <file>:<line>:<column>: <reason>`
+  line; an empty blog description fails `pnpm seo:check`
+  with `SEO_DESCRIPTION_MISSING blog /`; a crawl of the
+  fixture site gave only
+  `SEO_LINK_BROKEN fixture / https://seo-fixture.test/missing/ returned 404`
+  and requested `/` and the sitemap-only `/orphan/`.
+- `pnpm serve:static`: missing `--root` exits `1` with
+  `run pnpm build first`; `/`, `/sitemap.xml`, `/robots.txt`
+  return `200` with `text/html`, `application/xml`, and
+  `text/plain`; `/nope/` returns `404`; `/../package.json`
+  returns `403`; `/x` returns `308` to `/x/`.
+- `playwright test --list` loads the config with no `dist`.
+- `env -u CLOUDFLARE_API_TOKEN pnpm release:preflight`
+  exits `1` with
+  `release:preflight: deploy secrets not connected; no tag created`.
+- Pre-commit hook, run directly with no commit made: a lint
+  error exits `1` with the ESLint output; a format error
+  exits `1` and prints `run pnpm format, then stage the
+  changes`; a clean tree exits `0`. `pnpm install` set
+  `core.hooksPath` to `.githooks`.
+- Workflow files: every `uses:` is pinned to a 40-character
+  SHA (25 of 25 in `ci.yml`, 2 of 2 in `release.yml`).
+- WebKit downloaded, but this machine lacks its system
+  libraries, so the `iphone-webkit` project cannot run here.
+  CI installs them with `playwright install --with-deps`.
+
+Gate 9 local results on 2026-12-18, Node 24.24.0 and pnpm
+10.34.10. Node 22 was not available on this machine, so no
+check ran on Node 22. CI runs Node 22 from `.nvmrc`.
+
+- WebKit system libraries were installed on this machine with
+  `sudo playwright install-deps webkit`, so `iphone-webkit`
+  ran locally. Chromium and WebKit were installed with
+  `pnpm exec playwright install chromium webkit`, exit `0`.
+- Exit `0`: `pnpm install --frozen-lockfile`,
+  `pnpm tokens:check`, `pnpm typecheck` (`tsc` clean;
+  `astro check` 0 errors and 0 warnings in both apps),
+  `pnpm lint`, `pnpm format:check`, `pnpm lint:styles` (no
+  CSS file), `pnpm lint:design-values`, `pnpm design:lint`,
+  `pnpm design:drift`, `pnpm build`,
+  `pnpm release:next-version` (prints `none` on this branch).
+- `pnpm test:coverage`: exit `0`. 20 test files, 186 tests
+  passed. Coverage over `scripts/**/*.ts`: statements 97.46%
+  (845/867), branches 91.41% (543/594), functions 98.65%
+  (147/149), lines 97.52% (829/850). Threshold 90% each.
+- `pnpm e2e`: exit `0`. 5 passed: `desktop-chromium` main and
+  blog home; `iphone-webkit` main and blog home and
+  `viewport/iphone.spec.ts`. Full-page screenshots under
+  `test-results/`: `main-home.png` and `blog-home.png` in
+  each project, and `iphone-viewport.png`, each also attached
+  to `playwright-report/`.
+- `pnpm seo:check`: exit `0`. 2 passed: `seo.spec.ts` with no
+  failures on both sites, and `crawler.spec.ts`, which got
+  exactly
+  `SEO_LINK_BROKEN fixture / https://seo-fixture.test/missing/ returned 404`
+  and requested `/` and `/orphan/`.
+- `pnpm traceability`: exit `0`, phase `Review the code`.
+  Test counts: `REQ-HAR-001` 17, `REQ-HAR-002` 17,
+  `REQ-HAR-003` 29, `REQ-HAR-004` 7, `REQ-HAR-005` 7,
+  `REQ-HAR-006` 21, `REQ-HAR-007` 9, `REQ-HAR-008` 35,
+  `REQ-HAR-010` 28, `REQ-HAR-011` 7, `REQ-HAR-012` 21. No
+  untagged test, no unknown ID, no file outside its tree.
+- `pnpm release:preflight` with the four names unset: exit
+  `1`, `release:preflight: deploy secrets not connected; no
+  tag created`. With placeholder values set: exit `0`.
+- Pre-commit hook: `tests/hooks/pre-commit.test.ts` commits in
+  a temporary repository with stub commands. No commit was
+  made in this repository.
+- Each Playwright run clears `test-results/`. `pnpm e2e` ran
+  last, so its screenshots are the ones on disk.
+- Node printed `Warning: The 'NO_COLOR' env is ignored due to
+  the 'FORCE_COLOR' env being set` during Playwright runs.
+  It comes from this machine's environment, not the
+  repository.
+- Link check of the Gate 9 SDD edits (`status.md`,
+  `tasks.md`): no broken relative links or anchors.
+- GitHub Actions did not run. No pull request is open.
+
+Gate 10 local results on 2026-12-18, after the code review
+fix and with `Current phase: Verify`, Node 24.24.0 and pnpm
+10.34.10. Node 22 was not available on this machine, so no
+check ran on Node 22.
+
+- Exit `0`: `pnpm tokens:check`, `pnpm typecheck` (`tsc`
+  clean; `astro check` 0 errors and 0 warnings in both
+  apps), `pnpm lint`, `pnpm format:check`,
+  `pnpm lint:styles` (no CSS file),
+  `pnpm lint:design-values`, `pnpm design:lint`,
+  `pnpm design:drift`, `pnpm build`.
+- `pnpm test:coverage`: exit `0`. 20 test files, 187 tests
+  passed. Coverage over `scripts/**/*.ts`: statements 97.47%
+  (848/870), branches 91.41% (543/594), functions 98.66%
+  (148/150), lines 97.53% (832/853). Threshold 90% each.
+- `pnpm seo:check`: exit `0`. 2 passed: `seo.spec.ts` with no
+  failures on both sites, and `crawler.spec.ts`.
+- `pnpm e2e`: exit `0`. 5 passed across `desktop-chromium`
+  and `iphone-webkit`, with full-page screenshots under
+  `test-results/`.
+- `pnpm traceability`: exit `0`, phase `Verify`. Test counts:
+  `REQ-HAR-001` 17, `REQ-HAR-002` 17, `REQ-HAR-003` 29,
+  `REQ-HAR-004` 7, `REQ-HAR-005` 7, `REQ-HAR-006` 21,
+  `REQ-HAR-007` 9, `REQ-HAR-008` 35, `REQ-HAR-010` 29,
+  `REQ-HAR-011` 7, `REQ-HAR-012` 21.
+- Pre-commit hook: run directly on this tree, exit `0`.
+  `core.hooksPath` is `.githooks`.
+- `git diff d9dbe28 -- SDD/design/` is empty.
+- GitHub Actions did not run. No pull request is open.
 
 NEVER record a check as passed that did not run.

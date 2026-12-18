@@ -1,0 +1,48 @@
+/**
+ * A site served to Playwright from built static output.
+ */
+export interface ServedSite {
+  readonly name: string;
+  readonly root: string;
+  readonly port: number;
+  readonly origin: string;
+}
+
+/**
+ * Sites served by the Playwright `webServer` entries.
+ */
+export const SITES = {
+  main: {
+    name: "main",
+    root: "apps/main/dist",
+    port: 4810,
+    origin: "https://abindran.com",
+  },
+  blog: {
+    name: "blog",
+    root: "apps/blog/dist",
+    port: 4811,
+    origin: "https://blog.abindran.com",
+  },
+  fixture: {
+    name: "fixture",
+    root: "tests/fixtures/seo-site",
+    port: 4812,
+    origin: "https://seo-fixture.test",
+  },
+} as const satisfies Record<string, ServedSite>;
+
+/**
+ * Name of a served site.
+ */
+export type SiteName = keyof typeof SITES;
+
+/**
+ * Returns the local origin that serves a site.
+ *
+ * @param app - The site name.
+ * @returns The origin, such as `http://127.0.0.1:4810`.
+ */
+export function siteUrl(app: SiteName): string {
+  return `http://127.0.0.1:${String(SITES[app].port)}`;
+}

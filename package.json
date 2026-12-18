@@ -1,0 +1,49 @@
+{
+  "name": "abindran.com",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks",
+    "tokens:generate": "node --disable-warning=ExperimentalWarning scripts/tokens/generate.ts",
+    "tokens:check": "node --disable-warning=ExperimentalWarning scripts/tokens/generate.ts --check",
+    "typecheck": "tsc -p tsconfig.json && pnpm -r --filter \"./apps/*\" run typecheck",
+    "lint": "eslint --max-warnings 0 .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint:styles": "stylelint \"apps/*/src/**/*.css\" \"packages/*/src/**/*.css\" --max-warnings 0 --allow-empty-input",
+    "lint:design-values": "node --disable-warning=ExperimentalWarning scripts/design/check-values.ts",
+    "design:lint": "node --disable-warning=ExperimentalWarning scripts/design/lint.ts",
+    "design:drift": "node --disable-warning=ExperimentalWarning scripts/design/drift.ts",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "build": "pnpm -r --filter \"./apps/*\" run build",
+    "serve:static": "node --disable-warning=ExperimentalWarning scripts/serve/static.ts",
+    "e2e": "playwright test --project=desktop-chromium --project=iphone-webkit",
+    "seo:test": "playwright test --project=seo",
+    "seo:check": "pnpm build && pnpm seo:test",
+    "traceability": "node --disable-warning=ExperimentalWarning scripts/traceability/check.ts",
+    "release:next-version": "node --disable-warning=ExperimentalWarning scripts/release/next-version.ts",
+    "release:preflight": "node --disable-warning=ExperimentalWarning scripts/release/preflight.ts"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@google/design.md": "0.5.0",
+    "@playwright/test": "1.66.1",
+    "@vitest/coverage-v8": "5.1.2",
+    "eslint": "10.17.0",
+    "eslint-plugin-astro": "3.2.3",
+    "prettier": "3.10.3",
+    "prettier-plugin-astro": "1.1.2",
+    "stylelint": "18.2.0",
+    "stylelint-declaration-strict-value": "1.13.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2",
+    "wrangler": "4.176.0"
+  }
+}

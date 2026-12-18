@@ -1,0 +1,148 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Commit, branch, or tag reachable from main to release
+        type: string
+        default: main
+      tag:
+        description: Existing release tag to redeploy
+        type: string
+        required: false
+
+permissions:
+  contents: write
+  checks: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .nvmrc
+      - name: Enable corepack
+        run: corepack enable
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Preflight
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_PAGES_PROJECT_MAIN: ${{ vars.CF_PAGES_PROJECT_MAIN }}
+          CF_PAGES_PROJECT_BLOG: ${{ vars.CF_PAGES_PROJECT_BLOG }}
+        run: pnpm release:preflight
+      - name: Resolve commit
+        id: commit
+        env:
+          INPUT_REF: ${{ inputs.ref }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          if [ -n "$INPUT_TAG" ]; then
+            if ! printf '%s\n' "$INPUT_TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+              echo "release: tag $INPUT_TAG is not vMAJOR.MINOR.PATCH" >&2
+              exit 1
+            fi
+            if [ "$(git cat-file -t "refs/tags/$INPUT_TAG" 2>/dev/null)" != "tag" ]; then
+              echo "release: tag $INPUT_TAG does not exist or is not annotated" >&2
+              exit 1
+            fi
+            sha="$(git rev-list -n 1 "refs/tags/$INPUT_TAG")"
+          else
+            sha="$(git rev-parse --verify --quiet "origin/$INPUT_REF^{commit}" || git rev-parse --verify "$INPUT_REF^{commit}")"
+            if ! git merge-base --is-ancestor "$sha" origin/main; then
+              echo "release: $INPUT_REF ($sha) is not reachable from main" >&2
+              exit 1
+            fi
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - name: Verify CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.commit.outputs.sha }}
+        run: |
+          conclusion="$(gh api "repos/$GITHUB_REPOSITORY/commits/$SHA/check-runs?check_name=ci-pass&filter=latest" --jq '[.check_runs[]] | sort_by(.started_at) | last | .conclusion // ""')"
+          if [ "$conclusion" != "success" ]; then
+            echo "release: ci-pass on $SHA is '$conclusion', not success" >&2
+            exit 1
+          fi
+      - name: Compute version
+        id: version
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          SHA: ${{ steps.commit.outputs.sha }}
+        run: |
+          if [ -n "$INPUT_TAG" ]; then
+            version="$INPUT_TAG"
+          else
+            version="$(pnpm --silent release:next-version --to "$SHA")"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$version" = "none" ]; then
+            echo "No release: every change since the last tag maps to none. No tag created, nothing deployed." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Build
+        if: steps.version.outputs.version != 'none'
+        env:
+          SHA: ${{ steps.commit.outputs.sha }}
+        run: |
+          git checkout --detach "$SHA"
+          pnpm install --frozen-lockfile
+          pnpm build
+      - name: Create tag
+        if: steps.version.outputs.version != 'none' && inputs.tag == ''
+        env:
+          SHA: ${{ steps.commit.outputs.sha }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$VERSION" -m "$VERSION" "$SHA"
+          git push origin "refs/tags/$VERSION"
+      - name: Deploy
+        id: deploy
+        if: steps.version.outputs.version != 'none'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_PAGES_PROJECT_MAIN: ${{ vars.CF_PAGES_PROJECT_MAIN }}
+          CF_PAGES_PROJECT_BLOG: ${{ vars.CF_PAGES_PROJECT_BLOG }}
+        run: |
+          pnpm exec wrangler pages deploy apps/main/dist --project-name "$CF_PAGES_PROJECT_MAIN" --branch main | tee deploy-main.log
+          pnpm exec wrangler pages deploy apps/blog/dist --project-name "$CF_PAGES_PROJECT_BLOG" --branch main | tee deploy-blog.log
+          echo "main=$(grep -Eo 'https://[^ ]+\.pages\.dev' deploy-main.log | tail -n 1)" >> "$GITHUB_OUTPUT"
+          echo "blog=$(grep -Eo 'https://[^ ]+\.pages\.dev' deploy-blog.log | tail -n 1)" >> "$GITHUB_OUTPUT"
+      - name: Summary
+        if: steps.version.outputs.version != 'none'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          SHA: ${{ steps.commit.outputs.sha }}
+          MAIN_URL: ${{ steps.deploy.outputs.main }}
+          BLOG_URL: ${{ steps.deploy.outputs.blog }}
+        run: |
+          {
+            echo "Version: $VERSION"
+            echo ""
+            echo "Commit: $SHA"
+            echo ""
+            echo "apps/main: $MAIN_URL"
+            echo ""
+            echo "apps/blog: $BLOG_URL"
+          } >> "$GITHUB_STEP_SUMMARY"
