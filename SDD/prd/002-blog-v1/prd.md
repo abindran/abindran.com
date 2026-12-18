@@ -1,5 +1,5 @@
 ---
-status: Draft
+status: Approved
 supersedes: []
 ---
 
@@ -491,8 +491,10 @@ approves the design direction.
 
 ## Open questions
 
-Each question below has a recommended default. Reply with
-"defaults" to accept all five, or override any item by number.
+Resolved at Gate 2 on 2026-12-18. The owner's words were
+"Defaults, Approved 002 PRD". All five recommended defaults
+below are accepted. The [spec](spec.md) is written to these
+decisions.
 
 1. **Delivery slicing**: Should `002-blog-v1` ship all 8
    scope areas in one vertical spec/PR wave, or split into
@@ -504,11 +506,16 @@ Each question below has a recommended default. Reply with
      under this PRD so the core blog and iPhone CMS ship and
      verify quickly before adding external platform
      integrations.
+   - Resolved 2026-12-18 by the owner at Gate 2: "Defaults,
+     Approved 002 PRD". Phase A, then Phase B, under this
+     PRD.
 2. **Newsletter confirmation flow**: Should Resend signup use
    double opt-in (confirmation email link before subscribing)
    or single opt-in (immediate subscribe + welcome email)?
    - **Recommended default:** Double opt-in to protect domain
      reputation and block spoofed signups.
+   - Resolved 2026-12-18 by the owner at Gate 2: "Defaults,
+     Approved 002 PRD". Double opt-in.
 3. **Cross-posting APIs vs copy-ready fallback**: Should v1
    wire direct API publishing only for platforms with stable
    write APIs (Dev.to, Hashnode, Bluesky, X) and use a
@@ -519,6 +526,10 @@ Each question below has a recommended default. Reply with
      Hashnode, Bluesky, and X (when secrets are configured),
      with copy-ready fallback for Medium, LinkedIn, and
      Reddit.
+   - Resolved 2026-12-18 by the owner at Gate 2: "Defaults,
+     Approved 002 PRD". Direct API for Dev.to, Hashnode,
+     Bluesky, and X when secrets are configured. Copy-ready
+     fallback for Medium, LinkedIn, and Reddit.
 4. **Visual tokens timing**: Will you supply visual tokens in
    `SDD/design/tokens/tokens.json` and `SDD/design/DESIGN.md`
    before Gate 3 Spec, or should `002-blog-v1` build
@@ -528,6 +539,11 @@ Each question below has a recommended default. Reply with
      token-clean first, then run a dedicated visual-theme pass
      (using `DESIGN.md` + generation skill + refinement pass +
      Playwright screenshot loop) once tokens are supplied.
+   - Resolved 2026-12-18 by the owner at Gate 2: "Defaults,
+     Approved 002 PRD". Build structurally token-clean
+     first. `SDD/design/tokens/tokens.json` stays
+     owner-supplied. The visual-theme pass waits for those
+     tokens.
 5. **External service bindings & secrets**: Should local dev
    and CI run with graceful mocks/fallbacks for Cloudflare D1,
    Resend, Giscus, and cross-posting APIs so implementation is
@@ -536,6 +552,10 @@ Each question below has a recommended default. Reply with
      fallbacks/mocks for local dev and CI, and connect live
      Cloudflare D1, Resend, Giscus, and platform secrets when
      ready for production deploy.
+   - Resolved 2026-12-18 by the owner at Gate 2: "Defaults,
+     Approved 002 PRD". Dev and CI use mocks and fallbacks.
+     Live secrets are connected before the production
+     deploy.
 
 ## Changes
 
@@ -596,6 +616,21 @@ Each question below has a recommended default. Reply with
 - `REQ-DES-001` added. Design-token discipline with zero
   invented visual tokens and deferred visual refinement until
   owner supplies tokens.
+
+Changes from the owner's Gate 2 approval on 2026-12-18:
+
+- PRD approved. `status` is `Approved`. The owner's words
+  were "Defaults, Approved 002 PRD". The approval is quoted
+  in [status](status.md).
+- All five open questions are resolved to their recommended
+  defaults: Phase A then Phase B, double opt-in, direct API
+  publish for Dev.to, Hashnode, Bluesky, and X with
+  copy-ready fallback for Medium, LinkedIn, and Reddit,
+  structurally token-clean before the visual-theme pass, and
+  mocks for D1, Resend, Giscus, and cross-posting in dev and
+  CI.
+- The Gate 3 spec is [spec](spec.md). It is `Draft` until the
+  owner approves it at Gate 4.
 
 Status, shipped specs, and append-only PRDs:
 [workflow](../../_shared/workflow.md).
