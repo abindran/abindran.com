@@ -7,6 +7,7 @@ describe("cms config", () => {
     expect(source).toContain('kind: "local"');
     expect(source).toContain('kind: "github"');
     expect(source).toContain("abindran/abindran.com");
+    expect(source).toContain('pathPrefix: "apps/blog"');
     expect(source).toContain('label: "Posts"');
     expect(source).toContain('label: "Notes"');
     expect(source).toContain('label: "Series"');

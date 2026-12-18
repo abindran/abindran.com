@@ -471,4 +471,13 @@ Independent Gate 10 review of `75a8981` is Pass: finding
 Blocker or Should-Fix; Nits 8, 10, 18, 19, and 23 Open.
 `REQ-READ-008` and `REQ-XPOST-001`–`003` still hold.
 
+### Keystatic Cloudflare Pages production fix
+
+Independent Gate 10 review of the Keystatic GitHub
+`pathPrefix`, Cloudflare Pages trailing-slash worker
+redirect, `astro-env-server` secret fallback, and release
+`PUBLIC_*` build env change is Pass (0 Blockers, 0
+Should-Fix after fixes). Covers `REQ-CMS-001` and
+`REQ-HAR-012`.
+
 NEVER record a check as passed that did not run.

@@ -39,7 +39,11 @@ function blogEntries() {
 export default defineConfig({
   site: "https://blog.abindran.com",
   output: "static",
-  adapter: cloudflare(),
+  adapter: cloudflare({
+    workerEntryPoint: {
+      path: "src/worker.ts",
+    },
+  }),
   trailingSlash: "always",
   build: {
     format: "directory",
