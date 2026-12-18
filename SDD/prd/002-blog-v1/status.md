@@ -305,8 +305,8 @@ sandbox suites pass on this head.
 | 15 | Should-Fix | CI `e2e` timed out after Sandpack keep-alive left `server.close()` hanging, and `build:phase-b` ran inside the 30s test | Fixed. `sandbox.spec.ts` closes connections; CI e2e runs `build:phase-b` before Playwright. Confirmed at `4ee5552`; CI `e2e` green |
 | 16 | Blocker | `POST /api/distribute/<platform>/` reads platform secrets only from `process.env` (`[platform].ts:10-27`, `:50`). On Cloudflare Pages the Worker env is `context.locals.runtime.env`, so configured `DEVTO_API_KEY`, Hashnode, X, and Bluesky secrets never enable the API path in production | Fixed. Confirmed at `02a1c5b`: `secretsFromLocals` (`distribute.ts:69-87`) prefers `locals.runtime.env`, falls back to `process.env`; route uses `secretsFromLocals(context.locals)` (`[platform].ts:30`); Vitest covers prefer-runtime and process fallback |
 | 17 | Should-Fix | Reddit body check via `bodyText()` inside `paintPreviews` on every Keystatic `MutationObserver` tick can freeze Chromium; debounced repaints wiped in-flight distribute result nodes | Fixed. Debounces via `schedulePreviews` (50ms) and keeps `platformResults` across repaints |
-| 17 | Nit | `godboltUrl` builds `https://godbolt.org/#lang=...&source=...` (`sandbox.ts:62-64`). Compiler Explorer does not treat that hash as editor client state, so the Godbolt iframe may not show the fixture source | Open |
-| 18 | Nit | `PreviewDrawer` in `previews.tsx` is unused; the live drawer is `cms.js`. `previews.tsx:29-35` cannot disable an API button because `previewRows` rewrites over-limit API buttons to `Copy` | Open |
+| 18 | Nit | `godboltUrl` builds `https://godbolt.org/#lang=...&source=...` (`sandbox.ts:62-64`). Compiler Explorer does not treat that hash as editor client state, so the Godbolt iframe may not show the fixture source | Open |
+| 19 | Nit | `PreviewDrawer` in `previews.tsx` is unused; the live drawer is `cms.js`. `previews.tsx:29-35` cannot disable an API button because `previewRows` rewrites over-limit API buttons to `Copy` | Open |
 
 ## Validation
 
