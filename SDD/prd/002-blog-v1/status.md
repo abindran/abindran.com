@@ -23,8 +23,10 @@ merging PR #7. Wave A is merged. Wave B restores Phase B
 headings into `spec.md`, implements sandboxes and
 cross-posting, and adds Gate 9 tests. The open draft pull
 request is gate Verify. The independent Gate 10 review at
-`02a1c5b` is Pass. Gate 12 human merge stays with the
-owner. See [Review](#review).
+`02a1c5b` is Pass. A later fresh-context review of the
+post-Pass `cms.js` delta (`6a6b467`, HEAD `4d0b324`) is
+Changes needed (finding 20). Gate 12 human merge stays
+with the owner. See [Review](#review).
 
 ## Approvals
 
@@ -105,17 +107,24 @@ Gate 6. The author of the plan did not review it. Follow
 
 ### Code
 
-Verdict: Pass. Wave A Gate 10 at `feature__002_blog_v1_wave_a`
-on 2026-12-18 found 0 Blockers, 3 Should-fix (fixed), and
-2 Nits. Wave B Gate 10 at `02a1c5b` on 2026-12-18 found 0
-Blockers, 0 Should-fix, and 4 open Nits (8, 10, 17, 18).
-Finding 16 is Fixed. Authors did not review their own
-work. Follow [review](../../_shared/skills/review/SKILL.md).
+Verdict: Changes needed. Wave A Gate 10 at
+`feature__002_blog_v1_wave_a` on 2026-12-18 found 0
+Blockers, 3 Should-Fix (fixed), and 2 Nits. Wave B Gate 10
+at product HEAD `02a1c5b` on 2026-12-18 found 0 Blockers,
+0 Should-Fix, and 4 open Nits (then numbered 8, 10, 17,
+18). Finding 16 is Fixed. Post-Pass commit `6a6b467`
+changed `apps/blog/public/cms.js` and
+`tests/blog/distribute.test.ts`. A fresh-context review of
+that delta at branch HEAD `4d0b324` on 2026-12-18 found 0
+Blockers, 1 Should-Fix (finding 20), and open Nits 8, 10,
+18, 19. Finding 17 is Fixed for same-entry paint freeze
+and wipe. Authors did not review their own work. Follow
+[review](../../_shared/skills/review/SKILL.md).
 
 
 - Code. Gate 10 fresh-context review of Wave A on
-  2026-12-18. Verdict: Pass. 0 Blockers, 3 Should-fix
-  (fixed), 2 Nits (1 fixed with Should-fix work, 1 open).
+  2026-12-18. Verdict: Pass. 0 Blockers, 3 Should-Fix
+  (fixed), 2 Nits (1 fixed with Should-Fix work, 1 open).
   Gate 12 human merge stays with the owner.
 - Code. Independent Gate 10 fresh-context review of Wave B
   distribute and sandbox files at commit `9459410` on
@@ -129,8 +138,16 @@ work. Follow [review](../../_shared/skills/review/SKILL.md).
 - Code. Independent Gate 10 fresh-context review of Wave B
   at commit `02a1c5b` (`origin/main...HEAD`) on
   2026-12-18. Verdict: Pass. 0 Blockers, 0 Should-Fix,
-  4 Nits open (8, 10, 17, 18). Finding 16 confirmed Fixed.
-  See Findings, Gate 10 code review (Wave B).
+  4 Nits open (then 8, 10, 17, 18). Finding 16 confirmed
+  Fixed. That Pass covered product HEAD before `6a6b467`.
+- Code. Independent Gate 10 fresh-context review of the
+  post-Pass `cms.js` delta (`02a1c5b..4d0b324`, product
+  change in `6a6b467`) on 2026-12-18. Verdict: Changes
+  needed. 0 Blockers, 1 Should-Fix (finding 20). Finding
+  17 Fixed for same-entry debounce and result restore.
+  `REQ-READ-008` and `REQ-XPOST-001`–`003` still hold for
+  sandbox lazy-load and distribute contracts. See
+  Findings, Gate 10 code review (Wave B).
 
 Checked with no finding: `git diff main -- SDD/design/` is
 empty; no `^`/`~` dependency ranges and no Tailwind;
@@ -255,10 +272,15 @@ security and correctness review of Wave B at commit
 2026-12-18 confirmed findings 11-15 Fixed and recorded
 finding 16 as a new Blocker. A third independent
 fresh-context Gate 10 review of `origin/main...HEAD` at
-commit `02a1c5b` on 2026-12-18 confirmed finding 16 Fixed; CMS paint debounce and platformResults Fixed as finding 17
+commit `02a1c5b` on 2026-12-18 confirmed finding 16 Fixed
 and found no new Blocker or Should-Fix for
 `REQ-READ-008` or `REQ-XPOST-001`–`003`. Verdict: Pass.
-Follow [review](../../_shared/skills/review/SKILL.md).
+A fourth independent fresh-context Gate 10 review of the
+post-Pass delta `02a1c5b..4d0b324` (product change in
+`6a6b467` to `apps/blog/public/cms.js` and
+`tests/blog/distribute.test.ts`) on 2026-12-18 found
+finding 20. Verdict: Changes needed. Follow
+[review](../../_shared/skills/review/SKILL.md).
 
 Checked with no finding at `02a1c5b`: `git diff
 origin/main -- SDD/design/` is empty; no invented design
@@ -284,7 +306,16 @@ and `sandbox.spec.ts` calls `closeAllConnections()`
 `locals.runtime.env` then `process.env`, and
 `[platform].ts` calls `secretsFromLocals(context.locals)`
 (finding 16); Vitest Wave B distribute, preview, and
-sandbox suites pass on this head.
+sandbox suites pass on that head.
+
+Checked on the post-Pass delta at `4d0b324`:
+`schedulePreviews` debounces Keystatic-driven
+`paintPreview` / `paintPreviews` at 50ms; `distribute`
+clears the pending preview timer; `showResult` restores
+same-entry results after a repaint; the new Vitest case
+pins chapter `canonicalUrl` once; `REQ-READ-008` sandbox
+lazy-load is unchanged; `REQ-XPOST-001`–`003` server and
+drawer contracts still hold. Finding 20 is Open.
 
 | # | Severity | Finding | State |
 | --- | --- | --- | --- |
@@ -304,9 +335,10 @@ sandbox suites pass on this head.
 | 14 | Should-Fix | Reddit preview checks title 300 only and never the body 10000 code-point limit from Distribution (`cms.js:76-83`, `preview-rows.ts:53-56`) | Fixed. Title 300 and body 10000 both trip over-limit. Confirmed at `4ee5552` (`cms.js:219-221`, `preview-rows.ts:66-73`) |
 | 15 | Should-Fix | CI `e2e` timed out after Sandpack keep-alive left `server.close()` hanging, and `build:phase-b` ran inside the 30s test | Fixed. `sandbox.spec.ts` closes connections; CI e2e runs `build:phase-b` before Playwright. Confirmed at `4ee5552`; CI `e2e` green |
 | 16 | Blocker | `POST /api/distribute/<platform>/` reads platform secrets only from `process.env` (`[platform].ts:10-27`, `:50`). On Cloudflare Pages the Worker env is `context.locals.runtime.env`, so configured `DEVTO_API_KEY`, Hashnode, X, and Bluesky secrets never enable the API path in production | Fixed. Confirmed at `02a1c5b`: `secretsFromLocals` (`distribute.ts:69-87`) prefers `locals.runtime.env`, falls back to `process.env`; route uses `secretsFromLocals(context.locals)` (`[platform].ts:30`); Vitest covers prefer-runtime and process fallback |
-| 17 | Should-Fix | Reddit body check via `bodyText()` inside `paintPreviews` on every Keystatic `MutationObserver` tick can freeze Chromium; debounced repaints wiped in-flight distribute result nodes | Fixed. Debounces via `schedulePreviews` (50ms) and keeps `platformResults` across repaints |
+| 17 | Should-Fix | At `02a1c5b`, `paintPreviews` on every Keystatic `MutationObserver` tick could freeze Chromium via Reddit `bodyText()`, and a repaint detached in-flight distribute result nodes (`cms.js` paint path) | Fixed in `6a6b467`. Debounces via `schedulePreviews` (50ms) and restores same-entry results from `platformResults` (`cms.js:24`, `:503-508`, `:247-249`, `:272-275`) |
 | 18 | Nit | `godboltUrl` builds `https://godbolt.org/#lang=...&source=...` (`sandbox.ts:62-64`). Compiler Explorer does not treat that hash as editor client state, so the Godbolt iframe may not show the fixture source | Open |
 | 19 | Nit | `PreviewDrawer` in `previews.tsx` is unused; the live drawer is `cms.js`. `previews.tsx:29-35` cannot disable an API button because `previewRows` rewrites over-limit API buttons to `Copy` | Open |
+| 20 | Should-Fix | `platformResults` is never cleared on Discard, path change, or draft id change, so `paintPreviews` can restore another entry's distribute outcome after discard or navigation (`cms.js:24`, `:247-249`, `:568-577`) | Open |
 
 ## Validation
 
@@ -344,9 +376,12 @@ and Wave B requirement, including `REQ-READ-008` and
 47 tests on `desktop-chromium` and `iphone-webkit`
 (`iPhone 15`). `pnpm seo:check` passed 3 tests. `git diff`
 of `SDD/design/` is empty. Independent Gate 10 Wave B
-review at `02a1c5b` is Pass: findings 11-16 Fixed; Nits
-8, 10, 17, and 18 remain Open. Vitest on that head passed
-229 tests. GitHub Actions on `4ee5552` was green (`e2e`,
-`ci-pass`). The draft pull request is gate Verify.
+review at `02a1c5b` is Pass: findings 11-16 Fixed; open
+Nits were then 8, 10, 17, and 18. Vitest on that head
+passed 229 tests. GitHub Actions on `4ee5552` was green
+(`e2e`, `ci-pass`). Post-Pass Gate 10 review of `6a6b467`
+at HEAD `4d0b324` is Changes needed: finding 17 Fixed;
+finding 20 Open; Nits 8, 10, 18, and 19 remain Open. The
+draft pull request is gate Verify.
 
 NEVER record a check as passed that did not run.
