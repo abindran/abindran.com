@@ -41,6 +41,8 @@ describe("preview drawer", () => {
     expect(cms).toContain('platform.kind === "companion"');
     expect(cms).toContain("clearPlatformResults");
     expect(cms).toContain("syncResultsScope");
+    expect(cms).toContain("resultStillCurrent");
+    expect(cms).toContain('companionField.value = ""');
   });
 
   test("[REQ-XPOST-001] LinkedIn over-limit uses the companion plus canonical payload", () => {

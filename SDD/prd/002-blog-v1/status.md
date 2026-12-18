@@ -339,7 +339,7 @@ when `draftId()` changes; finding 20 is Fixed. `REQ-READ-008`
 lazy-load in `sandbox.ts` / `sandbox.spec.ts` still holds.
 `REQ-XPOST-001`–`003` server paths in `distribute.ts` and
 the seven-platform drawer still hold for a single open
-entry. Findings 21–22 remain Open.
+entry. Findings 21–22 are Fixed.
 
 | # | Severity | Finding | State |
 | --- | --- | --- | --- |
@@ -363,8 +363,8 @@ entry. Findings 21–22 remain Open.
 | 18 | Nit | `godboltUrl` builds `https://godbolt.org/#lang=...&source=...` (`sandbox.ts:62-64`). Compiler Explorer does not treat that hash as editor client state, so the Godbolt iframe may not show the fixture source | Open |
 | 19 | Nit | `PreviewDrawer` in `previews.tsx` is unused; the live drawer is `cms.js`. `previews.tsx:29-35` cannot disable an API button because `previewRows` rewrites over-limit API buttons to `Copy` | Open |
 | 20 | Should-Fix | `platformResults` is never cleared on Discard, path change, or draft id change, so `paintPreviews` can restore another entry's distribute outcome after discard or navigation (`cms.js:24`, `:247-249`, `:568-577`) | Fixed. Confirmed at `cdd195b`: `clearPlatformResults` (`cms.js:191-193`), `syncResultsScope` on `draftId()` change (`:195-200`, `:203`), Discard clears then repaints (`:588-593`) |
-| 21 | Should-Fix | `showResult` / in-flight `distribute` do not check `resultsForId` / `draftId()`, so a late response after Discard or path change writes back into `platformResults` and the current row (`cms.js:285-288`, `:291-344`) | Open |
-| 22 | Should-Fix | `companionField` clears on Discard only; path / `draftId()` change via `syncResultsScope` leaves the previous entry's companion, so X/LinkedIn/Bluesky counts and payloads stay wrong after navigation (`cms.js:19-22`, `:195-200`, `:587-589`) | Open |
+| 21 | Should-Fix | `showResult` / in-flight `distribute` do not check `resultsForId` / `draftId()`, so a late response after Discard or path change writes back into `platformResults` and the current row (`cms.js:285-288`, `:291-344`) | Fixed. `distribute` captures `requestId`; `showResult` no-ops unless `resultStillCurrent` |
+| 22 | Should-Fix | `companionField` clears on Discard only; path / `draftId()` change via `syncResultsScope` leaves the previous entry's companion, so X/LinkedIn/Bluesky counts and payloads stay wrong after navigation (`cms.js:19-22`, `:195-200`, `:587-589`) | Fixed. `syncResultsScope` clears companion on draft id change |
 | 23 | Nit | `[REQ-XPOST-001]` Vitest only asserts `cms.js` contains `clearPlatformResults` / `syncResultsScope` strings, not Discard or path-change clear behavior (`preview.test.ts:42-43`) | Open |
 
 ## Validation

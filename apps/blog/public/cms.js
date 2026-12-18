@@ -197,6 +197,7 @@
     if (id === resultsForId) return;
     resultsForId = id;
     clearPlatformResults();
+    companionField.value = "";
   }
 
   function paintPreviews() {
@@ -282,13 +283,19 @@
     previews.replaceChildren(heading, companionField, list);
   }
 
-  function showResult(platform, text) {
+  function resultStillCurrent(requestId) {
+    return requestId === resultsForId && draftId() === requestId;
+  }
+
+  function showResult(platform, text, requestId) {
+    if (!resultStillCurrent(requestId)) return;
     platformResults[platform] = text;
     const node = previews.querySelector(`[data-result="${platform}"]`);
     if (node) node.textContent = text;
   }
 
   async function distribute(platform, button) {
+    const requestId = draftId();
     const current = fields();
     const title = current.Title ? current.Title.value : "";
     const token = csrfToken();
@@ -310,9 +317,11 @@
           companion: companionField.value,
         }),
       });
+      if (!resultStillCurrent(requestId)) return;
       const data = await response.json();
+      if (!resultStillCurrent(requestId)) return;
       if (data.error === "over_limit") {
-        showResult(platform, "Over the limit");
+        showResult(platform, "Over the limit", requestId);
         if (data.text) {
           try {
             await navigator.clipboard.writeText(data.text);
@@ -321,7 +330,7 @@
           }
         }
       } else if (data.mode === "copy" || data.status === "copy") {
-        showResult(platform, data.text || "copy");
+        showResult(platform, data.text || "copy", requestId);
         if (data.text) {
           try {
             await navigator.clipboard.writeText(data.text);
@@ -330,16 +339,22 @@
           }
         }
       } else if (data.status === "published") {
-        showResult(platform, data.url || "published");
+        showResult(platform, data.url || "published", requestId);
       } else if (data.status === "fallback") {
-        showResult(platform, data.text || data.error || "fallback");
+        showResult(platform, data.text || data.error || "fallback", requestId);
       } else {
-        showResult(platform, data.error || String(response.status));
+        showResult(platform, data.error || String(response.status), requestId);
       }
     } catch (error) {
-      showResult(platform, error && error.message ? error.message : "error");
+      showResult(
+        platform,
+        error && error.message ? error.message : "error",
+        requestId,
+      );
     } finally {
-      if (!button.dataset.locked) button.disabled = false;
+      if (resultStillCurrent(requestId) && !button.dataset.locked) {
+        button.disabled = false;
+      }
     }
   }
 
