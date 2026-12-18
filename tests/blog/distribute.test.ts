@@ -241,4 +241,10 @@ describe("distribute", () => {
     expect(route).toContain("secretsFromLocals(context.locals)");
     expect(route).not.toContain('process.env["DEVTO_API_KEY"]');
   });
+
+  test("[REQ-XPOST-002] chapter canonicals use series/slug once", () => {
+    expect(canonicalUrl("chapters", "fixture-series/part-one")).toBe(
+      "https://blog.abindran.com/series/fixture-series/part-one/",
+    );
+  });
 });

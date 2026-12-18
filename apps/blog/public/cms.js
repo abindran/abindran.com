@@ -21,7 +21,9 @@
   companionField.rows = 3;
   companionField.value = "";
   const store = "drafts";
+  const platformResults = {};
   let timer = 0;
+  let previewTimer = 0;
   let applied = "";
 
   const PLATFORMS = [
@@ -242,6 +244,9 @@
       action.textContent = platform.button;
       const result = document.createElement("span");
       result.dataset.result = platform.id;
+      if (platformResults[platform.id]) {
+        result.textContent = platformResults[platform.id];
+      }
       if (overLimit && platform.api) {
         action.disabled = true;
         action.dataset.locked = "1";
@@ -249,12 +254,12 @@
         copy.type = "button";
         copy.textContent = "Copy";
         copy.addEventListener("click", () => {
-          void distribute(platform.id, result, copy);
+          void distribute(platform.id, copy);
         });
         nodes.push(action, copy, result);
       } else {
         action.addEventListener("click", () => {
-          void distribute(platform.id, result, action);
+          void distribute(platform.id, action);
         });
         nodes.push(action, result);
       }
@@ -264,10 +269,17 @@
     previews.replaceChildren(heading, companionField, list);
   }
 
-  async function distribute(platform, result, button) {
+  function showResult(platform, text) {
+    platformResults[platform] = text;
+    const node = previews.querySelector(`[data-result="${platform}"]`);
+    if (node) node.textContent = text;
+  }
+
+  async function distribute(platform, button) {
     const current = fields();
     const title = current.Title ? current.Title.value : "";
     const token = csrfToken();
+    window.clearTimeout(previewTimer);
     button.disabled = true;
     try {
       const response = await fetch(`/api/distribute/${platform}/`, {
@@ -287,7 +299,7 @@
       });
       const data = await response.json();
       if (data.error === "over_limit") {
-        result.textContent = "Over the limit";
+        showResult(platform, "Over the limit");
         if (data.text) {
           try {
             await navigator.clipboard.writeText(data.text);
@@ -296,7 +308,7 @@
           }
         }
       } else if (data.mode === "copy" || data.status === "copy") {
-        result.textContent = data.text || "copy";
+        showResult(platform, data.text || "copy");
         if (data.text) {
           try {
             await navigator.clipboard.writeText(data.text);
@@ -305,14 +317,14 @@
           }
         }
       } else if (data.status === "published") {
-        result.textContent = data.url || "published";
+        showResult(platform, data.url || "published");
       } else if (data.status === "fallback") {
-        result.textContent = data.text || data.error || "fallback";
+        showResult(platform, data.text || data.error || "fallback");
       } else {
-        result.textContent = data.error || String(response.status);
+        showResult(platform, data.error || String(response.status));
       }
     } catch (error) {
-      result.textContent = error && error.message ? error.message : "error";
+      showResult(platform, error && error.message ? error.message : "error");
     } finally {
       if (!button.dataset.locked) button.disabled = false;
     }
@@ -488,6 +500,14 @@
     preview.replaceChildren(...nodes);
   }
 
+  function schedulePreviews() {
+    window.clearTimeout(previewTimer);
+    previewTimer = window.setTimeout(() => {
+      paintPreview();
+      paintPreviews();
+    }, 50);
+  }
+
   function schedule() {
     window.clearTimeout(timer);
     timer = window.setTimeout(() => {
@@ -495,8 +515,7 @@
       if (record.body === "" && record.title === "") return;
       void persist(record);
     }, 300);
-    paintPreview();
-    paintPreviews();
+    schedulePreviews();
   }
 
   async function restore() {
@@ -572,7 +591,7 @@
   }
 
   companionField.addEventListener("input", () => {
-    paintPreviews();
+    schedulePreviews();
   });
 
   mount();
@@ -585,8 +604,7 @@
     });
     if (internal) return;
     mount();
-    paintPreview();
-    paintPreviews();
+    schedulePreviews();
     void restore();
   }).observe(document.documentElement, { childList: true, subtree: true });
   window.setTimeout(() => {
