@@ -1,0 +1,10 @@
+#!/bin/sh
+set -u
+
+if ! pnpm run format:check; then
+  echo "run pnpm format, then stage the changes" >&2
+  exit 1
+fi
+pnpm run lint || exit 1
+pnpm run lint:styles || exit 1
+pnpm run lint:design-values || exit 1

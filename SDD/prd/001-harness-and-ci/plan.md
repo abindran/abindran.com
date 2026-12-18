@@ -1,5 +1,5 @@
 ---
-status: Draft
+status: Approved
 ---
 
 # Plan: Harness and CI
@@ -9,6 +9,13 @@ status: Draft
 [Spec 001 Harness and CI](spec.md), `status: Approved` on
 2026-12-18 ("Approve 001 spec"). See [status](status.md).
 PRD: [PRD 001](prd.md).
+
+The owner approved this plan at Gate 6 on 2026-12-18 with
+"Defaults , approved 001 plan". `status` moved from `Draft`
+to `Approved` in one change after that approval. No separate
+`Ready` change was made. With that approval the owner
+confirmed `prettier-plugin-astro`, settled OQ-6, and
+accepted the spec edits listed in [status](status.md).
 
 This plan adds no work the spec does not require. Commands,
 options, and failure rules come from the spec and are not
@@ -103,8 +110,8 @@ Files:
   `format`, `format:check`, and root devDependencies
   `typescript`, `@astrojs/check`, `eslint`,
   `typescript-eslint`, `eslint-plugin-astro`, and
-  `prettier`. Add `prettier-plugin-astro` only if the owner
-  confirms it at Gate 6. See Risk and rollback.
+  `prettier`, and `prettier-plugin-astro`, which the owner
+  confirmed at Gate 6.
 - Create `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `.npmrc`,
   `.nvmrc`, `.gitignore`.
 - Create `eslint.config.mjs`. It lints the spec's `lint`
@@ -113,7 +120,7 @@ Files:
   path, so `eslint --max-warnings 0 .` does not fail on a
   tree that does not exist yet.
 - Create `prettier.config.mjs`, with `prettier-plugin-astro`
-  once the owner confirms it, and `.prettierignore` that
+  for `.astro` files, and `.prettierignore` that
   excludes `SDD/`, root and
   `.github` Markdown, `pnpm-lock.yaml`,
   `packages/design-tokens/generated/`, `tests/fixtures/`,
@@ -148,11 +155,9 @@ typecheck).
 
 Risk and rollback:
 
-- `prettier-plugin-astro` is a proposal pending owner
-  confirmation at Gate 6. Prettier needs it to format
-  `.astro` files. IF the owner has not confirmed it when A1
-  starts, or declines it, stop and ask the owner how
-  `.astro` files are formatted. Do not add it unconfirmed.
+- `prettier-plugin-astro` was confirmed by the owner at
+  Gate 6 on 2026-12-18. Prettier formats `.astro` files with
+  it.
 - `@astrojs/cloudflare` may not install on the Astro 5 line
   picked. Pick the adapter major line from its published
   peer range for Astro 5. IF none fits, stop and ask the
@@ -385,7 +390,7 @@ Verify:
 | --- | --- |
 | `pnpm typecheck`, `pnpm lint`, `pnpm format:check` | Exit `0` |
 | `env -u CLOUDFLARE_API_TOKEN pnpm release:preflight` | Non-zero, `release:preflight: deploy secrets not connected; no tag created` |
-| `pnpm release:next-version --to HEAD` | The result the OQ-6 rule settled by the owner gives for this branch, whose first-parent subjects have no `[TYPE]` prefix |
+| `pnpm release:next-version --to HEAD` | `none`. This branch's first-parent subjects have no `[TYPE]` prefix, and OQ-6 skips them |
 | Each step of each `ci.yml` job, run locally in order | `static`, `build`, and `seo` exit `0`, as in A1 to A5. `unit` (`pnpm test:coverage`) is non-zero with "No test files found", as in A3. `e2e` (`pnpm e2e`) is non-zero with "No tests found", as in A4. `traceability` is non-zero, as in A6. All three turn green at Gate 9 |
 | For each workflow file, `grep -c 'uses:'` and `grep -cE 'uses: [^@ ]+@[0-9a-f]{40}( \|$)'` | The two counts are equal, so every action is pinned to a full commit SHA |
 
@@ -393,11 +398,10 @@ Requirements: `REQ-HAR-008`, `REQ-HAR-012`.
 
 Risk and rollback:
 
-- OQ-6 is open. The spec says it MUST be settled before
-  `scripts/release/next-version.ts` is written. A7 MUST NOT
-  start until the owner settles OQ-6. IF it is still open
-  when A6 is committed, stop and ask the owner. Then follow
-  the owner's rule.
+- OQ-6 was settled by the owner at Gate 6 on 2026-12-18. A
+  first-parent subject without a valid `[TYPE]` prefix is
+  ignored when the bump is computed. It maps to `none`. The
+  first release stays `v0.1.0`.
 - Neither workflow can run before the pull request. CI first
   runs when the Gate 11 pull request opens. The release
   first runs when the owner dispatches it after merge. The
@@ -474,12 +478,13 @@ NEVER works around them. See the spec's
 [Owner-only](spec.md#owner-only) section and
 [bootstrap-harness](../../_shared/skills/bootstrap-harness/SKILL.md).
 
-- Approve this plan at Gate 6 with "Approved 001 Plan".
-- Confirm or decline `prettier-plugin-astro` at Gate 6. It
-  is a proposal, not approved. A1 does not add it without
-  that confirmation.
+- Approve this plan at Gate 6. Done on 2026-12-18:
+  "Defaults , approved 001 plan".
+- Confirm or decline `prettier-plugin-astro` at Gate 6.
+  Confirmed on 2026-12-18.
 - Acknowledge the spec edits made after the Gate 4
-  approval, listed in [status](status.md).
+  approval, listed in [status](status.md). Accepted on
+  2026-12-18.
 - Repository settings: squash-only merge, with the pull
   request title as the squash commit message.
 - Mark `CI / ci-pass` as a required status check on `main`.
@@ -496,7 +501,8 @@ NEVER works around them. See the spec's
   ships with empty token groups.
 - Review the exact versions, `onlyBuiltDependencies`, and
   the action SHAs listed in the implementation pull request.
-- Decide OQ-6. A7 does not start until then.
+- Decide OQ-6. Decided on 2026-12-18: subjects without a
+  valid `[TYPE]` prefix are ignored.
 - Confirm or change first review findings 16, 17, 22, and
   26. The plan follows the spec text until then.
 - After merge, dispatch the release workflow for `v0.1.0`.
@@ -534,10 +540,9 @@ NEVER works around them. See the spec's
   active by mistake. Status updates follow the workflow.
 - The release workflow is not run before merge. Its first
   run creates an immutable tag.
-- OQ-6 is open and blocks A7. `prettier-plugin-astro` is
-  pending owner confirmation and blocks the A1 Prettier
-  setup. Findings 16, 17, 22, and 26 are open. The plan
-  follows the spec text for them, which is not
-  owner-confirmed.
+- OQ-6 and `prettier-plugin-astro` were settled by the
+  owner at Gate 6 on 2026-12-18. Findings 16, 17, 22, and 26
+  are open. The plan follows the spec text for them, which
+  is not owner-confirmed.
 
 `status` values and transitions: [workflow](../../_shared/workflow.md).

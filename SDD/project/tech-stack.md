@@ -176,6 +176,10 @@ This section is the only home for the `tests/` and
 - Lint MUST use ESLint with `typescript-eslint` and
   `eslint-plugin-astro`.
 - Format MUST use Prettier.
+- Prettier MUST format `.astro` files with
+  `prettier-plugin-astro`, pinned at exactly `1.1.2`. The
+  owner approved the plugin at Gate 6 on 2026-12-18 with
+  "Defaults , approved 001 plan".
 - The build MUST produce `apps/main` and `apps/blog`.
 - A traceability check MUST fail on an untested requirement
   ID or an orphan test. Follow

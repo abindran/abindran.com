@@ -1,0 +1,31 @@
+---
+import "@abindran/design-tokens/tokens.css";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const pathname = Astro.url.pathname.replace(/index\.html$/, "");
+const lastSegment = pathname.split("/").pop() ?? "";
+const pagePath =
+  pathname.endsWith("/") || lastSegment.includes(".")
+    ? pathname
+    : `${pathname}/`;
+const canonical = new URL(pagePath, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

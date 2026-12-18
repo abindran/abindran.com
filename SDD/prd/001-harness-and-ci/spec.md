@@ -10,8 +10,9 @@ behavior. The owner approved it at Gate 4 on 2026-12-18 with
 it was `Draft`. `status` moved from `Draft` to `Approved` in
 one commit after that approval. No separate `Ready` commit
 was made. The approval is quoted in [status](status.md).
-Edits made after the approval are listed there for the owner
-to acknowledge at Gate 6. It lives next to its PRD
+Edits made after the approval are listed there. The owner
+accepted them at Gate 6 on 2026-12-18 with "Defaults ,
+approved 001 plan". It lives next to its PRD
 because the owner asked for the Gate 3 spec here, and on
 2026-12-18 the owner kept specs in `SDD/prd/` until Deliver.
 At Deliver it moves to `SDD/specs/001-harness-and-ci/spec.md`
@@ -212,9 +213,8 @@ Root devDependencies: `typescript`, `vitest`,
 `@playwright/test`, `stylelint`,
 `stylelint-declaration-strict-value`, `@google/design.md`,
 `wrangler`, `@astrojs/check` from OQ-3, `eslint`,
-`typescript-eslint`, `eslint-plugin-astro`, and `prettier`
-from OQ-1, `prettier-plugin-astro` as proposed in OQ-1 and
-pending owner confirmation at Gate 6, and
+`typescript-eslint`, `eslint-plugin-astro`, `prettier`, and
+`prettier-plugin-astro` from OQ-1, and
 `@vitest/coverage-v8` from OQ-2. App dependencies: `astro` on the 5.x line, and
 for the blog `@astrojs/cloudflare` on the Astro 5 compatible
 line from OQ-3.
@@ -1026,7 +1026,9 @@ built-ins only):
   `^\[(FEATURE|BUGFIX|BUILD|ENHANCEMENT|HOTFIX|DOCS)\] \S`.
   The bump table and the first-release rule come from the
   git skill.
-- A subject without that prefix is handled by OQ-6.
+- A subject without that prefix is skipped. It maps to
+  `none`, per OQ-6. A range with only such subjects gives
+  `none`. The first release stays `v0.1.0`.
 - Output on stdout: `vX.Y.Z` or `none`.
 
 ## Deferred
@@ -1115,8 +1117,10 @@ NEVER works around them. See
     Prettier. The default shown to the owner named Prettier
     without `prettier-plugin-astro`, so the approval does not
     cover the plugin. The plugin is a proposal, because
-    Prettier needs it to format `.astro` files. It is pending
-    owner confirmation at Gate 6. It is not approved.
+    Prettier needs it to format `.astro` files.
+  - `prettier-plugin-astro` resolved 2026-12-18 by the owner
+    at Gate 6: "Defaults , approved 001 plan". Prettier uses
+    `prettier-plugin-astro` to format `.astro` files.
 - OQ-2. Which Vitest coverage provider and which enforced
   threshold? The bootstrap skill requires a threshold, and
   the stack names none. Proposal: `@vitest/coverage-v8` with
@@ -1186,13 +1190,11 @@ NEVER works around them. See
   subject without a valid `[TYPE]` prefix, such as a commit
   made before the title rule? Proposal: map it to `none` and
   list it in the job summary.
-  - Open. This question was not in the defaults shown to the
-    owner at Gate 4, so the approval does not settle it. It
-    does not block the plan. It MUST be settled before
-    `scripts/release/next-version.ts` is written, because
-    `main` already has a first-parent subject with no
-    `[TYPE]` prefix. The plan stops before phase A7 until the
-    owner settles it.
+  - Resolved 2026-12-18 by the owner at Gate 6: "Defaults ,
+    approved 001 plan". A first-parent subject without a
+    valid `[TYPE]` prefix is ignored when the version bump is
+    computed. It maps to `none`. The first release stays
+    `v0.1.0`.
 
 ### Gate 4 review items
 

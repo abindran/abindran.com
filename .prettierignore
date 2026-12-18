@@ -1,0 +1,12 @@
+SDD/
+/*.md
+.github/**/*.md
+pnpm-lock.yaml
+packages/design-tokens/generated/
+tests/fixtures/
+node_modules/
+apps/*/dist/
+apps/*/.astro/
+coverage/
+test-results/
+playwright-report/
