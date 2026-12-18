@@ -125,6 +125,15 @@ test(
     );
     await expect.poll(() => existsSync(join(notes, `${slug}.mdx`))).toBe(true);
     expect(dialogs).toBe(0);
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          localStorage.getItem(
+            "abindran-cms-draft:/keystatic/collection/notes/create",
+          ),
+        ),
+      )
+      .toBeNull();
     cleanup(slug);
   },
 );

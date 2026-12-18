@@ -1,5 +1,6 @@
 (function () {
   if (!location.pathname.startsWith("/keystatic")) return;
+  const INDEX = "abindran-cms-draft-index";
   const status = document.createElement("p");
   status.setAttribute("role", "status");
   const top = document.createElement("button");
@@ -13,9 +14,6 @@
   discard.textContent = "Discard draft";
   const preview = document.createElement("section");
   preview.setAttribute("aria-label", "Preview");
-  const alt = document.createElement("input");
-  alt.type = "text";
-  alt.setAttribute("aria-label", "Alt text");
   const store = "drafts";
   let timer = 0;
   let applied = "";
@@ -26,6 +24,23 @@
 
   function storageKey(id) {
     return `abindran-cms-draft:${id}`;
+  }
+
+  function remember(id) {
+    const raw = localStorage.getItem(INDEX);
+    const ids = raw === null ? [] : JSON.parse(raw);
+    if (!ids.includes(id)) {
+      localStorage.setItem(INDEX, JSON.stringify([...ids, id]));
+    }
+  }
+
+  function forget(id) {
+    const raw = localStorage.getItem(INDEX);
+    const ids = raw === null ? [] : JSON.parse(raw);
+    localStorage.setItem(
+      INDEX,
+      JSON.stringify(ids.filter((item) => item !== id)),
+    );
   }
 
   function fields() {
@@ -108,16 +123,38 @@
     });
   }
 
+  async function clearDraft(id) {
+    try {
+      await idbDelete(id);
+    } catch {
+      void id;
+    }
+    try {
+      localStorage.removeItem(storageKey(id));
+      forget(id);
+    } catch {
+      void id;
+    }
+  }
+
   async function persist(record) {
+    let indexed = true;
     try {
       await idbPut(record);
     } catch {
-      void record.id;
+      indexed = false;
     }
     try {
       localStorage.setItem(storageKey(record.id), JSON.stringify(record));
+      remember(record.id);
     } catch {
-      status.textContent = "Draft was not saved.";
+      if (!indexed) {
+        status.textContent = "Draft was not saved.";
+      }
+      return;
+    }
+    if (!indexed && status.textContent === "Draft was not saved.") {
+      status.textContent = "";
     }
   }
 
@@ -135,7 +172,9 @@
   }
 
   function paintPreview() {
-    const title = fields().Title ? fields().Title.value : "";
+    const current = fields();
+    const title = current.Title ? current.Title.value : "";
+    const alt = current["Alt text"] ? current["Alt text"].value : "";
     const source = document.querySelector("img[src^='blob:']");
     const heading = document.createElement("p");
     heading.textContent = title;
@@ -143,7 +182,7 @@
     if (source) {
       const image = document.createElement("img");
       image.src = source.src;
-      image.alt = alt.value;
+      image.alt = alt;
       nodes.push(image);
     }
     preview.replaceChildren(...nodes);
@@ -177,7 +216,7 @@
     status.textContent = "Restored unsaved draft.";
   }
 
-  function publish() {
+  async function publish() {
     status.textContent = "Publishing…";
     try {
       const save = document.querySelector("button[type='submit']");
@@ -189,6 +228,8 @@
       const message = local ? "Saved locally." : "Committed.";
       sessionStorage.setItem("abindran-cms-status", message);
       save.click();
+      await clearDraft(draftId());
+      applied = "";
       status.textContent = message;
     } catch (error) {
       const message =
@@ -198,23 +239,23 @@
     }
   }
 
-  top.addEventListener("click", publish);
-  bottom.addEventListener("click", publish);
+  top.addEventListener("click", () => {
+    void publish();
+  });
+  bottom.addEventListener("click", () => {
+    void publish();
+  });
   discard.addEventListener("click", () => {
     const id = draftId();
     applied = "";
     const node = editor();
     if (node) node.textContent = "";
     for (const control of Object.values(fields())) control.value = "";
-    localStorage.removeItem(storageKey(id));
     sessionStorage.removeItem("abindran-cms-status");
     status.textContent = "";
     paintPreview();
-    void idbDelete(id).catch(() => {
-      status.textContent = "";
-    });
+    void clearDraft(id);
   });
-  alt.addEventListener("input", paintPreview);
   document.addEventListener("input", schedule);
   document.addEventListener("change", schedule);
 
@@ -222,7 +263,7 @@
     if (document.body.querySelector("[data-cms-tools]")) return;
     const tools = document.createElement("div");
     tools.setAttribute("data-cms-tools", "");
-    tools.append(top, preview, alt, bottom, discard, status);
+    tools.append(top, preview, bottom, discard, status);
     const saved = sessionStorage.getItem("abindran-cms-status");
     if (saved) status.textContent = saved;
     document.body.prepend(tools);

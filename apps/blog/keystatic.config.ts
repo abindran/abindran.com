@@ -30,6 +30,12 @@ const image = fields.image({
   publicPath: "/uploads/",
 });
 
+const imageAlt = fields.text({
+  label: "Alt text",
+  validation: { length: { max: 200 } },
+  description: "Add a description of the image.",
+});
+
 const body = fields.mdx({ label: "Body" });
 
 export default config({
@@ -44,14 +50,14 @@ export default config({
       slugField: "title",
       path: "src/content/posts/*",
       format: { contentField: "content" },
-      schema: { ...shared, image, content: body },
+      schema: { ...shared, image, imageAlt, content: body },
     }),
     notes: collection({
       label: "Notes",
       slugField: "title",
       path: "src/content/notes/*",
       format: { contentField: "content" },
-      schema: { ...shared, image, content: body },
+      schema: { ...shared, image, imageAlt, content: body },
     }),
     series: collection({
       label: "Series",
@@ -70,6 +76,7 @@ export default config({
         series: fields.text({ label: "Series" }),
         order: fields.integer({ label: "Order", validation: { min: 1 } }),
         image,
+        imageAlt,
         content: body,
       },
     }),

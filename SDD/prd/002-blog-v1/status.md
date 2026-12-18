@@ -10,7 +10,7 @@ File: `SDD/prd/002-blog-v1/status.md`.
 
 ## Phase
 
-Current phase: Review the code
+Current phase: Open the pull request
 
 The [PRD](prd.md) is `Approved`. The owner approved it at
 Gate 2 on 2026-12-18 with "Defaults, Approved 002 PRD".
@@ -19,10 +19,10 @@ Gate 4 on 2026-12-18 with "Defaults, Approved 002". The
 Gate 4 fresh-context spec review on 2026-12-18 gave the
 verdict Pass. See [Review](#review). The [plan](plan.md) is
 `Approved`. The owner approved Gate 6 on 2026-12-18 by
-merging PR #7. Wave A implementation and the local Gate 11
-checks are done. Gate 10 code review is pending a
-fresh-context reviewer. This file does not record that
-verdict.
+merging PR #7. Wave A implementation and Gate 9 tests are
+done. The Gate 10 fresh-context code review on 2026-12-18
+gave the verdict Pass. Gate 12 human merge stays with the
+owner. See [Review](#review).
 
 ## Approvals
 
@@ -103,9 +103,32 @@ Gate 6. The author of the plan did not review it. Follow
 
 ### Code
 
-Verdict: pending. A fresh-context reviewer has not
-reviewed the Wave A implementation. The author of this
-change does not record a Gate 10 verdict.
+Verdict: Pass. The Gate 10 fresh-context code review of
+`feature__002_blog_v1_wave_a` (`git diff main...HEAD`) on
+2026-12-18 found 0 Blockers, 3 Should-fix, and 2 Nits. All
+Should-fix findings are fixed. The author of the Wave A
+implementation did not review it. Follow
+[review](../../_shared/skills/review/SKILL.md).
+
+- Code. Gate 10 fresh-context review of Wave A on
+  2026-12-18. Verdict: Pass. 0 Blockers, 3 Should-fix
+  (fixed), 2 Nits (1 fixed with Should-fix work, 1 open).
+  Gate 12 human merge stays with the owner.
+
+Checked with no finding: `git diff main -- SDD/design/` is
+empty; no `^`/`~` dependency ranges and no Tailwind;
+Expressive Code theme overrides use `currentColor` and
+`transparent` only; OG generator has no color literal;
+D1 views fail closed without `DB`, validate against the
+view manifest, apply bot and rate-limit rules, and show
+the count only on HTTP 200; newsletter double opt-in
+blocks prefetch token consumption, uses honeypot and rate
+limits, and does not enumerate emails; Keystatic stays
+on demand while reader pages stay static; Vitest coverage
+is at or above 90 percent on all four metrics; Playwright
+`desktop-chromium` and `iphone-webkit` (`iPhone 15`) and
+`seo` pass; `pnpm traceability` covers every active Wave A
+requirement with 0 orphans.
 
 Gate 2 nits 3 and 4 hold. `REQ-READ-003`, `REQ-READ-007`,
 and `REQ-ANA-002` have failure scenarios. `REQ-SEO-003`
@@ -190,6 +213,19 @@ not edited. Open questions: none.
 | 15 | Nit | `REQ-SEO-003` omits A4, which limits Pagefind to `/search/` (`:1182`) | Fixed |
 | 16 | Nit | Production publish says it does not deploy, and does not name `Committed.` or forbid the release workflow and Wrangler (`:800-802`) | Fixed |
 
+### Findings, Gate 10 code review
+
+Line numbers refer to `feature__002_blog_v1_wave_a` at
+commit `4b1c063` before the review fixes.
+
+| # | Severity | Finding | State |
+| --- | --- | --- | --- |
+| 1 | Should-fix | Spec names `apps/blog/src/scripts/views.ts` exporting the view-count parser, but the parser lived only inline in `ViewCount.astro` (`ViewCount.astro:10-34`, spec Analytics) | Fixed. Added `apps/blog/src/scripts/views.ts` with `viewCountLabel` and `applyViewCount`. `ViewCount.astro` imports it. `tests/blog/views.test.ts` asserts 200-only labels |
+| 2 | Should-fix | Successful publish did not delete the browser draft; `cms.js` omitted `abindran-cms-draft-index` and treated a localStorage failure as hard failure even when IndexedDB succeeded (`cms.js:111-122`, `:180-198`) | Fixed. `cms.js` maintains the draft index, clears both stores on successful Publish and Discard, and reports `Draft was not saved.` only when both stores reject |
+| 3 | Should-fix | Keystatic image fields had no Alt text field, against the CMS image contract (`keystatic.config.ts:27-31`) | Fixed. Added `imageAlt` with label `Alt text`, max length 200, and description `Add a description of the image.` Preview reads that field |
+| 4 | Nit | `@keystatic/core@0.6.10` `fields.image` has no MIME or 2 MiB size validation API for PNG/JPEG/WEBP/GIF (`keystatic.config.ts:27-31`) | Open. Owner awareness. The pinned release cannot express those field errors without a custom control |
+| 5 | Nit | Optimistic Publish clears the draft on the same path as `Saved locally.` / `Committed.`, so a later Keystatic validation failure can drop a kept draft (`cms.js` publish) | Open. Same optimism as the success status text. Local e2e covers the successful path |
+
 ## Validation
 
 Each check is one of `local`, `CI`, `unavailable`, or `not applicable`.
@@ -213,22 +249,22 @@ Each check is one of `local`, `CI`, `unavailable`, or `not applicable`.
 | Fresh-context Gate 2 PRD review | local |
 | Fresh-context Gate 4 spec review | local |
 | Fresh-context Gate 6 plan review | local |
-| Fresh-context Gate 10 code review | pending |
+| Fresh-context Gate 10 code review | local |
 | GitHub Actions | CI |
 
-Gate 11 local checks exited `0` on 2026-12-18 with Node
-22.24.0 and pnpm 10.34.10. `pnpm test:coverage` is
-statements 97.43% (1102/1131), branches 90.43% (813/899),
-functions 98.93% (185/187), and lines 97.48% (1084/1112),
-from 217 tests in 39 files. `pnpm traceability` reports
-every active Wave A and harness requirement and does not
-report `REQ-READ-008` or `REQ-XPOST-001` through
-`REQ-XPOST-003`. `pnpm e2e` passed 39 tests on
-`desktop-chromium` and `iphone-webkit` (`iPhone 15`).
-`pnpm seo:check` passed 3 tests. `git diff` of
-`SDD/design/` is empty. `pnpm format:check` skips `SDD/`
-through `.prettierignore`. The Gate 6 review of `2d9e057`
-is recorded under Review. GitHub Actions on this branch
-has not run yet.
+Gate 10 local re-verification exited `0` on 2026-12-18 with
+Node 22.24.0 and pnpm 10.34.10 after the Should-fix fixes.
+`pnpm test:coverage` is statements 97.43% (1102/1131),
+branches 90.43% (813/899), functions 98.93% (185/187), and
+lines 97.48% (1084/1112), from 217 tests in 39 files.
+`pnpm traceability` reports every active Wave A and harness
+requirement and does not report `REQ-READ-008` or
+`REQ-XPOST-001` through `REQ-XPOST-003`. `pnpm e2e` passed
+39 tests on `desktop-chromium` and `iphone-webkit`
+(`iPhone 15`). `pnpm seo:check` passed 3 tests. `git diff`
+of `SDD/design/` is empty. `pnpm format:check` skips `SDD/`
+through `.prettierignore`. The Gate 10 review verdict is
+Pass under Review. GitHub Actions on this branch has not
+been re-recorded after this push.
 
 NEVER record a check as passed that did not run.

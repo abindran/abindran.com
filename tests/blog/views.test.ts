@@ -4,6 +4,7 @@ import {
   handleViewGet,
   handleViewPost,
 } from "../../apps/blog/src/lib/views.ts";
+import { viewCountLabel } from "../../apps/blog/src/scripts/views.ts";
 
 const manifest = ["posts/fixture-post", "notes/fixture-note"];
 const now = new Date("2026-12-18T15:04:05Z");
@@ -87,11 +88,18 @@ describe("views", () => {
     expect(readRepoFile("apps/blog/src/components/ViewCount.astro")).toContain(
       "data-view-count",
     );
+    expect(readRepoFile("apps/blog/src/components/ViewCount.astro")).toContain(
+      "scripts/views.ts",
+    );
     expect(readRepoFile("apps/blog/src/pages/posts/[slug].astro")).toContain(
       "ViewCount",
     );
     expect(
       readRepoFile("apps/blog/src/pages/series/[series]/[chapter].astro"),
     ).not.toContain("ViewCount");
+    expect(viewCountLabel(200, { count: 3 })).toBe("3 views");
+    expect(viewCountLabel(200, { count: 1 })).toBe("1 view");
+    expect(viewCountLabel(204, { count: 3 })).toBeNull();
+    expect(viewCountLabel(503, null)).toBeNull();
   });
 });
