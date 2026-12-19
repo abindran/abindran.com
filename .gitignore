@@ -1,6 +1,7 @@
 node_modules/
 apps/*/dist/
 apps/*/.astro/
+apps/*/.wrangler/
 apps/*/public/og/
 apps/blog/public/cms-icon.png
 apps/blog/src/generated/

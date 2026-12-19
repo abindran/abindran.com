@@ -58,6 +58,24 @@ export default defineConfig({
     },
     plugins: [
       {
+        name: "astro-cloudflare-isnode",
+        transform(code, id) {
+          if (!id.includes("/astro/dist/runtime/server/render/util.js")) {
+            return;
+          }
+          const from =
+            'const isNode = typeof process !== "undefined" && Object.prototype.toString.call(process) === "[object process]";';
+          const to =
+            'const isNode = typeof process !== "undefined" && Object.prototype.toString.call(process) === "[object process]" && !(typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers");';
+          if (!code.includes(from)) {
+            throw new Error(
+              "astro-cloudflare-isnode: Astro isNode source changed; update the patch",
+            );
+          }
+          return code.replace(from, to);
+        },
+      },
+      {
         name: "keystatic-trailing-slash",
         configureServer(server) {
           const handle = (req, _res, next) => {

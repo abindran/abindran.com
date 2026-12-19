@@ -1,5 +1,7 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, test } from "vitest";
-import { readRepoFile } from "../helpers.ts";
+import { ROOT, readRepoFile } from "../helpers.ts";
 
 describe("cms routing on Cloudflare Pages", () => {
   test("[REQ-CMS-001] worker entry redirects Keystatic paths without a trailing slash before the adapter handler", () => {
@@ -32,4 +34,44 @@ describe("cms routing on Cloudflare Pages", () => {
     expect(config).toContain('path.startsWith("/keystatic")');
     expect(config).toContain("req.url = `${path}/${query === undefined ?");
   });
+
+  test("[REQ-CMS-001] Vite patches Astro isNode so Cloudflare Pages does not serialize SSR HTML as [object Object]", () => {
+    const config = readRepoFile("apps/blog/astro.config.mjs");
+    expect(config).toContain('name: "astro-cloudflare-isnode"');
+    expect(config).toContain("/astro/dist/runtime/server/render/util.js");
+    expect(config).toContain('navigator.userAgent === "Cloudflare-Workers"');
+    expect(config).toContain(
+      "astro-cloudflare-isnode: Astro isNode source changed; update the patch",
+    );
+  });
+
+  test("[REQ-CMS-001] local Pages wrangler config disables nodejs process v2 under nodejs_compat", () => {
+    const wrangler = readRepoFile("apps/blog/wrangler.toml");
+    expect(wrangler).not.toContain("pages_build_output_dir");
+    expect(wrangler).toContain("nodejs_compat");
+    expect(wrangler).toContain("disable_nodejs_process_v2");
+    expect(wrangler).toContain('binding = "DB"');
+    expect(wrangler).toContain("database_id = ");
+  });
+
+  test.skipIf(!existsSync(join(ROOT, "apps/blog/dist/_worker.js/chunks")))(
+    "[REQ-CMS-001] Cloudflare Pages worker build keeps the Cloudflare-Workers isNode guard",
+    () => {
+      const chunks = join(ROOT, "apps/blog/dist/_worker.js/chunks");
+      let serverChunk = "";
+      for (const name of readdirSync(chunks, { recursive: true })) {
+        const path = String(name);
+        if (!path.includes("astro/server_") || !path.endsWith(".mjs")) {
+          continue;
+        }
+        serverChunk = readFileSync(join(chunks, path), "utf8");
+        break;
+      }
+      expect(serverChunk).not.toBe("");
+      expect(serverChunk).toContain(
+        'navigator.userAgent === "Cloudflare-Workers"',
+      );
+      expect(serverChunk).toMatch(/const isNode = .+Cloudflare-Workers/);
+    },
+  );
 });

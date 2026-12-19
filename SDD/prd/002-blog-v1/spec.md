@@ -1865,7 +1865,7 @@ requirement active. Follow
 | `REQ-ANA-001` | `tests/blog/views.test.ts` | none |
 | `REQ-ANA-002` | `tests/blog/views.test.ts` | `automation/blog/views.spec.ts` |
 | `REQ-NWS-001` | `tests/blog/newsletter.test.ts` | `automation/blog/newsletter.spec.ts` |
-| `REQ-CMS-001` | `tests/blog/cms-config.test.ts` | `automation/blog/cms.spec.ts` |
+| `REQ-CMS-001` | `tests/blog/cms-config.test.ts`, `tests/blog/cms-routing.test.ts` | `automation/blog/cms.spec.ts`, `automation/blog/keystatic-pages.spec.ts` |
 | `REQ-CMS-002` | `tests/blog/cms-draft.test.ts` | `automation/blog/cms.spec.ts` |
 | `REQ-CMS-003` | `tests/blog/publish.test.ts` | `automation/blog/cms.spec.ts` |
 | `REQ-XPOST-001` | `tests/blog/preview.test.ts` | `automation/blog/preview.spec.ts` |

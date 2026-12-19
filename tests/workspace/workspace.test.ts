@@ -157,6 +157,7 @@ describe("workspace", () => {
       "node_modules/",
       "apps/*/dist/",
       "apps/*/.astro/",
+      "apps/*/.wrangler/",
       "coverage/",
       "test-results/",
       "playwright-report/",
