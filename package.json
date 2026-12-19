@@ -11,7 +11,7 @@
     "prepare": "git config core.hooksPath .githooks",
     "tokens:generate": "node --disable-warning=ExperimentalWarning scripts/tokens/generate.ts",
     "tokens:check": "node --disable-warning=ExperimentalWarning scripts/tokens/generate.ts --check",
-    "typecheck": "tsc -p tsconfig.json && pnpm -r --filter \"./apps/*\" run typecheck",
+    "typecheck": "node --disable-warning=ExperimentalWarning scripts/blog/view-manifest.ts && tsc -p tsconfig.json && pnpm -r --filter \"./apps/*\" run typecheck",
     "lint": "eslint --max-warnings 0 .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

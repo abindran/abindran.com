@@ -1,9 +1,18 @@
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
 import {
   syncCmsAssets,
+  syncCmsCss,
   type CmsAssetManifest,
 } from "../../scripts/blog/view-manifest.ts";
 import { ROOT, readRepoFile } from "../helpers.ts";
@@ -51,6 +60,44 @@ describe("cms companion assets", () => {
     expect(existsSync(join(ROOT, "apps/blog/public/cms.css"))).toBe(false);
   });
 
+  test("[REQ-CMS-001] syncCmsAssets returns null when CMS sources are missing", () => {
+    const dir = mkdtempSync(join(tmpdir(), "cms-assets-"));
+    expect(syncCmsAssets(dir)).toBeNull();
+  });
+
+  test("[REQ-CMS-001] syncCmsAssets replaces hashed files and deletes plain cms.css", () => {
+    const dir = mkdtempSync(join(tmpdir(), "cms-assets-"));
+    mkdirSync(join(dir, "apps/blog/src/styles"), { recursive: true });
+    mkdirSync(join(dir, "apps/blog/public"), { recursive: true });
+    writeFileSync(join(dir, "apps/blog/src/styles/cms.css"), "body{}\n");
+    writeFileSync(join(dir, "apps/blog/public/cms.js"), "void 0;\n");
+    writeFileSync(join(dir, "apps/blog/public/cms.css"), "stale\n");
+    writeFileSync(
+      join(dir, "apps/blog/public/cms.deadbeefdeadbeef.css"),
+      "old\n",
+    );
+    writeFileSync(
+      join(dir, "apps/blog/public/cms.deadbeefdeadbeef.js"),
+      "old\n",
+    );
+    syncCmsCss(dir);
+    const manifest = syncCmsAssets(dir);
+    expect(manifest).not.toBeNull();
+    expect(existsSync(join(dir, "apps/blog/public/cms.css"))).toBe(false);
+    expect(
+      existsSync(join(dir, "apps/blog/public/cms.deadbeefdeadbeef.css")),
+    ).toBe(false);
+    expect(
+      existsSync(join(dir, "apps/blog/public/cms.deadbeefdeadbeef.js")),
+    ).toBe(false);
+    expect(
+      existsSync(join(dir, "apps/blog/public", manifest!.cssHref.slice(1))),
+    ).toBe(true);
+    expect(existsSync(join(dir, "apps/blog/src/generated/cms-assets.ts"))).toBe(
+      true,
+    );
+  });
+
   test("[REQ-CMS-001] middleware injects fingerprinted SRI tags inside head after doctype", async () => {
     syncCmsAssets(ROOT);
     const { cmsShellTags, injectCmsShell } =
@@ -84,6 +131,20 @@ describe("cms companion assets", () => {
     expect(noHead.startsWith("<!DOCTYPE html>")).toBe(true);
     expect(noHead).toMatch(/<head>[\s\S]*rel="stylesheet"[\s\S]*<\/head>/i);
     expect(noHead).not.toMatch(/^[^<]*<link/);
+    const openHead = injectCmsShell(
+      "<html><head></head><body></body></html>",
+      tags,
+    );
+    expect(openHead).toContain("</head>");
+    expect(openHead.indexOf('rel="stylesheet"')).toBeGreaterThan(
+      openHead.indexOf("<head"),
+    );
+    const doctypeOnly = injectCmsShell("<!DOCTYPE html><p>x</p>", tags);
+    expect(doctypeOnly.startsWith("<!DOCTYPE html><head>")).toBe(true);
+    expect(doctypeOnly).toContain(tags.body);
+    const bare = injectCmsShell("<p>x</p>", tags);
+    expect(bare.startsWith("<!DOCTYPE html><head>")).toBe(true);
+    expect(bare.endsWith(tags.body)).toBe(true);
     const middleware = readRepoFile("apps/blog/src/middleware.ts");
     expect(middleware).toContain("injectCmsShell");
     expect(middleware).toContain("cmsShellTags");
