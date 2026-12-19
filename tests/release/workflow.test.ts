@@ -128,4 +128,18 @@ describe("release workflow", () => {
     expect(uses).toBeGreaterThan(0);
     expect(pinned).toBe(uses);
   });
+
+  test("[REQ-HAR-012] Build passes optional PUBLIC_* repository variables into the Astro build env", () => {
+    const build = step("pnpm build");
+    expect(build).toContain("env:");
+    for (const line of [
+      "PUBLIC_GISCUS_REPO: ${{ vars.PUBLIC_GISCUS_REPO }}",
+      "PUBLIC_GISCUS_REPO_ID: ${{ vars.PUBLIC_GISCUS_REPO_ID }}",
+      "PUBLIC_GISCUS_CATEGORY: ${{ vars.PUBLIC_GISCUS_CATEGORY }}",
+      "PUBLIC_GISCUS_CATEGORY_ID: ${{ vars.PUBLIC_GISCUS_CATEGORY_ID }}",
+      "PUBLIC_KEYSTATIC_GITHUB_APP_SLUG: ${{ vars.PUBLIC_KEYSTATIC_GITHUB_APP_SLUG }}",
+    ]) {
+      expect(build).toContain(line);
+    }
+  });
 });

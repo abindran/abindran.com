@@ -2,7 +2,11 @@ import { collection, config, fields } from "@keystatic/core";
 
 const storage = import.meta.env.DEV
   ? { kind: "local" as const }
-  : { kind: "github" as const, repo: "abindran/abindran.com" as const };
+  : {
+      kind: "github" as const,
+      repo: "abindran/abindran.com" as const,
+      pathPrefix: "apps/blog",
+    };
 
 const tags = fields.array(fields.text({ label: "Tag" }), {
   label: "Tags",

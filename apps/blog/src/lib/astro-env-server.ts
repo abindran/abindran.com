@@ -5,6 +5,13 @@
  * @returns The value, or `undefined` when it is unset.
  */
 export function getSecret(key: string): string | undefined {
-  const value = process.env[key];
-  return value === undefined || value === "" ? undefined : value;
+  const fromProcess = process.env[key];
+  if (fromProcess !== undefined && fromProcess !== "") {
+    return fromProcess;
+  }
+  const fromGlobal = (globalThis as { __env__?: Record<string, unknown> })
+    .__env__?.[key];
+  return typeof fromGlobal === "string" && fromGlobal !== ""
+    ? fromGlobal
+    : undefined;
 }
