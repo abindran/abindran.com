@@ -235,13 +235,13 @@ describe("lint:design-values", () => {
     expect(scan(process.cwd())).toEqual([]);
   });
 
-  test("[REQ-DES-001] the OG generator source has no color literal while color tokens are empty", () => {
+  test("[REQ-DES-001] the OG generator source has no hard-coded color literal", () => {
     const source = readRepoFile("scripts/og/generate.ts");
     expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     expect(source).not.toMatch(/rgb\(|hsl\(/);
     const tokens = readRepoJson<{ color: Record<string, string> }>(
       "SDD/design/tokens/tokens.json",
     );
-    expect(tokens.color).toEqual({});
+    expect(Object.keys(tokens.color).length).toBeGreaterThan(0);
   });
 });

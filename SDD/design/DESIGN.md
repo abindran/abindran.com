@@ -1,96 +1,128 @@
 ---
 version: alpha
 name: abindran.com
-description: Visual identity scaffold for abindran.com and blog.abindran.com. Visual token values are pending owner input.
+description: Minimal editorial visual identity for abindran.com and blog.abindran.com, with light and dark modes and mobile Safari / iPhone CMS touch-friendliness.
 omitted:
-  - section: colors
-    reason: The owner has not supplied color values. tokens/tokens.json color is an empty object.
-  - section: typography
-    reason: The owner has not supplied font values. tokens/tokens.json fontFamily is an empty object.
-  - section: spacing
-    reason: The owner has not supplied spacing values. tokens/tokens.json spacing is an empty object.
-  - section: rounded
-    reason: The owner has not supplied radius values. tokens/tokens.json radius is an empty object.
-  - section: motion
-    reason: The owner has not supplied motion values.
   - section: components
-    reason: Component tokens wait on the owner-supplied visual tokens.
+    reason: Component contracts live under components/ as design-spec files and are not part of this token definition pass.
+colors:
+  primary: "#4338CA"
+  bg: "#FFFFFF"
+  surface: "#F8FAFC"
+  border: "#E2E8F0"
+  text: "#0F172A"
+  text-muted: "#475569"
+  accent: "#4338CA"
+  accent-hover: "#3730A3"
+  danger: "#DC2626"
+  success: "#15803D"
+  dark-bg: "#0B0F19"
+  dark-surface: "#111827"
+  dark-border: "#1E293B"
+  dark-text: "#F1F5F9"
+  dark-text-muted: "#94A3B8"
+  dark-accent: "#818CF8"
+  dark-accent-hover: "#A5B4FC"
+  dark-danger: "#F87171"
+  dark-success: "#4ADE80"
+typography:
+  sans:
+    fontFamily: '"Inter", ui-sans-serif, system-ui, -apple-system, sans-serif'
+    lineHeight: 1.7
+  mono:
+    fontFamily: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace'
+spacing:
+  1: 4px
+  2: 8px
+  3: 12px
+  4: 16px
+  6: 24px
+  8: 32px
+  12: 48px
+  16: 64px
+  touch: 44px
+  content: 720px
+rounded:
+  sm: 4px
+  md: 6px
+  lg: 8px
+  full: 9999px
+motion:
+  micro:
+    duration: 150ms
+    timingFunction: ease-out
 ---
 
 # abindran.com
 
-Visual token values are pending owner input. Agents must not
-invent them. Normative values, once supplied, live in
+Owner-supplied visual tokens for abindran.com and
+blog.abindran.com. Normative values live in
 `tokens/tokens.json` and in the token groups of this file.
-This scaffold has prose only.
+Agents must not invent competing palette, type, spacing,
+radius, breakpoint, or z-index values.
 
 ## Overview
 
 abindran.com is the personal site. blog.abindran.com is the
-blog. They share one visual identity. The look is not chosen
-in this file. The owner supplies the palette, type, spacing,
-radius, breakpoints, and z-index. Until those values exist,
-UI work stops instead of guessing.
+blog. They share one visual identity: minimal editorial, calm
+reading focus, light and dark modes, and mobile Safari /
+iPhone CMS touch-friendliness.
 
 The blog is read on a phone and edited on a phone. The CMS
 must stay usable in mobile Safari, including a PWA-friendly
-layout, touch-friendly controls, a draft that survives a
-reload, and one-tap publish. Cross-platform previews are part
-of that same editing surface.
-
-Personality, density, and tone of the visual system stay
-unset on purpose. Fill them only from the owner's tokens.
+layout, touch-friendly controls (minimum `touch` target), a
+draft that survives a reload, and one-tap publish.
+Cross-platform previews are part of that same editing
+surface.
 
 ## Colors
 
-No color tokens are defined. `tokens/tokens.json` holds
-`"color": {}`. Do not add a hex, a named color, or a
-functional color here until the owner supplies it.
-
-When the owner supplies values, record the same colors in
-this file under `colors` and in `tokens/tokens.json` under
-`color`. The codegen script reads the JSON file. See
-`@tokens/tokens.json`.
+Light surfaces stay near white with slate neutrals. The brand
+accent is indigo (`accent` / `accent-hover`). `primary`
+matches `accent` so the design.md primary-color rule is
+satisfied without a second brand hue. Dark mode uses near-ink
+surfaces and a lighter indigo accent. Danger and success are
+semantic only. Normative values are in `@tokens/tokens.json`.
 
 ## Typography
 
-No font tokens are defined. `tokens/tokens.json` holds
-`"fontFamily": {}`. Do not name a typeface, a size, or a
-weight until the owner supplies it.
-
-When the owner supplies values, record them in this file
-under `typography` and in `tokens/tokens.json` under
-`fontFamily`.
+Inter (`sans`) is the prose and UI face, with an airy `1.7`
+body reading line-height and a crisp editorial heading
+hierarchy. JetBrains Mono (`mono`) is for code blocks, inline
+code, and timestamps.
 
 ## Layout
 
-No spacing or breakpoint tokens are defined.
-`tokens/tokens.json` holds `"spacing": {}` and
-`"breakpoint": {}`. Do not invent a grid, a max width, or a
-spacing scale.
+Spacing is a compact 4px-based scale. `touch` is the minimum
+iPhone Safari touch target. `content` is the calm editorial
+reading measure.
 
-The layout must include an iPhone viewport. Mobile Safari is
-a required surface for reading the blog and for the CMS.
-Exact breakpoint values wait on the owner.
+- `mobile`: `390px`
+- `sm`: `640px`
+- `md`: `768px`
+- `lg`: `1024px`
+- `xl`: `1280px`
 
 ## Elevation & Depth
 
-No z-index tokens are defined. `tokens/tokens.json` holds
-`"zIndex": {}`. Do not invent a shadow, a scrim, or a layer
-order. Elevation prose here will name the owner's z-index
-tokens after they exist.
+Layer order for sticky chrome, drawers, modals, and toasts.
+No decorative shadow tokens in this pass.
+
+- `base`: `0`
+- `sticky`: `10`
+- `drawer`: `20`
+- `modal`: `30`
+- `toast`: `40`
 
 ## Shapes
 
-No radius tokens are defined. `tokens/tokens.json` holds
-`"radius": {}`. Do not choose sharp or rounded corners until
-the owner supplies `radius`.
+Small, restrained radii. Prefer `sm` and `md` for controls;
+`full` only for circular affordances.
 
 ## Motion & Micro-interaction
 
-No motion tokens are defined. Do not add durations, delays,
-or easing. Honor `prefers-reduced-motion` once motion values
-exist. Do not invent those values now.
+Subtle `150ms` ease-out micro-transitions. Disable motion
+under `prefers-reduced-motion: reduce`.
 
 ## Voice & Content Strategy
 
@@ -106,24 +138,23 @@ exist. Do not invent those values now.
   publishes. Save draft stores a draft.
 - Empty, loading, and error states: say what is missing or
   what failed, and name the next action.
-- Numbers, dates, and units: the owner still sets the display
-  formats. Do not invent a date style in this scaffold.
+- Numbers, dates, and units: follow the formats the owner
+  sets for display. Do not invent a competing date style.
 
 ## Components
 
 Component contracts will live under `components/` as
 design-spec files. None exist yet. Do not style a button, a
 chip, or an input with hard-coded values. The iPhone CMS
-needs touch-friendly controls, and the size of those
-controls waits on the owner's spacing tokens.
+needs touch-friendly controls; use the `touch` spacing token
+for minimum hit targets.
 
 ## Do's and Don'ts
 
-- Do wait for the owner to supply token values.
-- Do keep `DESIGN.md` and `tokens/tokens.json` in agreement
-  after those values exist.
+- Do keep `DESIGN.md` and `tokens/tokens.json` in agreement.
+- Do use generated custom properties or Tailwind theme keys.
 - Do keep the CMS usable in mobile Safari on an iPhone.
+- Do honor `prefers-reduced-motion`.
 - Don't invent a palette, a typeface, a radius, a spacing
-  scale, or a z-index.
+  scale, or a z-index beyond these owner tokens.
 - Don't hard-code a design value in application or style code.
-- Don't treat this scaffold's prose as a visual design.

@@ -33,8 +33,8 @@ This directory is the only home for design source in SDD.
   objects as values. The placeholder page may render without
   visual tokens. It still MUST NOT hard-code design values.
 
-The token file is [tokens.json](tokens/tokens.json). Today each
-required key is an empty object.
+The token file is [tokens.json](tokens/tokens.json). Owner-
+supplied values fill each required key.
 
 ## Specs
 
@@ -70,9 +70,8 @@ fill either file with invented values.
 | `zIndex` | Elevation prose. Not a Google Labs token group. |
 
 A value that exists in only one file is incomplete. CI lints
-`DESIGN.md` and generates code from `tokens.json`. Until the
-owner supplies values, `DESIGN.md` says the tokens are
-pending and `tokens.json` keeps empty objects.
+`DESIGN.md` and generates code from `tokens.json`. When the
+owner supplies values, both files MUST carry the same set.
 
 ## AI design skills
 

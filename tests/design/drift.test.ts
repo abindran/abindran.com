@@ -54,7 +54,7 @@ function drift(tokenSource: string, markdown: string): string[] {
 const tempDir = useTempDirs();
 
 describe("design:drift", () => {
-  test("[REQ-HAR-008] empty tokens.json groups and a DESIGN.md with no token values pass", () => {
+  test("[REQ-HAR-008] empty fixture groups pass, and the committed DESIGN.md agrees with tokens.json", () => {
     expect(drift(tokens(), designDoc())).toEqual([]);
     expect(checkDrift(TOKENS_FILE, DESIGN_FILE)).toEqual([]);
     const cli = captureOutput(() => main([]));
