@@ -17,8 +17,15 @@ describe("cms config", () => {
     expect(source).toContain("Add a description of the image.");
     const manifest = readRepoFile("apps/blog/public/cms.webmanifest");
     const cms = readRepoFile("apps/blog/public/cms.js");
+    const styles = readRepoFile("apps/blog/src/styles/cms.css");
+    const publicStyles = readRepoFile("apps/blog/public/cms.css");
     expect(cms).toContain("abindran-cms-draft-index");
     expect(cms).toContain("clearDraft");
+    expect(cms).toContain("isEntryEditorPath");
+    expect(cms).toContain('dataset.cmsField = "platform"');
+    expect(styles).toContain("[data-cms-tools]");
+    expect(styles).toContain('[data-cms-field="platform"]');
+    expect(publicStyles).toBe(styles);
     expect(manifest).toContain("blog.abindran.com CMS");
     expect(manifest).not.toContain("theme_color");
     expect(manifest).not.toContain("background_color");

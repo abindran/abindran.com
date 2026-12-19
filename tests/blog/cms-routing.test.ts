@@ -25,6 +25,8 @@ describe("cms routing on Cloudflare Pages", () => {
     expect(middleware).toContain(
       "return context.rewrite(`${path}/${context.url.search}`)",
     );
+    expect(middleware).toContain('href="/cms.css"');
+    expect(middleware).toContain('src="/cms.js"');
   });
 
   test("[REQ-CMS-001] Vite keystatic trailing-slash plugin rewrites the path in local dev", () => {

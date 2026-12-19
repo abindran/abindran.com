@@ -1,4 +1,5 @@
 import {
+  copyFileSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -122,6 +123,22 @@ function outPath(argv: readonly string[], cwd: string): string {
 }
 
 /**
+ * Copies authored CMS structural CSS into `apps/blog/public/cms.css`.
+ *
+ * @param cwd - Directory used to find the repository root.
+ */
+export function syncCmsCss(cwd: string = process.cwd()): void {
+  const root = repoRoot(cwd);
+  const source = join(root, "apps/blog/src/styles/cms.css");
+  if (!existsSync(source)) {
+    return;
+  }
+  const target = join(root, "apps/blog/public/cms.css");
+  mkdirSync(dirname(target), { recursive: true });
+  copyFileSync(source, target);
+}
+
+/**
  * CLI entry for `view-manifest.ts`.
  *
  * @param argv - Arguments after the node binary.
@@ -134,6 +151,7 @@ export function main(
   env: NodeJS.ProcessEnv = process.env,
   cwd: string = process.cwd(),
 ): number {
+  syncCmsCss(cwd);
   writeViewManifest(manifestContentRoot(env, cwd), outPath(argv, cwd));
   return 0;
 }

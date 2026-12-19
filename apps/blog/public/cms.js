@@ -27,6 +27,7 @@
   let timer = 0;
   let previewTimer = 0;
   let applied = "";
+  let pauseDrafts = false;
 
   const PLATFORMS = [
     {
@@ -204,6 +205,7 @@
     resultsForId = id;
     companionField.value = "";
     bumpResultsGeneration();
+    pauseDrafts = false;
   }
 
   function paintPreviews() {
@@ -216,15 +218,31 @@
       companionField.value,
       canonical,
     );
-    const heading = document.createElement("h2");
-    heading.textContent = "Previews";
-    const list = document.createElement("ul");
+    let drawer = previews.querySelector("details[data-cms-drawer='previews']");
+    if (!(drawer instanceof HTMLDetailsElement)) {
+      drawer = document.createElement("details");
+      drawer.dataset.cmsDrawer = "previews";
+      const summary = document.createElement("summary");
+      summary.textContent = "Previews";
+      drawer.append(summary, companionField);
+      previews.replaceChildren(drawer);
+    } else if (companionField.parentElement !== drawer) {
+      drawer.append(companionField);
+    }
+    let list = drawer.querySelector("ul");
+    if (!(list instanceof HTMLUListElement)) {
+      list = document.createElement("ul");
+      drawer.append(list);
+    }
+    const rows = [];
     for (const platform of PLATFORMS) {
       const row = document.createElement("li");
       row.dataset.platform = platform.id;
       const name = document.createElement("span");
+      name.dataset.cmsField = "platform";
       name.textContent = platform.label;
       const count = document.createElement("span");
+      count.dataset.cmsField = "count";
       let display = codePoints(title);
       let payload = display;
       if (platform.kind === "companion") {
@@ -252,17 +270,22 @@
           ? String(display)
           : `${display}/${platform.limit}`;
       const url = document.createElement("span");
+      url.dataset.cmsField = "url";
       wrapUrl(url, canonical);
       const nodes = [name, count, url];
       if (overLimit) {
         const warn = document.createElement("span");
+        warn.dataset.cmsField = "warn";
         warn.textContent = "Over the limit";
         nodes.push(warn);
       }
+      const actions = document.createElement("span");
+      actions.dataset.cmsField = "actions";
       const action = document.createElement("button");
       action.type = "button";
       action.textContent = platform.button;
       const result = document.createElement("span");
+      result.dataset.cmsField = "result";
       result.dataset.result = platform.id;
       if (platformResults[platform.id]) {
         result.textContent = platformResults[platform.id];
@@ -276,17 +299,18 @@
         copy.addEventListener("click", () => {
           void distribute(platform.id, copy);
         });
-        nodes.push(action, copy, result);
+        actions.append(action, document.createTextNode(" "), copy);
       } else {
         action.addEventListener("click", () => {
           void distribute(platform.id, action);
         });
-        nodes.push(action, result);
+        actions.append(action);
       }
+      nodes.push(actions, result);
       row.append(...nodes);
-      list.append(row);
+      rows.push(row);
     }
-    previews.replaceChildren(heading, companionField, list);
+    list.replaceChildren(...rows);
   }
 
   function resultStillCurrent(requestId, requestGeneration) {
@@ -567,8 +591,13 @@
   }
 
   function schedule() {
+    if (pauseDrafts) {
+      window.clearTimeout(timer);
+      return;
+    }
     window.clearTimeout(timer);
     timer = window.setTimeout(() => {
+      if (pauseDrafts) return;
       const record = recordFromForm();
       if (record.body === "" && record.title === "") return;
       void persist(record);
@@ -577,6 +606,7 @@
   }
 
   async function restore() {
+    if (pauseDrafts) return;
     const node = editor();
     if (!node) return;
     const record = await stored();
@@ -596,6 +626,8 @@
 
   async function publish() {
     status.textContent = "Publishing…";
+    pauseDrafts = true;
+    window.clearTimeout(timer);
     try {
       const save = document.querySelector("button[type='submit']");
       if (!save) {
@@ -610,6 +642,7 @@
       applied = "";
       status.textContent = message;
     } catch (error) {
+      pauseDrafts = false;
       const message =
         "Publish failed. " + (error && error.message ? error.message : "error");
       sessionStorage.setItem("abindran-cms-status", message);
@@ -625,6 +658,8 @@
   });
   discard.addEventListener("click", () => {
     const id = draftId();
+    pauseDrafts = true;
+    window.clearTimeout(timer);
     applied = "";
     const node = editor();
     if (node) node.textContent = "";
@@ -636,16 +671,34 @@
     status.textContent = "";
     paintPreview();
     paintPreviews();
-    void clearDraft(id);
+    void clearDraft(id).finally(() => {
+      pauseDrafts = false;
+    });
   });
   document.addEventListener("input", schedule);
   document.addEventListener("change", schedule);
 
+  function isEntryEditorPath(pathname) {
+    return /\/collection\/(?:posts|notes|chapters)\/(?:create|item)(?:\/|$)/.test(
+      pathname,
+    );
+  }
+
   function mount() {
-    if (document.body.querySelector("[data-cms-tools]")) return;
+    const active = isEntryEditorPath(location.pathname);
+    const existing = document.body.querySelector("[data-cms-tools]");
+    if (!active) {
+      pauseDrafts = false;
+      if (existing) existing.remove();
+      return;
+    }
+    if (existing) return;
     const tools = document.createElement("div");
     tools.setAttribute("data-cms-tools", "");
-    tools.append(top, preview, previews, bottom, discard, status);
+    const actions = document.createElement("div");
+    actions.dataset.cmsField = "publish-actions";
+    actions.append(bottom, document.createTextNode(" "), discard);
+    tools.append(top, preview, previews, actions, status);
     const saved = sessionStorage.getItem("abindran-cms-status");
     if (saved) status.textContent = saved;
     paintPreviews();
@@ -656,6 +709,8 @@
     schedulePreviews();
   });
 
+  let observerTimer = 0;
+
   mount();
   new MutationObserver((records) => {
     const internal = records.every((record) => {
@@ -665,11 +720,19 @@
       );
     });
     if (internal) return;
-    mount();
-    schedulePreviews();
-    void restore();
+    window.clearTimeout(observerTimer);
+    observerTimer = window.setTimeout(() => {
+      mount();
+      if (!isEntryEditorPath(location.pathname) || pauseDrafts) return;
+      schedulePreviews();
+      void restore();
+    }, 50);
   }).observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener("popstate", () => {
+    mount();
+  });
   window.setTimeout(() => {
+    if (!isEntryEditorPath(location.pathname)) return;
     void restore();
   }, 300);
 })();
