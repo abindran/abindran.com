@@ -30,6 +30,7 @@
   let pauseDrafts = false;
   let restoring = false;
   let lastTags = "";
+  let restorePass = "";
 
   const PLATFORMS = [
     {
@@ -192,7 +193,7 @@
   }
 
   function waitFor(predicate, timeoutMs) {
-    const limit = typeof timeoutMs === "number" ? timeoutMs : 2000;
+    const limit = typeof timeoutMs === "number" ? timeoutMs : 5000;
     return new Promise((resolve) => {
       const started = Date.now();
       const tick = () => {
@@ -224,6 +225,8 @@
   }
 
   async function addTag(value) {
+    const ready = await waitFor(() => tagsAddButton() !== null);
+    if (!ready) return;
     const add = tagsAddButton();
     if (!add) return;
     const before = tagsFromForm().length;
@@ -799,14 +802,31 @@
 
   async function restore() {
     if (pauseDrafts || restoring) return;
+    if (document.querySelector('[role="dialog"]')) return;
+    const id = draftId();
+    if (restorePass === id) return;
     const node = editor();
     if (!node) return;
-    const record = await stored();
-    if (!record) return;
-    if (record.body === "" && record.title === "") return;
     const current = fields();
+    if (!current.Title) return;
+    const record = await stored();
+    if (!record) {
+      restorePass = id;
+      return;
+    }
+    if (record.body === "" && record.title === "") {
+      restorePass = id;
+      return;
+    }
     if ((record.title || "") !== "" && !current.Title) return;
+    if (
+      (record.tags || "") !== "" &&
+      document.querySelector('[aria-label="Tags"]') === null
+    ) {
+      return;
+    }
     if (!isBrowserDraftNewer(record.updatedAt, savedEntryStamp(current))) {
+      restorePass = id;
       return;
     }
     const mark = draftFingerprint(record);
@@ -816,9 +836,13 @@
         status.textContent = "Restored unsaved draft.";
       }
       lastTags = record.tags || "";
+      restorePass = id;
       return;
     }
-    if (applied === mark) return;
+    if (applied === mark) {
+      restorePass = id;
+      return;
+    }
     restoring = true;
     window.clearTimeout(timer);
     try {
@@ -834,10 +858,31 @@
       if (!recordMatchesForm(record)) return;
       applied = mark;
       lastTags = record.tags || "";
+      restorePass = id;
       status.textContent = "Restored unsaved draft.";
     } finally {
       restoring = false;
     }
+  }
+
+  function isCreateRoute() {
+    return /\/collection\/(?:posts|notes|chapters)\/create(?:\/|$)/.test(
+      location.pathname,
+    );
+  }
+
+  async function activateSave(save) {
+    if (!isCreateRoute()) {
+      save.click();
+      return;
+    }
+    const started = Date.now();
+    while (Date.now() - started < 8000) {
+      save.click();
+      const moved = await waitFor(() => !isCreateRoute(), 250);
+      if (moved) return;
+    }
+    throw new Error("save ignored");
   }
 
   async function publish() {
@@ -852,9 +897,10 @@
       const local =
         location.hostname === "127.0.0.1" || location.hostname === "localhost";
       const message = local ? "Saved locally." : "Committed.";
+      const id = draftId();
       sessionStorage.setItem("abindran-cms-status", message);
-      save.click();
-      await clearDraft(draftId());
+      await activateSave(save);
+      await clearDraft(id);
       applied = "";
       status.textContent = message;
     } catch (error) {
@@ -883,6 +929,7 @@
     window.clearTimeout(timer);
     applied = "";
     lastTags = "";
+    restorePass = draftId();
     setBodyText("");
     for (const control of Object.values(fields())) {
       if (control instanceof HTMLInputElement && control.type === "checkbox") {
@@ -927,6 +974,7 @@
     const existing = document.body.querySelector("[data-cms-tools]");
     if (!active) {
       pauseDrafts = false;
+      restorePass = "";
       if (existing) existing.remove();
       return;
     }

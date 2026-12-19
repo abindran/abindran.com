@@ -25,6 +25,22 @@ function cleanup(slug: string): void {
   rmSync(join(uploads, `${slug}.png`), { force: true });
 }
 
+async function addTag(
+  page: import("@playwright/test").Page,
+  tag: string,
+): Promise<void> {
+  const tags = page.getByRole("group", { name: "Tags" });
+  await tags.getByRole("button", { name: "Add", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("textbox", { name: "Tag" }).fill(tag);
+  await dialog.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(
+    page.getByRole("grid", { name: "Tags" }).getByRole("row", { name: tag }),
+  ).toHaveCount(1);
+}
+
 test(
   "the editor is usable on touch and shows a preview",
   { tag: "@REQ-CMS-001" },
@@ -144,20 +160,7 @@ test(
       await page.getByLabel("Description").fill("Draft description.");
       await page.getByLabel("Body").fill("multi field body");
       for (const tag of ["linux", "systems"]) {
-        await page
-          .getByRole("group", { name: "Tags" })
-          .getByRole("button", { name: "Add", exact: true })
-          .click();
-        await page.getByRole("textbox", { name: "Tag" }).fill(tag);
-        await page
-          .getByRole("dialog")
-          .getByRole("button", { name: "Add", exact: true })
-          .click();
-        await expect(
-          page.getByRole("grid", { name: "Tags" }).getByRole("row", {
-            name: tag,
-          }),
-        ).toHaveCount(1);
+        await addTag(page, tag);
       }
       await expect
         .poll(async () => {
@@ -191,6 +194,7 @@ test(
       await page.reload();
       await expect(page.getByRole("status")).toHaveText(
         "Restored unsaved draft.",
+        { timeout: 15000 },
       );
       await expect(page.getByLabel("Title")).toHaveValue(slug);
       await expect(page.getByLabel("Slug")).toHaveValue(`custom-${slug}`);

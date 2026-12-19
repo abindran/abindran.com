@@ -548,8 +548,12 @@ verdict: Pass. A later independent review on
 | 40 | Blocker | Keystatic labels the slug as `Slug*`, so slug was never captured or restored | Fixed. Lookups use `["Slug", "Slug*"]` |
 | 41 | Should-Fix | Tag add/remove via the modal/list did not call `schedule()` | Fixed. `syncTagsSchedule` on Keystatic DOM mutations |
 | 42 | Should-Fix | No Playwright item-route older/newer restore coverage | Open. Unit tests cover `isBrowserDraftNewer`; create-route multi-field restore is covered |
+| 43 | Blocker | CI `pnpm lint` failed on a non-null assertion in `cms-assets.test.ts` | Fixed. Narrow `manifest` after `expect(...).not.toBeNull()` |
+| 44 | Blocker | Observer `restore()` re-applied a stale draft while Playwright added Tags, so CI never saw `linux`/`systems` rows | Fixed. Latch `restorePass` after the first completed restore decision on a route; skip restore while a dialog is open |
+| 45 | Blocker | Keystatic `createItem` returns false until `/api/keystatic/tree` loads, so a fast Publish click left the create form unchanged while status said `Saved locally.` | Fixed. Create-route Publish retries the save control until the route leaves create or reports `Publish failed. save ignored` |
 
 Independent Gate 10 re-review after findings 35–41:
 Verdict: Pass. 0 Blockers. Open Should-Fix 42 remains.
+Findings 43–45 landed after CI on `a46ea5b`.
 
 NEVER record a check as passed that did not run.

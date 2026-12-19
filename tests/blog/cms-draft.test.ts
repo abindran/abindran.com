@@ -102,6 +102,8 @@ describe("drafts", () => {
     expect(source).toContain('setControlValue(control, "")');
     expect(source).toContain("savedUpdatedAt === undefined");
     expect(source).toContain("let restoring = false");
+    expect(source).toContain('let restorePass = ""');
+    expect(source).toContain("restorePass === id");
     expect(source).toContain("syncTagsSchedule()");
   });
 });

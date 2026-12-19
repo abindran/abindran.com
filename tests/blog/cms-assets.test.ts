@@ -83,6 +83,9 @@ describe("cms companion assets", () => {
     syncCmsCss(dir);
     const manifest = syncCmsAssets(dir);
     expect(manifest).not.toBeNull();
+    if (manifest === null) {
+      return;
+    }
     expect(existsSync(join(dir, "apps/blog/public/cms.css"))).toBe(false);
     expect(
       existsSync(join(dir, "apps/blog/public/cms.deadbeefdeadbeef.css")),
@@ -91,7 +94,7 @@ describe("cms companion assets", () => {
       existsSync(join(dir, "apps/blog/public/cms.deadbeefdeadbeef.js")),
     ).toBe(false);
     expect(
-      existsSync(join(dir, "apps/blog/public", manifest!.cssHref.slice(1))),
+      existsSync(join(dir, "apps/blog/public", manifest.cssHref.slice(1))),
     ).toBe(true);
     expect(existsSync(join(dir, "apps/blog/src/generated/cms-assets.ts"))).toBe(
       true,
