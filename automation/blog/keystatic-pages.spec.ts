@@ -15,6 +15,7 @@ test(
     expect(html).toContain("astro-island");
     expect(html).toContain('component-export="Keystatic"');
     expect(html).toContain('src="/cms.js"');
+    expect(html).toContain('href="/cms.css"');
     expect(html).toContain('rel="manifest" href="/cms.webmanifest"');
 
     await page.goto(pagesCms);

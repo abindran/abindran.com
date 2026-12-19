@@ -30,6 +30,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   const strip =
     '<script>if(location.pathname.startsWith("/keystatic/")&&location.pathname.length>"/keystatic/".length&&location.pathname.endsWith("/")){history.replaceState(null,"",location.pathname.replace(/\\/+$/,"")+location.search+location.hash);}</script>';
   const head = [
+    '<link rel="stylesheet" href="/cms.css" />',
     '<link rel="manifest" href="/cms.webmanifest" />',
     '<link rel="icon" href="/cms-icon.png" />',
     '<meta name="apple-mobile-web-app-capable" content="yes" />',

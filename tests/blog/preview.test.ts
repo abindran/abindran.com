@@ -45,6 +45,14 @@ describe("preview drawer", () => {
     expect(cms).toContain("resultStillCurrent");
     expect(cms).toContain("requestGeneration");
     expect(cms).toContain('companionField.value = ""');
+    expect(cms).toContain("isEntryEditorPath");
+    expect(cms).toContain('dataset.cmsField = "platform"');
+    expect(cms).toContain('dataset.cmsField = "count"');
+    expect(cms).toContain('dataset.cmsField = "url"');
+    expect(cms).toContain('dataset.cmsField = "actions"');
+    expect(cms).toContain('dataset.cmsDrawer = "previews"');
+    expect(cms).toContain('createElement("details")');
+    expect(cms).toContain('createElement("summary")');
   });
 
   test("[REQ-XPOST-001] LinkedIn over-limit uses the companion plus canonical payload", () => {

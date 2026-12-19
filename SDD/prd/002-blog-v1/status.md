@@ -26,8 +26,10 @@ request is gate Verify. The independent Gate 10 review at
 `02a1c5b` is Pass. Later fresh-context reviews of post-Pass
 `cms.js` deltas recorded findings 20–22. At HEAD
 `75a8981`, finding 21 is Fixed and Gate 10 Wave B is
-Pass. Gate 12 human merge stays with the owner. See
-[Review](#review).
+Pass. The companion-panel bugfix
+`bugfix__cms_companion_panel_style` Gate 10 review is
+Pass after fixes. Gate 12 human merge stays with the
+owner. See [Review](#review).
 
 ## Approvals
 
@@ -435,15 +437,17 @@ Each check is one of `local`, `CI`, `unavailable`, or `not applicable`.
 | `pnpm design:lint` | local |
 | `pnpm design:drift` | local |
 | `pnpm build` | local |
-| `pnpm test:coverage` | local |
+| `pnpm test` | local |
+| `pnpm test:coverage` | unavailable |
 | `pnpm traceability` | local |
 | `pnpm e2e` | local |
-| `pnpm seo:check` | local |
+| `pnpm seo:test` | local |
+| `pnpm seo:check` | unavailable |
 | Fresh-context Gate 2 PRD review | local |
 | Fresh-context Gate 4 spec review | local |
 | Fresh-context Gate 6 plan review | local |
 | Fresh-context Gate 10 code review | local |
-| GitHub Actions | CI |
+| GitHub Actions | unavailable |
 
 Wave B local verification exited `0` on 2026-12-18 with
 Node 22.24.0 and pnpm 10.34.10. `pnpm test:coverage` is
@@ -497,5 +501,29 @@ findings Fixed; 0 Blockers, 0 Should-Fix. Covers
 | 3 | Should-Fix | Vite `isNode` transform no-oped if the Astro needle drifted | Fixed. Plugin throws when the source string is missing |
 | 4 | Should-Fix | Release deploy had diverged from the 001 harness `apps/blog/dist` path | Fixed. Release deploy path unchanged |
 | 5 | Nit | Middleware `[object Object]` early-return is not the SSR fix | Fixed. Guard kept; tests attribute the root fix to the Vite Cloudflare-Workers `isNode` patch |
+
+### Findings, Gate 10 code review (CMS companion panel)
+
+Independent fresh-context Gate 10 review of
+`bugfix__cms_companion_panel_style` vs `origin/main`
+on 2026-12-19 found 1 Blocker, 3 Should-Fix, and
+3 Nits. Re-review after fixes found 0 Blockers,
+2 Should-Fix. Final fixes clear `pauseDrafts` when
+leaving the entry editor path, make the Keystatic e2e
+lock atomic with PID/staleness, restore TSDoc on
+`syncCmsCss`/`main`, assert overflow with the Previews
+drawer open, and exclude Series from companion tools.
+Verdict: Pass. 0 Blockers, 0 Should-Fix. Open Nits 8,
+10, 18, 19, and 23 remain from Wave B. Covers
+`REQ-CMS-001`–`003`, `REQ-XPOST-001`–`003`, and
+`REQ-DES-001`.
+
+| # | Severity | Finding | State |
+| --- | --- | --- | --- |
+| 24 | Blocker | Companion panel unstyled and shown on dashboard/login | Fixed. Structural `cms.css`, entry-route scoping, collapsible Previews `<details>` |
+| 25 | Should-Fix | Successful `publish()` left `pauseDrafts` true for the SPA session | Fixed. Cleared when leaving entry editor path in `mount()` |
+| 26 | Should-Fix | Keystatic e2e lock create was non-atomic | Fixed. Single `writeFileSync(..., { flag: "wx" })` with PID/staleness |
+| 27 | Should-Fix | Overflow not asserted with Previews drawer open | Fixed. `preview.spec.ts` checks `scrollWidth <= clientWidth` |
+| 28 | Nit | `isEntryEditorPath` included Series | Fixed. Posts/notes/chapters only |
 
 NEVER record a check as passed that did not run.

@@ -1,0 +1,100 @@
+[data-cms-tools] {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  color: inherit;
+  background-color: transparent;
+  font-family: inherit;
+}
+
+[data-cms-tools] *,
+[data-cms-tools] *::before,
+[data-cms-tools] *::after {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+[data-cms-tools] button,
+[data-cms-tools] textarea,
+[data-cms-tools] summary {
+  font: inherit;
+}
+
+[data-cms-tools] [aria-label="Preview"],
+[data-cms-tools] [aria-label="Previews"] {
+  display: block;
+  width: 100%;
+}
+
+[data-cms-tools] [data-cms-drawer="previews"] {
+  width: 100%;
+  border-block: thin solid currentColor;
+}
+
+[data-cms-tools] [data-cms-drawer="previews"] > summary {
+  cursor: pointer;
+  list-style-position: outside;
+}
+
+[data-cms-tools] textarea[aria-label="Companion"] {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  resize: vertical;
+}
+
+[data-cms-tools] [aria-label="Previews"] ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+}
+
+[data-cms-tools] [data-platform] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  width: 100%;
+  border-block-end: thin solid currentColor;
+}
+
+[data-cms-tools] [data-cms-field="platform"] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-cms-tools] [data-cms-field="count"] {
+  justify-self: end;
+  white-space: nowrap;
+}
+
+[data-cms-tools] [data-cms-field="url"],
+[data-cms-tools] [data-cms-field="warn"],
+[data-cms-tools] [data-cms-field="actions"],
+[data-cms-tools] [data-cms-field="result"] {
+  grid-column: 1 / -1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-cms-tools] [data-cms-field="actions"],
+[data-cms-tools] [data-cms-field="publish-actions"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+}
+
+[data-cms-tools] [aria-label="Preview"] img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+[data-cms-tools] [role="status"] {
+  overflow-wrap: anywhere;
+}
