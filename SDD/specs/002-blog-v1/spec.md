@@ -1,27 +1,21 @@
 ---
-status: Approved
+status: Delivered
 ---
 
 # Spec: Blog v1
 
-This file is proposed behavior. It is not shipped behavior.
-It is `Approved`. The owner approved it at Gate 4 on
-2026-12-18 with "Defaults, Approved 002". The Gate 4
-review verdict is in [status](status.md). The author of
-this file does not review it. It lives next to its PRD
-because the owner asked for the Gate 3 spec here, and on
-2026-12-18 the owner kept specs in `SDD/prd/` until Deliver.
-At Deliver it moves to `SDD/specs/002-blog-v1/spec.md` and
-describes shipped behavior only. Follow
-[workflow](../../_shared/workflow.md).
-
-No shipped spec exists yet. `SDD/specs/` is empty.
+This file is shipped behavior in `SDD/specs/`. The owner
+approved it at Gate 4 on 2026-12-18 with "Defaults,
+Approved 002". Gate 12 Deliver moved it here from
+`SDD/prd/002-blog-v1/` after Waves A and B and the
+Keystatic Cloudflare Pages and companion-panel fixes.
+Follow [workflow](../../_shared/workflow.md).
 
 ## Source PRD
 
-[PRD 002 Blog v1](prd.md), `status: Approved` on
-2026-12-18. The owner's Gate 2 words were "Defaults,
-Approved 002 PRD". See [status](status.md).
+[PRD 002 Blog v1](../../prd/002-blog-v1/prd.md),
+`status: Delivered`. The owner's Gate 2 words were
+"Defaults, Approved 002 PRD". See [status](status.md).
 
 Tools come from [tech stack](../../project/tech-stack.md).
 Principles come from
@@ -649,11 +643,14 @@ stacked the same way.
 ```
 
 Phase B adds this drawer on the same page. It is not in
-Phase A.
+Phase A. The drawer is a collapsible `<details>` inside
+the companion panel, which mounts only on post, note, and
+chapter create or item routes.
 
 ```
 +------------------------------+
-| Previews                     |
+| Previews (details/summary)   |
+| Companion [______________]   |
 | Dev.to            count      |
 | https://blog.../posts/x/     |
 | [Cross-post]                 |
@@ -952,25 +949,37 @@ equal to `clientWidth`.
 ### Drafts
 
 `apps/blog/src/cms/drafts.ts` exports `saveDraft`,
-`loadDraft`, and `discardDraft`. Database `abindran-cms`,
-store `drafts`, key `id`. The record is `{ id, collection,
-slug, title, description, body, tags, updatedAt }`.
+`loadDraft`, `discardDraft`, and `isBrowserDraftNewer`.
+Database `abindran-cms`, store `drafts`, key `id`. The
+record is `{ id, collection, slug, title, description,
+body, tags, updatedAt }`. `collection` is taken from the
+Keystatic route (`posts`, `notes`, or `chapters`). `tags`
+is the comma-joined list of `Tag` field values.
 `localStorage` key `abindran-cms-draft:<id>` holds the
 same JSON. `abindran-cms-draft-index` lists the ids.
-`input` and `change` inside `/keystatic/` read the fields
-by their accessible names (`Title`, `Slug`,
-`Description`, `Tags`, `Body`, and on a chapter `Series`
+`input` and `change` on an entry create or edit route read
+the fields by their accessible names (`Title`, `Slug`,
+`Description`, `Tag`, `Body`, and on a chapter `Series`
 and `Order`) and schedule a save at 300ms. The save writes
 IndexedDB, then localStorage. If IndexedDB rejects, the
 localStorage write still runs. If localStorage throws, the
 IndexedDB record still stands. If both reject, the status
 region shows `Draft was not saved.` Reload reads IndexedDB
-first, then localStorage. A browser draft newer than the
-saved entry restores the fields and shows
+first, then localStorage. Restore runs only when
+`isBrowserDraftNewer` is true against the form `Updated`
+value when that stamp is present. When `Updated` is empty
+(new create), any stored draft restores. A restore writes
+title, slug, description, tags, and body into Keystatic's
+React inputs (native value setters plus `input`/`change`,
+and an `input` event on the MDX editor) and shows
 `Restored unsaved draft.` `Discard draft` deletes both
-copies and restores the saved entry or an empty form. A
-successful publish deletes the browser draft. A failed
-publish keeps it.
+copies and restores the saved entry or an empty form.
+`Publish` clears the browser draft when the Keystatic
+submit control is activated (optimistic clear before
+Keystatic confirms the write). A failed Publish before
+that activation keeps the draft. A Keystatic validation
+failure after the click can leave the draft cleared; that
+matches the Gate 10 Nit on optimistic Publish.
 
 ### Publish
 
@@ -992,9 +1001,85 @@ OAuth `state` and a session cookie on Cloudflare Pages, the
 implementation stops and asks the owner. It does not add a
 second login.
 
+### Keystatic on Cloudflare Pages
+
+Production GitHub storage sets `pathPrefix: "apps/blog"` in
+`apps/blog/keystatic.config.ts` so commits land under the
+blog app. `apps/blog/src/worker.ts` is the Cloudflare
+adapter `workerEntryPoint`: it copies string bindings into
+`process.env`, then answers Keystatic paths that lack a
+trailing slash with `308` to the slashed URL before the
+Astro handler runs. Vite in `apps/blog/astro.config.mjs`
+aliases `astro:env/server` to
+`apps/blog/src/lib/astro-env-server.ts` and patches Astro's
+`isNode` check so Cloudflare Workers is not treated as
+Node (avoids SSR HTML serializing as `[object Object]`).
+`apps/blog/wrangler.toml` is local/`pages dev` config only:
+`compatibility_date`, `nodejs_compat`,
+`disable_nodejs_process_v2`, and the `DB` D1 binding. It
+does not set `pages_build_output_dir`; release still
+deploys `apps/blog/dist` with Wrangler Pages Direct Upload.
+`apps/blog/src/middleware.ts` rewrites Keystatic and
+Keystatic API paths without a trailing slash to the
+slashed form, injects the fingerprinted companion assets
+(see [Companion panel](#companion-panel)), the CMS
+manifest and icon, and strips a trailing slash from the
+browser history under `/keystatic/` via
+`history.replaceState` so client routes match. Keystatic
+HTML responses set `Cache-Control: no-store`. Release
+passes `PUBLIC_KEYSTATIC_GITHUB_APP_SLUG` (and the public
+Giscus vars) into the blog build from repository variables.
+Playwright adds `wrangler pages dev` for the built blog on
+`127.0.0.1:8788` beside `astro dev` on `4814`.
+
+### Companion panel
+
+`apps/blog/public/cms.js` mounts only on post, note, and
+chapter create or item routes. Dashboard and login stay
+without `[data-cms-tools]`. Structural styles live in
+`apps/blog/src/styles/cms.css`. While design tokens are
+empty, that file stays Stylelint-clean: it uses the CSS
+system font shorthand `font: menu`, `revert` on form
+control padding/border/radius, and unrestricted spacers
+such as `height` / `min-height` / `border-spacing` — not
+literal `font-family`, spacing, radius, or `var()`
+fallbacks. `syncCmsAssets` in
+`scripts/blog/view-manifest.ts` (also exported as
+`syncCmsCss`) writes content-hashed
+`apps/blog/public/cms.<hash>.css` and
+`apps/blog/public/cms.<hash>.js`, deletes prior hashed
+copies and any plain `cms.css`, and writes
+`apps/blog/src/generated/cms-assets.ts` with `cssHref`,
+`jsHref`, and `sha384-…` SRI digests. Middleware imports
+that module through `apps/blog/src/lib/cms-shell.ts` and
+injects:
+
+```
+<link rel="stylesheet" href="/cms.<hash>.css" integrity="sha384-…" crossorigin="anonymous" />
+<script src="/cms.<hash>.js" integrity="sha384-…" crossorigin="anonymous" defer></script>
+```
+
+`injectCmsShell` places the stylesheet and other head tags
+inside `<head>` (before `</head>`, or by opening a
+`<head>` after `<html>` / `<!DOCTYPE html>` when missing).
+The deferred companion script is injected before
+`</body>` (or appended when `</body>` is missing). It
+NEVER inserts tags before `<!DOCTYPE html>`.
+`apps/blog/public/_headers` sets
+`Access-Control-Allow-Origin: *` and
+`Cache-Control: public, max-age=31536000, immutable` on
+`/cms.*.css` and `/cms.*.js` so SRI with
+`crossorigin="anonymous"` can load on Pages. Local
+`astro dev` adds the same CORS header through the Vite
+`cms-asset-cors` plugin. Previews is a collapsible
+`<details>` drawer. Keystatic Playwright suites share
+`automation/blog/keystatic-lock.ts` so parallel projects do
+not race the local content tree.
+
 Playwright CMS tests use `astro dev` on `127.0.0.1:4814`.
 `playwright.config.ts` adds that `webServer` beside the
-static entries. The command is
+static entries and the Pages `wrangler pages dev` server on
+`8788`. The Astro command is
 `pnpm --filter @abindran/blog dev -- --host 127.0.0.1 --port 4814`.
 The ready URL is `http://127.0.0.1:4814/keystatic/`, which
 answers 200 or 302 in local mode. `automation/fixtures.ts`
@@ -1002,7 +1087,8 @@ gains `blogFixtures`: root `tests/fixtures/blog-dist`,
 port `4813`, origin `https://blog.abindran.com`. The
 `REQ-HAR-006` webServer test is updated to expect static
 ports 4810, 4811, 4812, and 4813, plus the dev command on
-4814. CI does not complete the GitHub OAuth flow.
+4814 and Pages on 8788. CI does not complete the GitHub
+OAuth flow.
 
 ## Distribution
 
@@ -1267,6 +1353,9 @@ Sitemap: https://blog.abindran.com/sitemap.xml
 
 `.gitignore` gains `apps/*/public/og/`,
 `apps/blog/public/cms-icon.png`,
+`apps/blog/public/cms.css`,
+`apps/blog/public/cms.*.css`,
+`apps/blog/public/cms.*.js`,
 `apps/blog/src/generated/`, and
 `tests/fixtures/blog-dist/`.
 
@@ -1293,8 +1382,14 @@ Main `robots.txt` stays the 001 body. Both homepages, via
   when the token exists. Until the matching token exists,
   the only theme CSS is the [Theme](#theme) block.
 - `margin: 0` on `body` and the diagram overflow rules are
-  the only extra declarations, and they use values the 001
-  Stylelint config already allows (`0`, `100%`, `auto`).
+  the only extra declarations on reader pages, and they use
+  values the 001 Stylelint config already allows (`0`,
+  `100%`, `auto`). The CMS companion sheet may also use
+  Stylelint-allowed system font shorthands (`font: menu`),
+  `revert` on form controls, and unrestricted spacers
+  (`height`, `min-height`) while tokens are empty.
+- Never use `var(--token, fallback)`, literal
+  `font-family`, spacing, or radius values in app CSS.
 - Vendor CSS that Expressive Code or Pagefind emits is not
   copied into `apps/*/src` and is not edited. Our theme
   input still has no hex.
@@ -1712,7 +1807,12 @@ Phase A.
 The system shall serve the Keystatic editor on desktop
 Chromium and on iPhone WebKit, with touch-operable
 controls, no horizontal overflow, image upload, and a
-preview of the entry.
+preview of the entry. Companion CSS and JS SHALL be
+content-hashed with `sha384` SRI. The stylesheet `<link>`
+SHALL be inside `<head>` after `<!DOCTYPE html>`. The
+deferred script SHALL load the fingerprinted JS. Hashed
+URLs are long-cacheable and immutable while Keystatic HTML
+is `no-store`.
 
 - Given `astro dev` on an iPhone 15 WebKit viewport and on
   desktop Chromium
@@ -1722,19 +1822,56 @@ preview of the entry.
   document does not scroll horizontally, and the preview
   shows the title and the image
 
+- Given a built or synced companion asset set
+- When Keystatic HTML is served
+- Then the document starts with `<!DOCTYPE html>`, the
+  stylesheet `<link>` is inside `<head>` with a
+  `/cms.<hash>.css` href and matching `sha384-` integrity,
+  and a deferred script uses `/cms.<hash>.js` with its
+  matching integrity
+
+- Given `apps/blog/public/_headers`
+- When fingerprinted `/cms.*.css` or `/cms.*.js` is
+  requested on Pages
+- Then `Cache-Control` is
+  `public, max-age=31536000, immutable`
+
 ### REQ-CMS-002
 
 Phase A.
 
 WHILE a draft is unsaved, the system shall persist it in
-IndexedDB and localStorage so a reload restores it until
-publish or `Discard draft`.
+IndexedDB and localStorage so a reload restores every
+editable field when the browser draft is newer than the
+saved entry, until publish or `Discard draft`.
 
 - Given a new Note on the iPhone viewport
 - When the owner types `draft body`, waits for the 300ms
   save, and reloads
 - Then the body is `draft body` and the page shows
   `Restored unsaved draft.`
+
+- Given a new Note with title, description, tags, and body
+- When the 300ms save runs
+- Then the stored record `collection` is `notes` and
+  `tags` holds the entered tags
+
+- Given that multi-field draft
+- When the owner reloads
+- Then title, description, tags, and body match the draft
+  and the page shows `Restored unsaved draft.`
+
+- Given an edited Note whose form `Updated` is
+  `2026-12-19` and a browser draft with an earlier
+  `updatedAt`
+- When the page reloads
+- Then the form keeps the saved entry and does not show
+  `Restored unsaved draft.`
+
+- Given the same Note and a browser draft with a later
+  `updatedAt`
+- When the page reloads
+- Then title, description, tags, and body match that draft
 
 - Given that restored draft
 - When the owner activates `Discard draft`
@@ -1865,7 +2002,7 @@ requirement active. Follow
 | `REQ-ANA-001` | `tests/blog/views.test.ts` | none |
 | `REQ-ANA-002` | `tests/blog/views.test.ts` | `automation/blog/views.spec.ts` |
 | `REQ-NWS-001` | `tests/blog/newsletter.test.ts` | `automation/blog/newsletter.spec.ts` |
-| `REQ-CMS-001` | `tests/blog/cms-config.test.ts`, `tests/blog/cms-routing.test.ts` | `automation/blog/cms.spec.ts`, `automation/blog/keystatic-pages.spec.ts` |
+| `REQ-CMS-001` | `tests/blog/cms-config.test.ts`, `tests/blog/cms-routing.test.ts`, `tests/blog/cms-assets.test.ts` | `automation/blog/cms.spec.ts`, `automation/blog/keystatic-pages.spec.ts` |
 | `REQ-CMS-002` | `tests/blog/cms-draft.test.ts` | `automation/blog/cms.spec.ts` |
 | `REQ-CMS-003` | `tests/blog/publish.test.ts` | `automation/blog/cms.spec.ts` |
 | `REQ-XPOST-001` | `tests/blog/preview.test.ts` | `automation/blog/preview.spec.ts` |

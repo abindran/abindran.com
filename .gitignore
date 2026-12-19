@@ -4,6 +4,9 @@ apps/*/.astro/
 apps/*/.wrangler/
 apps/*/public/og/
 apps/blog/public/cms-icon.png
+apps/blog/public/cms.css
+apps/blog/public/cms.*.css
+apps/blog/public/cms.*.js
 apps/blog/src/generated/
 coverage/
 test-results/

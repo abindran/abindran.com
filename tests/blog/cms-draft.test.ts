@@ -1,6 +1,9 @@
 import { describe, expect, test } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import {
   discardDraft,
+  isBrowserDraftNewer,
   loadDraft,
   saveDraft,
   type DraftPorts,
@@ -63,5 +66,44 @@ describe("drafts", () => {
     const storage = ports(true);
     expect(await saveDraft(record, storage)).toBe("local");
     expect((await loadDraft("note-1", storage))?.body).toBe("draft body");
+  });
+
+  test("[REQ-CMS-002] a browser draft restores only when newer than the saved entry", () => {
+    expect(isBrowserDraftNewer("2026-12-19T12:00:00.000Z", null)).toBe(true);
+    expect(isBrowserDraftNewer("2026-12-19T12:00:00.000Z", "")).toBe(true);
+    expect(isBrowserDraftNewer("2026-12-19T12:00:00.000Z", "2026-12-18")).toBe(
+      true,
+    );
+    expect(isBrowserDraftNewer("2026-12-17T12:00:00.000Z", "2026-12-18")).toBe(
+      false,
+    );
+    expect(isBrowserDraftNewer("2026-12-18T00:00:00.000Z", "2026-12-18")).toBe(
+      false,
+    );
+  });
+
+  test("[REQ-CMS-002] cms.js captures collection and tags and restores every field", () => {
+    const source = readFileSync(
+      join(process.cwd(), "apps/blog/public/cms.js"),
+      "utf8",
+    );
+    expect(source).toContain("collection: collectionFor()");
+    expect(source).toContain('tags: tagsFromForm().join(",")');
+    expect(source).toContain("querySelectorAll('[role=\"row\"]')");
+    expect(source).toContain("await addTag(tag)");
+    expect(source).toContain("await clearTags()");
+    expect(source).toContain("isBrowserDraftNewer(");
+    expect(source).toContain('setLabeledValue(current, ["Title"]');
+    expect(source).toContain('["Slug", "Slug*"]');
+    expect(source).toContain('["Description", "Description*"]');
+    expect(source).toContain("await setTags(record.tags");
+    expect(source).toContain("setBodyText(record.body");
+    expect(source).toContain("recordMatchesForm(record)");
+    expect(source).toContain('setControlValue(control, "")');
+    expect(source).toContain("savedUpdatedAt === undefined");
+    expect(source).toContain("let restoring = false");
+    expect(source).toContain('let restorePass = ""');
+    expect(source).toContain("restorePass === id");
+    expect(source).toContain("syncTagsSchedule()");
   });
 });

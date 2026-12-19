@@ -96,6 +96,18 @@ export default defineConfig({
           };
         },
       },
+      {
+        name: "cms-asset-cors",
+        configureServer(server) {
+          server.middlewares.use((req, res, next) => {
+            const path = (req.url ?? "").split("?")[0] ?? "";
+            if (/^\/cms\.[a-f0-9]+\.(css|js)$/.test(path)) {
+              res.setHeader("Access-Control-Allow-Origin", "*");
+            }
+            next();
+          });
+        },
+      },
     ],
   },
   integrations: [

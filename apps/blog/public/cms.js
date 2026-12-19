@@ -28,6 +28,9 @@
   let previewTimer = 0;
   let applied = "";
   let pauseDrafts = false;
+  let restoring = false;
+  let lastTags = "";
+  let restorePass = "";
 
   const PLATFORMS = [
     {
@@ -121,8 +124,9 @@
 
   function slugValue(current) {
     const title = current.Title ? current.Title.value : "";
+    const slug = labeledValue(current, ["Slug", "Slug*"]);
     return (
-      (current.Slug && current.Slug.value) ||
+      slug ||
       title
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
@@ -147,18 +151,107 @@
       : slugValue(current);
   }
 
+  function tagRows() {
+    const list = document.querySelector('[aria-label="Tags"]');
+    if (!list) return [];
+    return [...list.querySelectorAll('[role="row"]')].filter((row) => {
+      const name = (row.getAttribute("aria-label") || "").trim();
+      return name !== "" && row.querySelector("button") !== null;
+    });
+  }
+
   function tagsFromForm() {
-    const tags = [];
-    for (const label of document.querySelectorAll("label")) {
-      const name = (label.textContent || "").trim();
-      if (name !== "Tag") continue;
-      const control =
-        label.control || label.querySelector("input, textarea, select");
-      if (!control) continue;
-      const value = String(control.value || "").trim();
-      if (value) tags.push(value);
+    return tagRows()
+      .map((row) => (row.getAttribute("aria-label") || "").trim())
+      .filter(Boolean);
+  }
+
+  function syncTagsSchedule() {
+    if (pauseDrafts || restoring) return;
+    const tags = tagsFromForm().join(",");
+    if (tags === lastTags) return;
+    lastTags = tags;
+    schedule();
+  }
+
+  function tagsAddButton() {
+    for (const group of document.querySelectorAll('[role="group"]')) {
+      const labelId = group.getAttribute("aria-labelledby");
+      const label = labelId ? document.getElementById(labelId) : null;
+      if ((label?.textContent || "").trim() !== "Tags") continue;
+      for (const button of group.querySelectorAll("button")) {
+        if ((button.textContent || "").trim() === "Add") return button;
+      }
     }
-    return tags;
+    return null;
+  }
+
+  function tagDialogInput() {
+    const dialog = document.querySelector('[role="dialog"]');
+    if (!dialog) return null;
+    return dialog.querySelector('input[type="text"], textarea');
+  }
+
+  function waitFor(predicate, timeoutMs) {
+    const limit = typeof timeoutMs === "number" ? timeoutMs : 5000;
+    return new Promise((resolve) => {
+      const started = Date.now();
+      const tick = () => {
+        if (predicate()) {
+          resolve(true);
+          return;
+        }
+        if (Date.now() - started >= limit) {
+          resolve(false);
+          return;
+        }
+        window.setTimeout(tick, 20);
+      };
+      tick();
+    });
+  }
+
+  async function clearTags() {
+    for (;;) {
+      const rows = tagRows();
+      if (rows.length === 0) return;
+      const button = rows[0].querySelector("button");
+      if (!button) return;
+      const before = rows.length;
+      button.click();
+      const removed = await waitFor(() => tagRows().length < before);
+      if (!removed) return;
+    }
+  }
+
+  async function addTag(value) {
+    const ready = await waitFor(() => tagsAddButton() !== null);
+    if (!ready) return;
+    const add = tagsAddButton();
+    if (!add) return;
+    const before = tagsFromForm().length;
+    add.click();
+    const opened = await waitFor(() => tagDialogInput() !== null);
+    if (!opened) return;
+    const input = tagDialogInput();
+    if (!input) return;
+    setControlValue(input, value);
+    const submit = [
+      ...document.querySelectorAll('[role="dialog"] button'),
+    ].find(
+      (button) =>
+        (button.textContent || "").trim() === "Add" &&
+        (button.getAttribute("type") === "submit" ||
+          button.getAttribute("form") !== null),
+    );
+    if (!submit) return;
+    submit.click();
+    await waitFor(
+      () =>
+        tagsFromForm().includes(value) &&
+        tagsFromForm().length > before &&
+        tagDialogInput() === null,
+    );
   }
 
   function canonicalFor(slug) {
@@ -460,18 +553,107 @@
     return text;
   }
 
+  function labeledValue(current, names) {
+    for (const name of names) {
+      if (current[name]) return String(current[name].value || "");
+    }
+    return "";
+  }
+
   function recordFromForm() {
     const current = fields();
     return {
       id: draftId(),
-      collection: "notes",
-      slug: current.Slug ? current.Slug.value : "",
-      title: current.Title ? current.Title.value : "",
-      description: current["Description*"] ? current["Description*"].value : "",
+      collection: collectionFor(),
+      slug: labeledValue(current, ["Slug", "Slug*"]),
+      title: labeledValue(current, ["Title"]),
+      description: labeledValue(current, ["Description", "Description*"]),
       body: bodyText(),
-      tags: "",
+      tags: tagsFromForm().join(","),
       updatedAt: new Date().toISOString(),
     };
+  }
+
+  function setControlValue(control, value) {
+    if (!(
+      control instanceof HTMLInputElement ||
+      control instanceof HTMLTextAreaElement ||
+      control instanceof HTMLSelectElement
+    )) {
+      return;
+    }
+    const proto =
+      control instanceof HTMLTextAreaElement
+        ? HTMLTextAreaElement.prototype
+        : control instanceof HTMLSelectElement
+          ? HTMLSelectElement.prototype
+          : HTMLInputElement.prototype;
+    const descriptor = Object.getOwnPropertyDescriptor(proto, "value");
+    if (descriptor && descriptor.set) {
+      descriptor.set.call(control, value);
+    } else {
+      control.value = value;
+    }
+    control.dispatchEvent(new Event("input", { bubbles: true }));
+    control.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  function setLabeledValue(current, names, value) {
+    for (const name of names) {
+      if (!current[name]) continue;
+      setControlValue(current[name], value);
+      return;
+    }
+  }
+
+  function setBodyText(text) {
+    const node = editor();
+    if (!node) return;
+    node.focus();
+    node.textContent = text;
+    node.dispatchEvent(new InputEvent("input", { bubbles: true }));
+  }
+
+  async function setTags(tagsCsv) {
+    const wanted = String(tagsCsv || "")
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean);
+    if (tagsFromForm().join(",") === wanted.join(",")) return;
+    await clearTags();
+    for (const tag of wanted) {
+      await addTag(tag);
+    }
+  }
+
+  function savedEntryStamp(current) {
+    return labeledValue(current, ["Updated"]) || null;
+  }
+
+  function isBrowserDraftNewer(draftUpdatedAt, savedUpdatedAt) {
+    if (
+      savedUpdatedAt === null ||
+      savedUpdatedAt === undefined ||
+      savedUpdatedAt === ""
+    ) {
+      return true;
+    }
+    const draftMs = Date.parse(draftUpdatedAt);
+    const savedMs = Date.parse(savedUpdatedAt);
+    if (Number.isNaN(draftMs) || Number.isNaN(savedMs)) return true;
+    return draftMs > savedMs;
+  }
+
+  function draftFingerprint(record) {
+    return [
+      record.collection,
+      record.slug,
+      record.title,
+      record.description,
+      record.body,
+      record.tags,
+      record.updatedAt,
+    ].join("\0");
   }
 
   function openDb() {
@@ -591,37 +773,116 @@
   }
 
   function schedule() {
-    if (pauseDrafts) {
+    if (pauseDrafts || restoring) {
       window.clearTimeout(timer);
       return;
     }
     window.clearTimeout(timer);
     timer = window.setTimeout(() => {
-      if (pauseDrafts) return;
+      if (pauseDrafts || restoring) return;
       const record = recordFromForm();
       if (record.body === "" && record.title === "") return;
+      lastTags = record.tags || "";
       void persist(record);
     }, 300);
     schedulePreviews();
   }
 
+  function recordMatchesForm(record) {
+    const current = fields();
+    return (
+      labeledValue(current, ["Title"]) === (record.title || "") &&
+      labeledValue(current, ["Slug", "Slug*"]) === (record.slug || "") &&
+      labeledValue(current, ["Description", "Description*"]) ===
+        (record.description || "") &&
+      tagsFromForm().join(",") === (record.tags || "") &&
+      bodyText() === (record.body || "")
+    );
+  }
+
   async function restore() {
-    if (pauseDrafts) return;
+    if (pauseDrafts || restoring) return;
+    if (document.querySelector('[role="dialog"]')) return;
+    const id = draftId();
+    if (restorePass === id) return;
     const node = editor();
     if (!node) return;
+    const current = fields();
+    if (!current.Title) return;
     const record = await stored();
-    if (!record || record.body === "") return;
-    if (node.innerText.trim() === record.body) {
-      if (applied !== record.body) {
-        applied = record.body;
-        status.textContent = "Restored unsaved draft.";
-      }
+    if (!record) {
+      restorePass = id;
       return;
     }
-    if (applied === record.body) return;
-    node.textContent = record.body;
-    applied = record.body;
-    status.textContent = "Restored unsaved draft.";
+    if (record.body === "" && record.title === "") {
+      restorePass = id;
+      return;
+    }
+    if ((record.title || "") !== "" && !current.Title) return;
+    if (
+      (record.tags || "") !== "" &&
+      document.querySelector('[aria-label="Tags"]') === null
+    ) {
+      return;
+    }
+    if (!isBrowserDraftNewer(record.updatedAt, savedEntryStamp(current))) {
+      restorePass = id;
+      return;
+    }
+    const mark = draftFingerprint(record);
+    if (recordMatchesForm(record)) {
+      if (applied !== mark) {
+        applied = mark;
+        status.textContent = "Restored unsaved draft.";
+      }
+      lastTags = record.tags || "";
+      restorePass = id;
+      return;
+    }
+    if (applied === mark) {
+      restorePass = id;
+      return;
+    }
+    restoring = true;
+    window.clearTimeout(timer);
+    try {
+      setLabeledValue(current, ["Title"], record.title || "");
+      setLabeledValue(current, ["Slug", "Slug*"], record.slug || "");
+      setLabeledValue(
+        current,
+        ["Description", "Description*"],
+        record.description || "",
+      );
+      await setTags(record.tags || "");
+      setBodyText(record.body || "");
+      if (!recordMatchesForm(record)) return;
+      applied = mark;
+      lastTags = record.tags || "";
+      restorePass = id;
+      status.textContent = "Restored unsaved draft.";
+    } finally {
+      restoring = false;
+    }
+  }
+
+  function isCreateRoute() {
+    return /\/collection\/(?:posts|notes|chapters)\/create(?:\/|$)/.test(
+      location.pathname,
+    );
+  }
+
+  async function activateSave(save) {
+    if (!isCreateRoute()) {
+      save.click();
+      return;
+    }
+    const started = Date.now();
+    while (Date.now() - started < 8000) {
+      save.click();
+      const moved = await waitFor(() => !isCreateRoute(), 250);
+      if (moved) return;
+    }
+    throw new Error("save ignored");
   }
 
   async function publish() {
@@ -636,9 +897,10 @@
       const local =
         location.hostname === "127.0.0.1" || location.hostname === "localhost";
       const message = local ? "Saved locally." : "Committed.";
+      const id = draftId();
       sessionStorage.setItem("abindran-cms-status", message);
-      save.click();
-      await clearDraft(draftId());
+      await activateSave(save);
+      await clearDraft(id);
       applied = "";
       status.textContent = message;
     } catch (error) {
@@ -658,12 +920,26 @@
   });
   discard.addEventListener("click", () => {
     const id = draftId();
+    const itemRoute =
+      /\/collection\/(?:posts|notes|chapters)\/item(?:\/|$)/.test(
+        location.pathname,
+      );
     pauseDrafts = true;
+    restoring = false;
     window.clearTimeout(timer);
     applied = "";
-    const node = editor();
-    if (node) node.textContent = "";
-    for (const control of Object.values(fields())) control.value = "";
+    lastTags = "";
+    restorePass = draftId();
+    setBodyText("");
+    for (const control of Object.values(fields())) {
+      if (control instanceof HTMLInputElement && control.type === "checkbox") {
+        if (control.checked) {
+          control.click();
+        }
+        continue;
+      }
+      setControlValue(control, "");
+    }
     companionField.value = "";
     resultsForId = id;
     bumpResultsGeneration();
@@ -671,9 +947,18 @@
     status.textContent = "";
     paintPreview();
     paintPreviews();
-    void clearDraft(id).finally(() => {
+    const finish = () => {
+      if (itemRoute) {
+        location.reload();
+        return;
+      }
       pauseDrafts = false;
-    });
+    };
+    if (itemRoute) {
+      void clearDraft(id).finally(finish);
+      return;
+    }
+    void Promise.all([clearDraft(id), clearTags()]).finally(finish);
   });
   document.addEventListener("input", schedule);
   document.addEventListener("change", schedule);
@@ -689,6 +974,7 @@
     const existing = document.body.querySelector("[data-cms-tools]");
     if (!active) {
       pauseDrafts = false;
+      restorePass = "";
       if (existing) existing.remove();
       return;
     }
@@ -725,6 +1011,7 @@
       mount();
       if (!isEntryEditorPath(location.pathname) || pauseDrafts) return;
       schedulePreviews();
+      syncTagsSchedule();
       void restore();
     }, 50);
   }).observe(document.documentElement, { childList: true, subtree: true });

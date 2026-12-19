@@ -8,6 +8,8 @@ describe("publish", () => {
     expect(source).toContain("Publishing…");
     expect(source).toContain("Publish failed.");
     expect(source).toContain("Committed.");
+    expect(source).toContain("await activateSave(save)");
+    expect(source).toContain("save ignored");
     expect(source).not.toContain("window.confirm");
     const config = readRepoFile("apps/blog/keystatic.config.ts");
     expect(config).toContain('kind: "github"');

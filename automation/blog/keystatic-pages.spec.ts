@@ -14,8 +14,23 @@ test(
     expect(html).toMatch(/<!DOCTYPE html>/i);
     expect(html).toContain("astro-island");
     expect(html).toContain('component-export="Keystatic"');
-    expect(html).toContain('src="/cms.js"');
-    expect(html).toContain('href="/cms.css"');
+    expect(
+      html.startsWith("<!DOCTYPE html>") || /<!DOCTYPE html>/i.test(html),
+    ).toBe(true);
+    expect(html).toMatch(
+      /<head[\s\S]*href="\/cms\.[a-f0-9]+\.css"[^>]*integrity="sha384-[^"]+"[^>]*crossorigin="anonymous"[\s\S]*<\/head>/i,
+    );
+    expect(html).toMatch(
+      /src="\/cms\.[a-f0-9]+\.js"[^>]*integrity="sha384-[^"]+"[^>]*crossorigin="anonymous"[^>]*defer/i,
+    );
+    expect(html.indexOf('rel="stylesheet"')).toBeGreaterThan(
+      html.search(/<head\b/i),
+    );
+    expect(html.indexOf('href="/cms.')).toBeGreaterThan(
+      html.indexOf("<!DOCTYPE html>") >= 0
+        ? html.indexOf("<!DOCTYPE html>")
+        : 0,
+    );
     expect(html).toContain('rel="manifest" href="/cms.webmanifest"');
 
     await page.goto(pagesCms);

@@ -50,7 +50,7 @@ describe("typecheck, lint, and build", () => {
       "node --disable-warning=ExperimentalWarning ../../scripts/blog/view-manifest.ts && astro check --minimumFailingSeverity warning",
     );
     expect(scripts["typecheck"]).toBe(
-      'tsc -p tsconfig.json && pnpm -r --filter "./apps/*" run typecheck',
+      'node --disable-warning=ExperimentalWarning scripts/blog/view-manifest.ts && tsc -p tsconfig.json && pnpm -r --filter "./apps/*" run typecheck',
     );
   });
 
