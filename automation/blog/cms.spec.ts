@@ -132,7 +132,7 @@ test(
 );
 
 test(
-  "a draft restores title description body and collection",
+  "a draft restores title description body tags and collection",
   { tag: "@REQ-CMS-002" },
   async ({ page }, testInfo) => {
     await withKeystaticLock(async () => {
@@ -140,8 +140,25 @@ test(
       cleanup(slug);
       await page.goto(`${cms}collection/notes/create/`);
       await page.getByLabel("Title").fill(slug);
+      await page.getByLabel("Slug").fill(`custom-${slug}`);
       await page.getByLabel("Description").fill("Draft description.");
       await page.getByLabel("Body").fill("multi field body");
+      for (const tag of ["linux", "systems"]) {
+        await page
+          .getByRole("group", { name: "Tags" })
+          .getByRole("button", { name: "Add", exact: true })
+          .click();
+        await page.getByRole("textbox", { name: "Tag" }).fill(tag);
+        await page
+          .getByRole("dialog")
+          .getByRole("button", { name: "Add", exact: true })
+          .click();
+        await expect(
+          page.getByRole("grid", { name: "Tags" }).getByRole("row", {
+            name: tag,
+          }),
+        ).toHaveCount(1);
+      }
       await expect
         .poll(async () => {
           const raw = await page.evaluate(() =>
@@ -153,6 +170,7 @@ test(
           const record = JSON.parse(raw) as {
             collection: string;
             title: string;
+            slug: string;
             body: string;
             description: string;
             tags: string;
@@ -161,11 +179,12 @@ test(
             return `collection:${record.collection}`;
           }
           if (record.title !== slug) return `title:${record.title}`;
+          if (record.slug !== `custom-${slug}`) return `slug:${record.slug}`;
           if (record.description !== "Draft description.") {
             return `description:${record.description}`;
           }
           if (record.body !== "multi field body") return `body:${record.body}`;
-          if (!("tags" in record)) return "tags-missing";
+          if (record.tags !== "linux,systems") return `tags:${record.tags}`;
           return "ok";
         })
         .toBe("ok");
@@ -174,11 +193,32 @@ test(
         "Restored unsaved draft.",
       );
       await expect(page.getByLabel("Title")).toHaveValue(slug);
+      await expect(page.getByLabel("Slug")).toHaveValue(`custom-${slug}`);
       await expect(page.getByLabel("Description")).toHaveValue(
         "Draft description.",
       );
       await expect(page.getByLabel("Body")).toHaveText("multi field body");
+      await expect(
+        page.getByRole("grid", { name: "Tags" }).getByRole("row", {
+          name: "linux",
+        }),
+      ).toHaveCount(1);
+      await expect(
+        page.getByRole("grid", { name: "Tags" }).getByRole("row", {
+          name: "systems",
+        }),
+      ).toHaveCount(1);
       await page.getByRole("button", { name: "Discard draft" }).click();
+      await expect(
+        page.getByRole("grid", { name: "Tags" }).getByRole("row", {
+          name: "linux",
+        }),
+      ).toHaveCount(0);
+      await expect(
+        page.getByRole("grid", { name: "Tags" }).getByRole("row", {
+          name: "systems",
+        }),
+      ).toHaveCount(0);
 
       await page.goto(`${cms}collection/posts/create/`);
       await page.getByLabel("Title").fill(`post-${slug}`);

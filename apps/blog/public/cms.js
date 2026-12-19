@@ -28,6 +28,8 @@
   let previewTimer = 0;
   let applied = "";
   let pauseDrafts = false;
+  let restoring = false;
+  let lastTags = "";
 
   const PLATFORMS = [
     {
@@ -121,8 +123,9 @@
 
   function slugValue(current) {
     const title = current.Title ? current.Title.value : "";
+    const slug = labeledValue(current, ["Slug", "Slug*"]);
     return (
-      (current.Slug && current.Slug.value) ||
+      slug ||
       title
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
@@ -147,18 +150,105 @@
       : slugValue(current);
   }
 
+  function tagRows() {
+    const list = document.querySelector('[aria-label="Tags"]');
+    if (!list) return [];
+    return [...list.querySelectorAll('[role="row"]')].filter((row) => {
+      const name = (row.getAttribute("aria-label") || "").trim();
+      return name !== "" && row.querySelector("button") !== null;
+    });
+  }
+
   function tagsFromForm() {
-    const tags = [];
-    for (const label of document.querySelectorAll("label")) {
-      const name = (label.textContent || "").trim();
-      if (name !== "Tag") continue;
-      const control =
-        label.control || label.querySelector("input, textarea, select");
-      if (!control) continue;
-      const value = String(control.value || "").trim();
-      if (value) tags.push(value);
+    return tagRows()
+      .map((row) => (row.getAttribute("aria-label") || "").trim())
+      .filter(Boolean);
+  }
+
+  function syncTagsSchedule() {
+    if (pauseDrafts || restoring) return;
+    const tags = tagsFromForm().join(",");
+    if (tags === lastTags) return;
+    lastTags = tags;
+    schedule();
+  }
+
+  function tagsAddButton() {
+    for (const group of document.querySelectorAll('[role="group"]')) {
+      const labelId = group.getAttribute("aria-labelledby");
+      const label = labelId ? document.getElementById(labelId) : null;
+      if ((label?.textContent || "").trim() !== "Tags") continue;
+      for (const button of group.querySelectorAll("button")) {
+        if ((button.textContent || "").trim() === "Add") return button;
+      }
     }
-    return tags;
+    return null;
+  }
+
+  function tagDialogInput() {
+    const dialog = document.querySelector('[role="dialog"]');
+    if (!dialog) return null;
+    return dialog.querySelector('input[type="text"], textarea');
+  }
+
+  function waitFor(predicate, timeoutMs) {
+    const limit = typeof timeoutMs === "number" ? timeoutMs : 2000;
+    return new Promise((resolve) => {
+      const started = Date.now();
+      const tick = () => {
+        if (predicate()) {
+          resolve(true);
+          return;
+        }
+        if (Date.now() - started >= limit) {
+          resolve(false);
+          return;
+        }
+        window.setTimeout(tick, 20);
+      };
+      tick();
+    });
+  }
+
+  async function clearTags() {
+    for (;;) {
+      const rows = tagRows();
+      if (rows.length === 0) return;
+      const button = rows[0].querySelector("button");
+      if (!button) return;
+      const before = rows.length;
+      button.click();
+      const removed = await waitFor(() => tagRows().length < before);
+      if (!removed) return;
+    }
+  }
+
+  async function addTag(value) {
+    const add = tagsAddButton();
+    if (!add) return;
+    const before = tagsFromForm().length;
+    add.click();
+    const opened = await waitFor(() => tagDialogInput() !== null);
+    if (!opened) return;
+    const input = tagDialogInput();
+    if (!input) return;
+    setControlValue(input, value);
+    const submit = [
+      ...document.querySelectorAll('[role="dialog"] button'),
+    ].find(
+      (button) =>
+        (button.textContent || "").trim() === "Add" &&
+        (button.getAttribute("type") === "submit" ||
+          button.getAttribute("form") !== null),
+    );
+    if (!submit) return;
+    submit.click();
+    await waitFor(
+      () =>
+        tagsFromForm().includes(value) &&
+        tagsFromForm().length > before &&
+        tagDialogInput() === null,
+    );
   }
 
   function canonicalFor(slug) {
@@ -472,7 +562,7 @@
     return {
       id: draftId(),
       collection: collectionFor(),
-      slug: labeledValue(current, ["Slug"]),
+      slug: labeledValue(current, ["Slug", "Slug*"]),
       title: labeledValue(current, ["Title"]),
       description: labeledValue(current, ["Description", "Description*"]),
       body: bodyText(),
@@ -521,25 +611,15 @@
     node.dispatchEvent(new InputEvent("input", { bubbles: true }));
   }
 
-  function setTags(tagsCsv) {
+  async function setTags(tagsCsv) {
     const wanted = String(tagsCsv || "")
       .split(",")
       .map((part) => part.trim())
       .filter(Boolean);
-    if (wanted.length === 0) return;
-    const controls = [];
-    for (const label of document.querySelectorAll("label")) {
-      if ((label.textContent || "").trim() !== "Tag") continue;
-      const control =
-        label.control || label.querySelector("input, textarea, select");
-      if (control) controls.push(control);
-    }
-    for (
-      let index = 0;
-      index < wanted.length && index < controls.length;
-      index += 1
-    ) {
-      setControlValue(controls[index], wanted[index]);
+    if (tagsFromForm().join(",") === wanted.join(",")) return;
+    await clearTags();
+    for (const tag of wanted) {
+      await addTag(tag);
     }
   }
 
@@ -548,7 +628,13 @@
   }
 
   function isBrowserDraftNewer(draftUpdatedAt, savedUpdatedAt) {
-    if (savedUpdatedAt === null || savedUpdatedAt === "") return true;
+    if (
+      savedUpdatedAt === null ||
+      savedUpdatedAt === undefined ||
+      savedUpdatedAt === ""
+    ) {
+      return true;
+    }
     const draftMs = Date.parse(draftUpdatedAt);
     const savedMs = Date.parse(savedUpdatedAt);
     if (Number.isNaN(draftMs) || Number.isNaN(savedMs)) return true;
@@ -684,15 +770,16 @@
   }
 
   function schedule() {
-    if (pauseDrafts) {
+    if (pauseDrafts || restoring) {
       window.clearTimeout(timer);
       return;
     }
     window.clearTimeout(timer);
     timer = window.setTimeout(() => {
-      if (pauseDrafts) return;
+      if (pauseDrafts || restoring) return;
       const record = recordFromForm();
       if (record.body === "" && record.title === "") return;
+      lastTags = record.tags || "";
       void persist(record);
     }, 300);
     schedulePreviews();
@@ -702,7 +789,7 @@
     const current = fields();
     return (
       labeledValue(current, ["Title"]) === (record.title || "") &&
-      labeledValue(current, ["Slug"]) === (record.slug || "") &&
+      labeledValue(current, ["Slug", "Slug*"]) === (record.slug || "") &&
       labeledValue(current, ["Description", "Description*"]) ===
         (record.description || "") &&
       tagsFromForm().join(",") === (record.tags || "") &&
@@ -711,7 +798,7 @@
   }
 
   async function restore() {
-    if (pauseDrafts) return;
+    if (pauseDrafts || restoring) return;
     const node = editor();
     if (!node) return;
     const record = await stored();
@@ -728,21 +815,29 @@
         applied = mark;
         status.textContent = "Restored unsaved draft.";
       }
+      lastTags = record.tags || "";
       return;
     }
     if (applied === mark) return;
-    setLabeledValue(current, ["Title"], record.title || "");
-    setLabeledValue(current, ["Slug"], record.slug || "");
-    setLabeledValue(
-      current,
-      ["Description", "Description*"],
-      record.description || "",
-    );
-    setTags(record.tags || "");
-    setBodyText(record.body || "");
-    if (!recordMatchesForm(record)) return;
-    applied = mark;
-    status.textContent = "Restored unsaved draft.";
+    restoring = true;
+    window.clearTimeout(timer);
+    try {
+      setLabeledValue(current, ["Title"], record.title || "");
+      setLabeledValue(current, ["Slug", "Slug*"], record.slug || "");
+      setLabeledValue(
+        current,
+        ["Description", "Description*"],
+        record.description || "",
+      );
+      await setTags(record.tags || "");
+      setBodyText(record.body || "");
+      if (!recordMatchesForm(record)) return;
+      applied = mark;
+      lastTags = record.tags || "";
+      status.textContent = "Restored unsaved draft.";
+    } finally {
+      restoring = false;
+    }
   }
 
   async function publish() {
@@ -784,10 +879,18 @@
         location.pathname,
       );
     pauseDrafts = true;
+    restoring = false;
     window.clearTimeout(timer);
     applied = "";
+    lastTags = "";
     setBodyText("");
     for (const control of Object.values(fields())) {
+      if (control instanceof HTMLInputElement && control.type === "checkbox") {
+        if (control.checked) {
+          control.click();
+        }
+        continue;
+      }
       setControlValue(control, "");
     }
     companionField.value = "";
@@ -797,13 +900,18 @@
     status.textContent = "";
     paintPreview();
     paintPreviews();
-    void clearDraft(id).finally(() => {
+    const finish = () => {
       if (itemRoute) {
         location.reload();
         return;
       }
       pauseDrafts = false;
-    });
+    };
+    if (itemRoute) {
+      void clearDraft(id).finally(finish);
+      return;
+    }
+    void Promise.all([clearDraft(id), clearTags()]).finally(finish);
   });
   document.addEventListener("input", schedule);
   document.addEventListener("change", schedule);
@@ -855,6 +963,7 @@
       mount();
       if (!isEntryEditorPath(location.pathname) || pauseDrafts) return;
       schedulePreviews();
+      syncTagsSchedule();
       void restore();
     }, 50);
   }).observe(document.documentElement, { childList: true, subtree: true });

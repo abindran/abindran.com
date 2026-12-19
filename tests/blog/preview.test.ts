@@ -35,7 +35,8 @@ describe("preview drawer", () => {
     expect(cms).toContain("Over the limit");
     expect(cms).toContain("/api/distribute/");
     expect(cms).toContain("Intl.Segmenter");
-    expect(cms).toContain('name !== "Tag"');
+    expect(cms).toContain('aria-label="Tags"');
+    expect(cms).toContain("tagsFromForm()");
     expect(cms).toContain('leaf.includes("/")');
     expect(cms).toContain("bodyLimit: 10000");
     expect(cms).toContain('platform.kind === "companion"');

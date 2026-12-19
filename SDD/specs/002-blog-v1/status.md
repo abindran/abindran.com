@@ -528,7 +528,9 @@ Independent fresh-context Gate 10 review of
 `bugfix__req_cms_002_draft_restore` vs `origin/main`
 covers `REQ-CMS-001` and `REQ-CMS-002`. First pass:
 Changes needed (findings 32–34). Fixes landed. Re-review
-verdict: Pass.
+verdict: Pass. A later independent review on
+2026-12-19 found finding 35 (Blocker), 36
+(Should-Fix), and 37 (Nit). Fixes landed.
 
 | # | Severity | Finding | State |
 | --- | --- | --- | --- |
@@ -538,5 +540,16 @@ verdict: Pass.
 | 32 | Blocker | Spec text required the companion script inside `<head>` while `injectCmsShell` deferred it before `</body>` | Fixed. Spec and tests require stylesheet in `<head>` and deferred fingerprinted script (body end is allowed) |
 | 33 | Should-Fix | `restore()` could latch `applied` before Title/Description controls mounted | Fixed. Waits for Title when the draft has a title; sets `applied` only after `recordMatchesForm` |
 | 34 | Should-Fix | Discard cleared controls without React-aware setters and left item routes empty | Fixed. Uses `setControlValue` / `setBodyText`; item routes reload after draft clear to show the saved entry |
+| 35 | Blocker | `setTags` only filled existing `Tag` inputs and never drove Keystatic’s Tags `Add` modal, so create/untagged restore could not restore tags | Fixed. `tagsFromForm` reads Tags list rows; `setTags` clears and re-adds via the Add dialog |
+| 36 | Should-Fix | Playwright did not assert tag capture or restore for `@REQ-CMS-002` | Fixed. `cms.spec.ts` adds `linux`/`systems`, asserts stored `tags`/`slug`, and asserts Tags rows after reload |
+| 37 | Nit | `isBrowserDraftNewer` duplicated in `cms.js` and `drafts.ts` with different nullish handling | Fixed. `cms.js` treats `undefined` like `drafts.ts` |
+| 38 | Blocker | `restore()` had no re-entrancy guard; `schedule()` could overwrite drafts mid-`setTags` | Fixed. `restoring` flag clears the save timer and blocks concurrent restore/`schedule` |
+| 39 | Blocker | Empty-state `role="row"` stalled `clearTags`; `addTag` did not wait for the dialog to close | Fixed. `tagRows` requires `aria-label` + delete button; `addTag` waits for dialog unmount |
+| 40 | Blocker | Keystatic labels the slug as `Slug*`, so slug was never captured or restored | Fixed. Lookups use `["Slug", "Slug*"]` |
+| 41 | Should-Fix | Tag add/remove via the modal/list did not call `schedule()` | Fixed. `syncTagsSchedule` on Keystatic DOM mutations |
+| 42 | Should-Fix | No Playwright item-route older/newer restore coverage | Open. Unit tests cover `isBrowserDraftNewer`; create-route multi-field restore is covered |
+
+Independent Gate 10 re-review after findings 35–41:
+Verdict: Pass. 0 Blockers. Open Should-Fix 42 remains.
 
 NEVER record a check as passed that did not run.
