@@ -8,7 +8,7 @@ status: Approved
 
 [Spec 002 Blog v1](spec.md), `status: Approved` on
 2026-12-18 ("Defaults, Approved 002"). See [status](status.md).
-PRD: [PRD 002](prd.md).
+PRD: [PRD 002](../../prd/002-blog-v1/prd.md).
 
 This plan is `Approved`. The Gate 6 fresh-context review on
 2026-12-18 gave the verdict Pass. The owner approved Gate 6
@@ -775,12 +775,22 @@ Files:
   `views.ts` rather than `views/index.ts`, use that file.
   The client posts to the slashed path.
 
-No `wrangler.toml` in this step. `d1:migrate` treats a
-missing D1 binding as not configured, prints
-`d1:migrate: DB binding is not configured`, and exits 0.
-Do not invent a database id. IF the pinned Cloudflare
-adapter refuses to typecheck `DB` without a config file,
-stop and ask before writing one.
+Wave A originally left `wrangler.toml` out of this step.
+`d1:migrate` treats a missing D1 binding as not
+configured, prints `d1:migrate: DB binding is not
+configured`, and exits 0. Do not invent a database id.
+Shipped follow-up (Keystatic Cloudflare Pages, PRs #10 and
+#11) adds local-only `apps/blog/wrangler.toml` with
+`compatibility_date`, `nodejs_compat`,
+`disable_nodejs_process_v2`, and the `DB` binding for
+`wrangler pages dev` and D1. It MUST NOT set
+`pages_build_output_dir`. Release still deploys
+`apps/blog/dist`. Companion assets are fingerprinted by
+`syncCmsAssets` during `view-manifest` (hashed
+`cms.<hash>.{css,js}`, `sha384` SRI, generated
+`cms-assets.ts`), injected inside `<head>` by middleware,
+and long-cached via `apps/blog/public/_headers` while
+Keystatic HTML stays `no-store`.
 
 Verify:
 
@@ -1199,12 +1209,13 @@ Risk and rollback:
   The pull request lists the exact versions installed,
   any `onlyBuiltDependencies` names, and the owner-only
   steps. `CI / ci-pass` has to be green.
-- Gate 12. After Wave B is verified, move the spec to
+- Gate 12. After Wave B and the Keystatic follow-up fixes
+  are on `main`, move the spec to
   `SDD/specs/002-blog-v1/spec.md` with `status: Delivered`.
-  Wave A does not move the spec, because Phase B behavior
-  is not shipped yet. The Deliver commit is on the Wave B
-  branch, in the Gate 11 pull request, before the owner
-  merges. IF the owner merges first, follow
+  Wave A did not move the spec, because Phase B behavior
+  was not shipped yet. Deliver landed on
+  `bugfix__req_cms_002_draft_restore` after PRs #8–#12
+  merged. IF the owner merges first, follow
   "Merge before cleanup" in
   [git](../../_shared/skills/git/SKILL.md).
 

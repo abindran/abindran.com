@@ -9,4 +9,5 @@
 - Every test references a requirement.
 - Opening that pull request follows [git](skills/git/SKILL.md).
 
-A CI check for this is planned. It is not built yet.
+`scripts/traceability/check.ts` enforces these rules. CI runs
+it in `.github/workflows/ci.yml` (`pnpm traceability`).

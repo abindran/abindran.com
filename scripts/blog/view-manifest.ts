@@ -1,9 +1,10 @@
+import { createHash } from "node:crypto";
 import {
-  copyFileSync,
   existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
+  unlinkSync,
   writeFileSync,
 } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
@@ -123,19 +124,85 @@ function outPath(argv: readonly string[], cwd: string): string {
 }
 
 /**
- * Copies authored CMS structural CSS into `apps/blog/public/cms.css`.
+ * Fingerprinted CMS companion asset paths and SRI digests.
+ */
+export interface CmsAssetManifest {
+  readonly cssHref: string;
+  readonly cssIntegrity: string;
+  readonly jsHref: string;
+  readonly jsIntegrity: string;
+}
+
+function sha384Integrity(bytes: Buffer): string {
+  return `sha384-${createHash("sha384").update(bytes).digest("base64")}`;
+}
+
+function contentHash(bytes: Buffer): string {
+  return createHash("sha256").update(bytes).digest("hex").slice(0, 16);
+}
+
+function clearHashedCmsAssets(publicDir: string): void {
+  if (!existsSync(publicDir)) {
+    return;
+  }
+  for (const name of readdirSync(publicDir)) {
+    if (/^cms\.[a-f0-9]+\.(css|js)$/.test(name)) {
+      unlinkSync(join(publicDir, name));
+    }
+  }
+  const plainCss = join(publicDir, "cms.css");
+  if (existsSync(plainCss)) {
+    unlinkSync(plainCss);
+  }
+}
+
+/**
+ * Writes fingerprinted CMS CSS/JS, their SRI digests, and the generated
+ * manifest module imported by middleware.
+ *
+ * @param cwd - Directory used to find the repository root.
+ * @returns The manifest, or `null` when a source file is missing.
+ */
+export function syncCmsAssets(
+  cwd: string = process.cwd(),
+): CmsAssetManifest | null {
+  const root = repoRoot(cwd);
+  const cssSource = join(root, "apps/blog/src/styles/cms.css");
+  const jsSource = join(root, "apps/blog/public/cms.js");
+  if (!existsSync(cssSource) || !existsSync(jsSource)) {
+    return null;
+  }
+  const publicDir = join(root, "apps/blog/public");
+  mkdirSync(publicDir, { recursive: true });
+  clearHashedCmsAssets(publicDir);
+  const cssBytes = readFileSync(cssSource);
+  const jsBytes = readFileSync(jsSource);
+  const cssName = `cms.${contentHash(cssBytes)}.css`;
+  const jsName = `cms.${contentHash(jsBytes)}.js`;
+  writeFileSync(join(publicDir, cssName), cssBytes);
+  writeFileSync(join(publicDir, jsName), jsBytes);
+  const manifest: CmsAssetManifest = {
+    cssHref: `/${cssName}`,
+    cssIntegrity: sha384Integrity(cssBytes),
+    jsHref: `/${jsName}`,
+    jsIntegrity: sha384Integrity(jsBytes),
+  };
+  const generatedDir = join(root, "apps/blog/src/generated");
+  mkdirSync(generatedDir, { recursive: true });
+  writeFileSync(
+    join(generatedDir, "cms-assets.ts"),
+    `export const cmsAssets = ${JSON.stringify(manifest, null, 2)} as const;\n`,
+  );
+  return manifest;
+}
+
+/**
+ * Syncs fingerprinted CMS companion assets for the blog build.
  *
  * @param cwd - Directory used to find the repository root.
  */
 export function syncCmsCss(cwd: string = process.cwd()): void {
-  const root = repoRoot(cwd);
-  const source = join(root, "apps/blog/src/styles/cms.css");
-  if (!existsSync(source)) {
-    return;
-  }
-  const target = join(root, "apps/blog/public/cms.css");
-  mkdirSync(dirname(target), { recursive: true });
-  copyFileSync(source, target);
+  syncCmsAssets(cwd);
 }
 
 /**
@@ -151,7 +218,7 @@ export function main(
   env: NodeJS.ProcessEnv = process.env,
   cwd: string = process.cwd(),
 ): number {
-  syncCmsCss(cwd);
+  syncCmsAssets(cwd);
   writeViewManifest(manifestContentRoot(env, cwd), outPath(argv, cwd));
   return 0;
 }

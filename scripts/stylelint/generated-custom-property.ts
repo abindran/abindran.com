@@ -165,7 +165,7 @@ function readDeclared(tokensFile: string): Set<string> {
 }
 
 const meta: RuleMeta = {
-  url: "SDD/prd/001-harness-and-ci/spec.md#req-har-003",
+  url: "SDD/specs/001-harness-and-ci/spec.md#req-har-003",
 };
 
 const rule: Rule<boolean, PluginOptions> = (primary, secondaryOptions) => {

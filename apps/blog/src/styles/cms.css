@@ -5,7 +5,17 @@
   overflow-x: auto;
   color: inherit;
   background-color: transparent;
-  font-family: inherit;
+  font: menu;
+  font-size: 1rem;
+  line-height: 1.5;
+  border-block-end: thin solid currentColor;
+}
+
+[data-cms-tools]::before,
+[data-cms-tools]::after {
+  content: "";
+  display: block;
+  height: 0.75rem;
 }
 
 [data-cms-tools] *,
@@ -15,10 +25,30 @@
   max-width: 100%;
 }
 
-[data-cms-tools] button,
+[data-cms-tools] > button,
+[data-cms-tools] [data-cms-field="publish-actions"],
+[data-cms-tools] [aria-label="Preview"],
+[data-cms-tools] [aria-label="Previews"],
+[data-cms-tools] [role="status"] {
+  margin-block: revert;
+}
+
+[data-cms-tools] button {
+  font: revert;
+  padding: revert;
+  border: revert;
+  border-radius: revert;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
+
 [data-cms-tools] textarea,
 [data-cms-tools] summary {
   font: inherit;
+  line-height: inherit;
+  padding: revert;
+  border: revert;
+  border-radius: revert;
 }
 
 [data-cms-tools] [aria-label="Preview"],
@@ -29,12 +59,13 @@
 
 [data-cms-tools] [data-cms-drawer="previews"] {
   width: 100%;
-  border-block: thin solid currentColor;
+  border: thin solid currentColor;
 }
 
 [data-cms-tools] [data-cms-drawer="previews"] > summary {
   cursor: pointer;
   list-style-position: outside;
+  min-height: 2.75rem;
 }
 
 [data-cms-tools] textarea[aria-label="Companion"] {
@@ -42,12 +73,14 @@
   width: 100%;
   max-width: 100%;
   resize: vertical;
+  min-height: 4.5rem;
+  margin-block: revert;
 }
 
 [data-cms-tools] [aria-label="Previews"] ul {
   list-style: none;
-  margin: 0;
-  padding: 0;
+  margin: revert;
+  padding: revert;
   display: flex;
   flex-direction: column;
   gap: 0;
@@ -60,6 +93,13 @@
   align-items: baseline;
   width: 100%;
   border-block-end: thin solid currentColor;
+}
+
+[data-cms-tools] [data-platform]::after {
+  content: "";
+  display: block;
+  height: 0.75rem;
+  grid-column: 1 / -1;
 }
 
 [data-cms-tools] [data-cms-field="platform"] {
@@ -89,12 +129,19 @@
   gap: 0;
 }
 
+[data-cms-tools] [data-cms-field="actions"] > * + *,
+[data-cms-tools] [data-cms-field="publish-actions"] > * + * {
+  margin-inline-start: revert;
+}
+
 [data-cms-tools] [aria-label="Preview"] img {
   display: block;
   max-width: 100%;
   height: auto;
+  margin-block: revert;
 }
 
 [data-cms-tools] [role="status"] {
   overflow-wrap: anywhere;
+  min-height: 1.5rem;
 }

@@ -1,30 +1,19 @@
 ---
-status: Approved
+status: Delivered
 ---
 
 # Spec: Harness and CI
 
-This file is approved proposed behavior. It is not shipped
-behavior. The owner approved it at Gate 4 on 2026-12-18 with
-"Approve 001 spec". The owner reviewed it at Gate 4 while
-it was `Draft`. `status` moved from `Draft` to `Approved` in
-one commit after that approval. No separate `Ready` commit
-was made. The approval is quoted in [status](status.md).
-Edits made after the approval are listed there. The owner
-accepted them at Gate 6 on 2026-12-18 with "Defaults ,
-approved 001 plan". It lives next to its PRD
-because the owner asked for the Gate 3 spec here, and on
-2026-12-18 the owner kept specs in `SDD/prd/` until Deliver.
-At Deliver it moves to `SDD/specs/001-harness-and-ci/spec.md`
-and describes shipped behavior only. Follow
+This file is shipped behavior in `SDD/specs/`. The owner
+approved it at Gate 4 on 2026-12-18 with "Approve 001
+spec". Gate 12 Deliver moved it here from
+`SDD/prd/001-harness-and-ci/`. Follow
 [workflow](../../_shared/workflow.md).
-
-No shipped spec exists yet. `SDD/specs/` is empty.
 
 ## Source PRD
 
-[PRD 001 Harness and CI](prd.md), `status: Approved` on
-2026-12-18. See [status](status.md).
+[PRD 001 Harness and CI](../../prd/001-harness-and-ci/prd.md),
+`status: Delivered`. See [status](status.md).
 
 Tools come from [tech stack](../../project/tech-stack.md).
 Principles come from

@@ -8,7 +8,7 @@ status: Approved
 
 [Spec 001 Harness and CI](spec.md), `status: Approved` on
 2026-12-18 ("Approve 001 spec"). See [status](status.md).
-PRD: [PRD 001](prd.md).
+PRD: [PRD 001](../../prd/001-harness-and-ci/prd.md).
 
 The owner approved this plan at Gate 6 on 2026-12-18 with
 "Defaults , approved 001 plan". `status` moved from `Draft`

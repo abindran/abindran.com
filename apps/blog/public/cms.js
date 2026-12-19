@@ -460,18 +460,111 @@
     return text;
   }
 
+  function labeledValue(current, names) {
+    for (const name of names) {
+      if (current[name]) return String(current[name].value || "");
+    }
+    return "";
+  }
+
   function recordFromForm() {
     const current = fields();
     return {
       id: draftId(),
-      collection: "notes",
-      slug: current.Slug ? current.Slug.value : "",
-      title: current.Title ? current.Title.value : "",
-      description: current["Description*"] ? current["Description*"].value : "",
+      collection: collectionFor(),
+      slug: labeledValue(current, ["Slug"]),
+      title: labeledValue(current, ["Title"]),
+      description: labeledValue(current, ["Description", "Description*"]),
       body: bodyText(),
-      tags: "",
+      tags: tagsFromForm().join(","),
       updatedAt: new Date().toISOString(),
     };
+  }
+
+  function setControlValue(control, value) {
+    if (!(
+      control instanceof HTMLInputElement ||
+      control instanceof HTMLTextAreaElement ||
+      control instanceof HTMLSelectElement
+    )) {
+      return;
+    }
+    const proto =
+      control instanceof HTMLTextAreaElement
+        ? HTMLTextAreaElement.prototype
+        : control instanceof HTMLSelectElement
+          ? HTMLSelectElement.prototype
+          : HTMLInputElement.prototype;
+    const descriptor = Object.getOwnPropertyDescriptor(proto, "value");
+    if (descriptor && descriptor.set) {
+      descriptor.set.call(control, value);
+    } else {
+      control.value = value;
+    }
+    control.dispatchEvent(new Event("input", { bubbles: true }));
+    control.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
+  function setLabeledValue(current, names, value) {
+    for (const name of names) {
+      if (!current[name]) continue;
+      setControlValue(current[name], value);
+      return;
+    }
+  }
+
+  function setBodyText(text) {
+    const node = editor();
+    if (!node) return;
+    node.focus();
+    node.textContent = text;
+    node.dispatchEvent(new InputEvent("input", { bubbles: true }));
+  }
+
+  function setTags(tagsCsv) {
+    const wanted = String(tagsCsv || "")
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean);
+    if (wanted.length === 0) return;
+    const controls = [];
+    for (const label of document.querySelectorAll("label")) {
+      if ((label.textContent || "").trim() !== "Tag") continue;
+      const control =
+        label.control || label.querySelector("input, textarea, select");
+      if (control) controls.push(control);
+    }
+    for (
+      let index = 0;
+      index < wanted.length && index < controls.length;
+      index += 1
+    ) {
+      setControlValue(controls[index], wanted[index]);
+    }
+  }
+
+  function savedEntryStamp(current) {
+    return labeledValue(current, ["Updated"]) || null;
+  }
+
+  function isBrowserDraftNewer(draftUpdatedAt, savedUpdatedAt) {
+    if (savedUpdatedAt === null || savedUpdatedAt === "") return true;
+    const draftMs = Date.parse(draftUpdatedAt);
+    const savedMs = Date.parse(savedUpdatedAt);
+    if (Number.isNaN(draftMs) || Number.isNaN(savedMs)) return true;
+    return draftMs > savedMs;
+  }
+
+  function draftFingerprint(record) {
+    return [
+      record.collection,
+      record.slug,
+      record.title,
+      record.description,
+      record.body,
+      record.tags,
+      record.updatedAt,
+    ].join("\0");
   }
 
   function openDb() {
@@ -605,22 +698,50 @@
     schedulePreviews();
   }
 
+  function recordMatchesForm(record) {
+    const current = fields();
+    return (
+      labeledValue(current, ["Title"]) === (record.title || "") &&
+      labeledValue(current, ["Slug"]) === (record.slug || "") &&
+      labeledValue(current, ["Description", "Description*"]) ===
+        (record.description || "") &&
+      tagsFromForm().join(",") === (record.tags || "") &&
+      bodyText() === (record.body || "")
+    );
+  }
+
   async function restore() {
     if (pauseDrafts) return;
     const node = editor();
     if (!node) return;
     const record = await stored();
-    if (!record || record.body === "") return;
-    if (node.innerText.trim() === record.body) {
-      if (applied !== record.body) {
-        applied = record.body;
+    if (!record) return;
+    if (record.body === "" && record.title === "") return;
+    const current = fields();
+    if ((record.title || "") !== "" && !current.Title) return;
+    if (!isBrowserDraftNewer(record.updatedAt, savedEntryStamp(current))) {
+      return;
+    }
+    const mark = draftFingerprint(record);
+    if (recordMatchesForm(record)) {
+      if (applied !== mark) {
+        applied = mark;
         status.textContent = "Restored unsaved draft.";
       }
       return;
     }
-    if (applied === record.body) return;
-    node.textContent = record.body;
-    applied = record.body;
+    if (applied === mark) return;
+    setLabeledValue(current, ["Title"], record.title || "");
+    setLabeledValue(current, ["Slug"], record.slug || "");
+    setLabeledValue(
+      current,
+      ["Description", "Description*"],
+      record.description || "",
+    );
+    setTags(record.tags || "");
+    setBodyText(record.body || "");
+    if (!recordMatchesForm(record)) return;
+    applied = mark;
     status.textContent = "Restored unsaved draft.";
   }
 
@@ -658,12 +779,17 @@
   });
   discard.addEventListener("click", () => {
     const id = draftId();
+    const itemRoute =
+      /\/collection\/(?:posts|notes|chapters)\/item(?:\/|$)/.test(
+        location.pathname,
+      );
     pauseDrafts = true;
     window.clearTimeout(timer);
     applied = "";
-    const node = editor();
-    if (node) node.textContent = "";
-    for (const control of Object.values(fields())) control.value = "";
+    setBodyText("");
+    for (const control of Object.values(fields())) {
+      setControlValue(control, "");
+    }
     companionField.value = "";
     resultsForId = id;
     bumpResultsGeneration();
@@ -672,6 +798,10 @@
     paintPreview();
     paintPreviews();
     void clearDraft(id).finally(() => {
+      if (itemRoute) {
+        location.reload();
+        return;
+      }
       pauseDrafts = false;
     });
   });

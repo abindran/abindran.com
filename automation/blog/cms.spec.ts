@@ -42,7 +42,21 @@ test(
       expect(size.scroll).toBeLessThanOrEqual(size.client);
       await page.goto(`${cms}collection/notes/create/`);
       await expect(page.locator("[data-cms-tools]")).toHaveCount(1);
-      await expect(page.locator('link[href="/cms.css"]')).toHaveCount(1);
+      const css = page.locator('link[rel="stylesheet"][href^="/cms."]');
+      await expect(css).toHaveCount(1);
+      await expect(css).toHaveAttribute("href", /\/cms\.[a-f0-9]+\.css$/);
+      await expect(css).toHaveAttribute("integrity", /^sha384-/);
+      await expect(css).toHaveAttribute("crossorigin", "anonymous");
+      await expect
+        .poll(async () =>
+          page.locator("[data-cms-tools]").evaluate((node) => {
+            const family = getComputedStyle(node).fontFamily.toLowerCase();
+            return family.includes("times") || family.includes("serif")
+              ? family
+              : "ok";
+          }),
+        )
+        .toBe("ok");
       await page.getByLabel("Title").fill(`Note ${slug}`);
       const [chooser] = await Promise.all([
         page.waitForEvent("filechooser"),
@@ -113,6 +127,72 @@ test(
       await page.reload();
       await expect(page.getByLabel("Body")).toHaveText("draft body");
       await page.getByRole("button", { name: "Discard draft" }).click();
+    });
+  },
+);
+
+test(
+  "a draft restores title description body and collection",
+  { tag: "@REQ-CMS-002" },
+  async ({ page }, testInfo) => {
+    await withKeystaticLock(async () => {
+      const slug = `wave-a-draft-${testInfo.project.name}`;
+      cleanup(slug);
+      await page.goto(`${cms}collection/notes/create/`);
+      await page.getByLabel("Title").fill(slug);
+      await page.getByLabel("Description").fill("Draft description.");
+      await page.getByLabel("Body").fill("multi field body");
+      await expect
+        .poll(async () => {
+          const raw = await page.evaluate(() =>
+            localStorage.getItem(
+              "abindran-cms-draft:/keystatic/collection/notes/create",
+            ),
+          );
+          if (raw === null) return "missing";
+          const record = JSON.parse(raw) as {
+            collection: string;
+            title: string;
+            body: string;
+            description: string;
+            tags: string;
+          };
+          if (record.collection !== "notes") {
+            return `collection:${record.collection}`;
+          }
+          if (record.title !== slug) return `title:${record.title}`;
+          if (record.description !== "Draft description.") {
+            return `description:${record.description}`;
+          }
+          if (record.body !== "multi field body") return `body:${record.body}`;
+          if (!("tags" in record)) return "tags-missing";
+          return "ok";
+        })
+        .toBe("ok");
+      await page.reload();
+      await expect(page.getByRole("status")).toHaveText(
+        "Restored unsaved draft.",
+      );
+      await expect(page.getByLabel("Title")).toHaveValue(slug);
+      await expect(page.getByLabel("Description")).toHaveValue(
+        "Draft description.",
+      );
+      await expect(page.getByLabel("Body")).toHaveText("multi field body");
+      await page.getByRole("button", { name: "Discard draft" }).click();
+
+      await page.goto(`${cms}collection/posts/create/`);
+      await page.getByLabel("Title").fill(`post-${slug}`);
+      await page.getByLabel("Description").fill("Post draft.");
+      await page.getByLabel("Body").fill("post body");
+      await page.waitForTimeout(500);
+      const postStored = await page.evaluate(() =>
+        localStorage.getItem(
+          "abindran-cms-draft:/keystatic/collection/posts/create",
+        ),
+      );
+      expect(JSON.parse(String(postStored)).collection).toBe("posts");
+      await page.getByRole("button", { name: "Discard draft" }).click();
+      cleanup(slug);
     });
   },
 );

@@ -114,3 +114,29 @@ export async function discardDraft(
   ports.localDelete(key(id));
   forget(ports, id);
 }
+
+/**
+ * Whether a browser draft should replace the saved entry on restore.
+ *
+ * @param draftUpdatedAt - ISO timestamp from the browser draft.
+ * @param savedUpdatedAt - Saved entry `Updated` value when present.
+ * @returns `true` when there is no saved stamp, or the draft is newer.
+ */
+export function isBrowserDraftNewer(
+  draftUpdatedAt: string,
+  savedUpdatedAt: string | null | undefined,
+): boolean {
+  if (
+    savedUpdatedAt === null ||
+    savedUpdatedAt === undefined ||
+    savedUpdatedAt === ""
+  ) {
+    return true;
+  }
+  const draftMs = Date.parse(draftUpdatedAt);
+  const savedMs = Date.parse(savedUpdatedAt);
+  if (Number.isNaN(draftMs) || Number.isNaN(savedMs)) {
+    return true;
+  }
+  return draftMs > savedMs;
+}
