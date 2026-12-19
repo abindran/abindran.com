@@ -480,4 +480,22 @@ redirect, `astro-env-server` secret fallback, and release
 Should-Fix after fixes). Covers `REQ-CMS-001` and
 `REQ-HAR-012`.
 
+### Findings, Gate 10 code review (`/keystatic/` `[object Object]`)
+
+Independent fresh-context Gate 10 review of
+`cursor/bugfix-keystatic-object-object-8648` vs
+`origin/main` on 2026-12-19 found 1 Blocker, 3
+Should-Fix, and 1 Nit. A second independent
+fresh-context re-review after fixes is Pass: all five
+findings Fixed; 0 Blockers, 0 Should-Fix. Covers
+`REQ-CMS-001`.
+
+| # | Severity | Finding | State |
+| --- | --- | --- | --- |
+| 1 | Blocker | `wrangler.toml` with `pages_build_output_dir` would make Wrangler the Pages source of truth and risk wiping dashboard env vars on deploy | Fixed. No `pages_build_output_dir`. Release still deploys `apps/blog/dist`. Local-only `wrangler.toml` keeps D1 + `disable_nodejs_process_v2` for `pages dev` |
+| 2 | Should-Fix | Build-chunk Vitest silently returned when `dist` was missing, so CI unit never asserted the guard | Fixed. `test.skipIf(!existsSync(...chunks))` |
+| 3 | Should-Fix | Vite `isNode` transform no-oped if the Astro needle drifted | Fixed. Plugin throws when the source string is missing |
+| 4 | Should-Fix | Release deploy had diverged from the 001 harness `apps/blog/dist` path | Fixed. Release deploy path unchanged |
+| 5 | Nit | Middleware `[object Object]` early-return is not the SSR fix | Fixed. Guard kept; tests attribute the root fix to the Vite Cloudflare-Workers `isNode` patch |
+
 NEVER record a check as passed that did not run.

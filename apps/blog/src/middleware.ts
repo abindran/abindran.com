@@ -24,6 +24,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return new Response(response.body, { status: response.status, headers });
   }
   const html = await response.text();
+  if (html === "[object Object]" || !/<!DOCTYPE html|<html[\s>]/i.test(html)) {
+    return new Response(html, { status: response.status, headers });
+  }
   const strip =
     '<script>if(location.pathname.startsWith("/keystatic/")&&location.pathname.length>"/keystatic/".length&&location.pathname.endsWith("/")){history.replaceState(null,"",location.pathname.replace(/\\/+$/,"")+location.search+location.hash);}</script>';
   const head = [

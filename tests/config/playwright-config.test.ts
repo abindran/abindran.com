@@ -87,6 +87,12 @@ describe("playwright config", () => {
         url: "http://127.0.0.1:4814/keystatic/",
         reuse: !process.env["CI"],
       },
+      {
+        command:
+          "pnpm exec wrangler pages dev ./dist --cwd apps/blog --port 8788 --ip 127.0.0.1",
+        url: "http://127.0.0.1:8788/keystatic/",
+        reuse: !process.env["CI"],
+      },
     ]);
     expect(siteUrl("main")).toBe("http://127.0.0.1:4810");
     expect(siteUrl("blog")).toBe("http://127.0.0.1:4811");

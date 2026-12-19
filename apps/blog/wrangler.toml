@@ -1,0 +1,8 @@
+name = "abindran-blog"
+compatibility_date = "2026-12-19"
+compatibility_flags = ["nodejs_compat", "disable_nodejs_process_v2"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "abindran-blog"
+database_id = "a7b49cca-b2a1-461d-aaa6-45ffcb5bb04b"

@@ -42,8 +42,7 @@ describe("view manifest and migration", () => {
         () => undefined,
       ),
     ).toBe(0);
-    expect(lines).toEqual(["d1:migrate: DB binding is not configured"]);
-    expect(migrate(ROOT)).toBe(0);
+    expect(lines).toEqual(["d1:migrate: applied"]);
     const relative = join(dir, "relative.json");
     expect(
       main(

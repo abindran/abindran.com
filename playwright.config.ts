@@ -52,5 +52,12 @@ export default defineConfig({
       reuseExistingServer: !process.env["CI"],
       timeout: 180_000,
     },
+    {
+      command:
+        "pnpm exec wrangler pages dev ./dist --cwd apps/blog --port 8788 --ip 127.0.0.1",
+      url: "http://127.0.0.1:8788/keystatic/",
+      reuseExistingServer: !process.env["CI"],
+      timeout: 180_000,
+    },
   ],
 });
