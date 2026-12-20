@@ -12,11 +12,14 @@ const loaded = loadProfile();
   jsonLd={homeGraph(loaded, "https://abindran.com", "abindran.com")}
 >
   <header class="site-header">
-    <nav>
+    <h1>abindran.com</h1>
+    <nav class="site-nav" aria-label="Site">
       <a href="https://blog.abindran.com">Blog</a>
     </nav>
   </header>
-  <main class="site-main">
-    <h1>abindran.com</h1>
-  </main>
+  {loaded.bio !== "" ? (
+    <main class="site-main">
+      <p class="lede muted">{loaded.bio}</p>
+    </main>
+  ) : null}
 </BaseLayout>

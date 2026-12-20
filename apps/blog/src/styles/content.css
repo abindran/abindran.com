@@ -28,6 +28,7 @@ video,
 
 .prose {
   font-size: 1.0625rem;
+  line-height: 1.7;
 }
 
 .prose > :first-child {
@@ -42,6 +43,7 @@ video,
 .prose h3,
 .prose h4 {
   margin-block: var(--spacing-8) var(--spacing-3);
+  font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.02em;
   color: var(--color-text);
@@ -86,19 +88,21 @@ video,
 .prose blockquote {
   margin-block: var(--spacing-6);
   margin-inline: 0;
+  padding-block: var(--spacing-2);
   padding-inline: var(--spacing-4);
-  border-inline-start: 3px solid var(--color-border);
+  border-inline-start: 3px solid var(--color-accent);
   color: var(--color-text-muted);
+  font-style: italic;
 }
 
 :root[data-theme="dark"] .prose blockquote {
-  border-inline-start-color: var(--color-dark-border);
+  border-inline-start-color: var(--color-dark-accent);
   color: var(--color-dark-text-muted);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .prose blockquote {
-    border-inline-start-color: var(--color-dark-border);
+    border-inline-start-color: var(--color-dark-accent);
     color: var(--color-dark-text-muted);
   }
 }
@@ -106,6 +110,7 @@ video,
 .prose :not(pre) > code {
   padding-inline: var(--spacing-1);
   padding-block: var(--spacing-1);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   background-color: var(--color-surface);
   color: var(--color-text);
@@ -114,12 +119,14 @@ video,
 }
 
 :root[data-theme="dark"] .prose :not(pre) > code {
+  border-color: var(--color-dark-border);
   background-color: var(--color-dark-surface);
   color: var(--color-dark-text);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .prose :not(pre) > code {
+    border-color: var(--color-dark-border);
     background-color: var(--color-dark-surface);
     color: var(--color-dark-text);
   }
@@ -218,4 +225,26 @@ video,
     background-color: var(--color-dark-surface);
     border-color: var(--color-dark-border);
   }
+}
+
+.newsletter-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--spacing-3);
+}
+
+.newsletter-form .field {
+  flex: 1 1 18rem;
+  margin-block: 0;
+}
+
+.newsletter-form .button {
+  flex: 0 0 auto;
+}
+
+.newsletter-status {
+  flex: 1 1 100%;
+  margin-block: 0;
+  min-height: var(--spacing-6);
 }

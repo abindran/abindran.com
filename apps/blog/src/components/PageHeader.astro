@@ -4,15 +4,37 @@ interface Props {
 }
 
 const { title } = Astro.props;
+const rawPath = Astro.url.pathname.replace(/index\.html$/, "");
+const lastSegment = rawPath.split("/").pop() ?? "";
+const path =
+  rawPath.endsWith("/") || lastSegment.includes(".") || rawPath === ""
+    ? rawPath || "/"
+    : `${rawPath}/`;
+
+const links = [
+  { href: "/", label: "Home", current: path === "/" },
+  {
+    href: "/series/",
+    label: "Series",
+    current: path === "/series/" || path.startsWith("/series/"),
+  },
+  {
+    href: "/tags/",
+    label: "Tags",
+    current: path === "/tags/" || path.startsWith("/tags/"),
+  },
+  { href: "/search/", label: "Search", current: path === "/search/" },
+] as const;
 ---
 
 <header class="site-header">
   <h1>{title}</h1>
   <nav class="site-nav" aria-label="Site">
-    <a href="/">Home</a>
-    <a href="/series/">Series</a>
-    <a href="/tags/">Tags</a>
-    <a href="/search/">Search</a>
+    {links.map((link) => (
+      <a href={link.href} aria-current={link.current ? "page" : undefined}>
+        {link.label}
+      </a>
+    ))}
     <button type="button" data-theme-toggle>
       Use light mode
     </button>

@@ -149,6 +149,29 @@ chip, or an input with hard-coded values. The iPhone CMS
 needs touch-friendly controls; use the `touch` spacing token
 for minimum hit targets.
 
+Shared editorial chrome (token-backed CSS only):
+
+- Site header: sticky reading chrome with brand `h1` and a
+  compact nav row. Nav destinations are text links with
+  muted color, transparent fill, and a 2px current-page
+  underline using `accent`. The theme toggle is a separate
+  outline pill (`radius.full`) so it does not read as
+  another nav destination. Every control keeps `touch`
+  minimum height.
+- Newsletter card: `surface` fill, `border` stroke,
+  `radius.lg`, and a wrapping row of email field plus
+  indigo `accent` Subscribe button. Focus uses the
+  `accent` ring. Stacks when the row cannot fit.
+- Footer: calm muted text links, subtle top border, no
+  default underline noise.
+- Feed cards: quiet rules, mono badge pills, editorial
+  title weight with `-0.02em` tracking, muted summaries.
+- CMS companion panel: compact toolbar with tight gap and
+  padding, dual Publish controls (top and bottom row with
+  Discard draft), and a collapsible Previews drawer. No
+  invented shadow tokens; depth comes from surface and
+  border hierarchy.
+
 ## Do's and Don'ts
 
 - Do keep `DESIGN.md` and `tokens/tokens.json` in agreement.

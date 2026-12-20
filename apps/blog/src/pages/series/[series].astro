@@ -41,7 +41,9 @@ const path = `/series/${slug}/`;
     <ol class="feed">
       {chapters.map((chapter) => (
         <li class="feed-item">
-          <a href={`/series/${slug}/${chapter.slug}/`}>{chapter.title}</a>
+          <a class="feed-title" href={`/series/${slug}/${chapter.slug}/`}>
+            {chapter.title}
+          </a>
         </li>
       ))}
     </ol>

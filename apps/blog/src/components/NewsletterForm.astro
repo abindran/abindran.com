@@ -2,7 +2,11 @@
 ---
 
 <section class="newsletter" aria-label="Newsletter">
-  <form method="post" action="/api/newsletter/subscribe/">
+  <form
+    method="post"
+    action="/api/newsletter/subscribe/"
+    class="newsletter-form"
+  >
     <label class="field">
       Email
       <input name="email" type="email" autocomplete="email" />
@@ -11,7 +15,11 @@
     <button class="button" type="submit">
       Subscribe
     </button>
-    <p class="muted" aria-live="polite" data-newsletter-status></p>
+    <p
+      class="muted newsletter-status"
+      aria-live="polite"
+      data-newsletter-status
+    ></p>
   </form>
 </section>
 <script is:inline>
