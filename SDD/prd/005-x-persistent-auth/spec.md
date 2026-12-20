@@ -1,5 +1,5 @@
 ---
-status: Ready
+status: Approved
 ---
 
 # Spec: Persistent X OAuth 1.0a for distribute
