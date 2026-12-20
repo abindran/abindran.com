@@ -18,11 +18,12 @@ The Gate 3 Spec draft lives at
 moves it to `SDD/specs/004-blog-brand/` (same path rule as
 001/002). That keeps `REQ-BRAND-001` inactive for
 traceability until Implement. The Gate 5 Plan draft lives
-at [plan.md](plan.md) beside it until that move.
+at [plan.md](plan.md) beside it until that move. Gate 7
+Tasks live at [tasks.md](tasks.md).
 
 ## Phase
 
-Current phase: Review the plan
+Current phase: Tasks
 
 ## Approvals
 
@@ -30,6 +31,7 @@ Current phase: Review the plan
 | --- | --- | --- |
 | 2026-12-20 | Gate 2 | Approve 004 PRD |
 | 2026-12-20 | Gate 4 | Approve 004 spec, merge PR #19 once CI passes, and start Gate 5 plan |
+| 2026-12-20 | Gate 6 | Approve 004 plan, merge PR #21, and start implementation |
 
 ## Review
 
@@ -62,8 +64,6 @@ Current phase: Review the plan
 | 3 | Should-Fix | Keep Spec/Plan under `SDD/prd/` until Gate 12; activate REQ by Implement phase | Fixed |
 | 4 | Should-Fix | Plan frontmatter still `Draft` while phase is Review the plan; set `Ready` before owner Gate 6 | Fixed |
 
-Ready for owner Gate 6 approval (`Approve 004 Plan`).
-
 ## Validation
 
 | Check | Record |
@@ -74,6 +74,8 @@ Ready for owner Gate 6 approval (`Approve 004 Plan`).
 | Gate 4 review (fresh context) | local |
 | Plan draft complete | local |
 | Gate 6 review (fresh context) | local |
+| Gate 6 owner approval | local |
+| Tasks draft complete | local |
 | `pnpm traceability` | local |
 | `pnpm format:check` | local |
 | `pnpm design:lint` | local |
