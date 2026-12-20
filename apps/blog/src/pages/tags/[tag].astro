@@ -38,7 +38,9 @@ const path = `/tags/${tag}/`;
     {matches.map((entry) => (
       <li class="feed-item stack">
         <p class="badge">{badge[entry.kind]}</p>
-        <a href={entryPath(entry)}>{entry.title}</a>
+        <a class="feed-title" href={entryPath(entry)}>
+          {entry.title}
+        </a>
       </li>
     ))}
   </ol>

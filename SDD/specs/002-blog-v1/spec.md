@@ -533,22 +533,35 @@ surfaces (including system `prefers-color-scheme` when no
 measure (`--spacing-content`), sticky header chrome
 (`--z-index-sticky`), touch-sized controls
 (`--spacing-touch`), and `150ms` ease-out micro-transitions
-that honor `prefers-reduced-motion: reduce`.
-`apps/blog/src/styles/content.css` styles prose, code, math,
-and diagrams with the same tokens. `apps/main` shares the
-same light/dark token surfaces without a theme toggle.
+that honor `prefers-reduced-motion: reduce`. Site nav links
+are editorial text links with `aria-current="page"`
+underline styling; the theme toggle is a distinct circular
+icon button with inline SVG moon and sun icons
+(`aria-hidden="true"`). Footer links use muted text without
+default underline emphasis. The newsletter card shows a
+`Newsletter` heading and a short editorial description
+above the email form. `apps/blog/src/styles/content.css`
+styles prose, code, math, diagrams, and the newsletter card
+with the same tokens. `apps/main` shares the same light/dark
+token surfaces and header/nav language without a theme
+toggle.
 
 An inline head script reads `localStorage` key `theme`.
 The only stored values it honors are `light` and `dark`.
 Any other value leaves the document on the system scheme.
-The toggle is a button. Its accessible name is
-`Use light mode` when the active scheme is dark, and
-`Use dark mode` when the active scheme is light. The active
-scheme is the stored value, or the system preference when
-nothing is stored. Activating it writes the other value and
-sets `document.documentElement.dataset.theme`. No
-stylesheet sets `color`, `background-color`, `font-family`,
-or `z-index` to a literal. No width media query.
+The toggle is a button. Visible label is the icon only: moon
+when the active scheme is light, sun when it is dark. Its
+accessible name and `title` are `Use light mode` when the
+active scheme is dark, and `Use dark mode` when the active
+scheme is light. The active scheme is the stored value, or
+the system preference when nothing is stored. Activating it
+writes the other value and sets
+`document.documentElement.dataset.theme`. The toggle adds
+`theme-switching` on the root for that update so `150ms`
+color and background transitions do not interpolate light
+tokens onto the dark surface. No stylesheet sets `color`,
+`background-color`, `font-family`, or `z-index` to a
+literal. No width media query.
 
 ## Wireframes
 
@@ -563,7 +576,8 @@ Fixture homepage:
 ```
 +------------------------------+
 | blog.abindran.com            |
-| [Use light mode]  [Search]   |
+| Home Series Tags Search (icon|
+| theme toggle)                |
 | intro bio, when bio is set   |
 +------------------------------+
 | Series                       |
@@ -582,7 +596,13 @@ Fixture homepage:
 | 2026-11-02                   |
 | A fixture note for tests.    |
 +------------------------------+
+| Newsletter                   |
+| Get notified when new posts  |
+| and series are published.    |
 | Email [____] [Subscribe]     |
++------------------------------+
+| Home Series Tags Search      |
+| abindran.com                 |
 +------------------------------+
 ```
 
@@ -602,6 +622,9 @@ Post, Note, or chapter:
 +------------------------------+
 | Comments, only when Giscus   |
 | is configured                |
+| Newsletter                   |
+| Get notified when new posts  |
+| and series are published.    |
 | Email [____] [Subscribe]     |
 +------------------------------+
 ```
@@ -1043,11 +1066,13 @@ chapter create or item routes. Dashboard and login stay
 without `[data-cms-tools]`. Structural styles live in
 `apps/blog/src/styles/cms.css`. With owner-supplied tokens,
 that sheet uses generated custom properties for surface
-background, text, borders, radius, padding, and
-`min-height: var(--spacing-touch)` on Publish, Discard
-draft, and platform action buttons, plus a collapsible
-Previews `<details>` drawer in light and dark
-(`prefers-color-scheme`). `syncCmsAssets` in
+background, text, borders, radius, compact toolbar padding
+and gap, and `min-height: var(--spacing-touch)` on Publish,
+Discard draft, and platform action buttons, plus a
+collapsible Previews `<details>` drawer in light and dark
+(`prefers-color-scheme`). The panel keeps Publish at the
+top and Publish plus Discard draft in the bottom action
+row. `syncCmsAssets` in
 `scripts/blog/view-manifest.ts` (also exported as
 `syncCmsCss`) concatenates
 `packages/design-tokens/generated/tokens.css` ahead of
@@ -1376,8 +1401,10 @@ Main `robots.txt` stays the 001 body. Both homepages, via
 
 `REQ-DES-001` is the whole visual rule for this feature.
 
-- Do not edit `SDD/design/DESIGN.md` or
-  `SDD/design/tokens/tokens.json` in app restyle work.
+- Do not invent token values in `SDD/design/DESIGN.md` or
+  `SDD/design/tokens/tokens.json`. Prose in `DESIGN.md` may
+  stay aligned with shipped layout patterns when tokens are
+  unchanged.
 - Do not add a hex, `rgb(`, `hsl(`, named color, font
   family, spacing scale, radius, breakpoint, shadow, or
   z-index in app or style source.

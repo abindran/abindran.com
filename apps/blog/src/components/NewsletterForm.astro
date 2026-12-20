@@ -1,8 +1,18 @@
 ---
 ---
 
-<section class="newsletter" aria-label="Newsletter">
-  <form method="post" action="/api/newsletter/subscribe/">
+<section class="newsletter" aria-labelledby="newsletter-heading">
+  <h2 id="newsletter-heading" class="newsletter-title">
+    Newsletter
+  </h2>
+  <p class="newsletter-lede muted">
+    Get notified when new posts and series are published.
+  </p>
+  <form
+    method="post"
+    action="/api/newsletter/subscribe/"
+    class="newsletter-form"
+  >
     <label class="field">
       Email
       <input name="email" type="email" autocomplete="email" />
@@ -11,7 +21,11 @@
     <button class="button" type="submit">
       Subscribe
     </button>
-    <p class="muted" aria-live="polite" data-newsletter-status></p>
+    <p
+      class="muted newsletter-status"
+      aria-live="polite"
+      data-newsletter-status
+    ></p>
   </form>
 </section>
 <script is:inline>
