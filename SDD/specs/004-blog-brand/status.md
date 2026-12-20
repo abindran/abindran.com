@@ -93,6 +93,7 @@ stays under `SDD/prd/` and is not edited after Deliver.
 | Gate 9 tests | local |
 | Gate 10 review (fresh context) | local |
 | Deliver D1 | local |
+| Gate 10 review (fresh context) | local |
 | `pnpm tokens:check` | local |
 | `pnpm typecheck` | local |
 | `pnpm lint` | local |
@@ -102,5 +103,9 @@ stays under `SDD/prd/` and is not edited after Deliver.
 | `pnpm design:lint` | local |
 | `pnpm design:drift` | local |
 | `pnpm traceability` | local |
+| `pnpm test:coverage` | local |
+| `pnpm build` | local |
+| `pnpm seo:test` | local |
+| `pnpm e2e` | local |
 
 NEVER record a check as passed that did not run.
