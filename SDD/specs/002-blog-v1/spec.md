@@ -1180,11 +1180,18 @@ as `{ "slug": "<tag>" }` for each tag. The success URL is
 `data.publishPost.post.url`. A GraphQL `errors` array is a
 failed call. This path does not call `createDraft`.
 
-X: `X_ACCESS_TOKEN` is an OAuth 2.0 user token that can
-write a post. An app-only bearer is treated as a missing
-secret. `POST https://api.x.com/2/tweets` with
-`Authorization: Bearer <X_ACCESS_TOKEN>` and body
-`{ "text": "<companion>" }`. The success URL is
+X: OAuth 1.0a User Context with four Cloudflare Pages
+secrets — `X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`,
+and `X_ACCESS_TOKEN_SECRET` — as shipped by
+`005-x-persistent-auth` (`REQ-XAUTH-001`,
+`REQ-XAUTH-002`). X is configured only when all four are
+non-empty after trim. There is no OAuth 2.0 bearer path
+and no `AAAAAAAAAAAAAAAAAAAAA` app-only prefix rejection.
+`POST https://api.x.com/2/tweets` with
+`content-type: application/json`, body
+`{ "text": "<companion>" }`, and an `Authorization`
+header produced by Web Crypto HMAC-SHA1 signing
+(RFC 5849). The success URL is
 `https://x.com/i/web/status/<data.id>`.
 
 Bluesky: `POST https://bsky.social/xrpc/com.atproto.server.createSession`
@@ -2061,8 +2068,10 @@ The agent lists these and does not work around them.
 - Giscus repository and category ids, if comments should
   appear in production.
 - API secrets for Dev.to, Hashnode, Bluesky, and X, if
-  those direct publishes should run in production.
-  `X_ACCESS_TOKEN` is a user token, not an app-only bearer.
+  those direct publishes should run in production. For X,
+  set all four OAuth 1.0a User Context secrets
+  (`X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`,
+  `X_ACCESS_TOKEN_SECRET`) on `abindran-blog`.
 - The intro bio and `sameAs` links in
   `packages/profile/profile.json`.
 - Naming the Tailwind major line, if [OQ-4](#oq-4) is

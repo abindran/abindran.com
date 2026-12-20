@@ -22,7 +22,7 @@ Plan: [plan.md](plan.md).
       extend `tests/blog/distribute.test.ts`, and attach
       `@REQ-XAUTH-002` in
       `automation/blog/preview.spec.ts`.
-- [ ] T4. `REQ-XAUTH-001`, `REQ-XAUTH-002`. Deliver SDD
+- [x] T4. `REQ-XAUTH-001`, `REQ-XAUTH-002`. Deliver SDD
       alignment (plan D1): update `002` Distribution X
       auth prose, move Spec / Plan / Tasks / status to
       `SDD/specs/005-x-persistent-auth/`, set feature

@@ -7,14 +7,16 @@ status: Approved
 ## Source spec
 
 [Spec 005 Persistent X OAuth 1.0a](spec.md),
-`status: Approved`. The owner's Gate 4 words were
-`Approved` on 2026-12-20. See [status](status.md).
-PRD: [PRD 005](prd.md), `status: Approved`.
+`status: Delivered` after Gate 12. The owner's Gate 4
+words were `Approved` on 2026-12-20. See
+[status](status.md).
+PRD: [PRD 005](../../prd/005-x-persistent-auth/prd.md),
+`status: Delivered`.
 
 This plan adds no work the spec does not require.
 Commands, routes, status codes, body shapes, CSRF,
 session, limits, and per-platform independence come from
-the shipped [002 Distribution](../../specs/002-blog-v1/spec.md#distribution)
+the shipped [002 Distribution](../002-blog-v1/spec.md#distribution)
 and the approved Spec X OAuth 1.0a contract; they are not
 restated here except where this plan names exact files and
 steps. Tools come from
