@@ -10,13 +10,15 @@ File: `SDD/prd/005-x-persistent-auth/status.md`.
 
 ## Phase
 
-Current phase: Implement
+Current phase: Verify
 
 The [PRD](prd.md) is `Approved`. The [spec](spec.md) is
 `Approved`. The [plan](plan.md) is `Approved`. The owner's
 Gate 6 words were `Approved` on 2026-12-20. Gate 7
-`tasks.md` is written. Gate 8 implements `REQ-XAUTH-001`
-and `REQ-XAUTH-002`. Follow [Review](#review).
+`tasks.md` is written. Gate 8–9 implemented and tested
+`REQ-XAUTH-001` and `REQ-XAUTH-002`. Gate 10 code review
+verdict is Pass. Gate 11 opens the feature pull request.
+Gate 12 D1 stays after merge. Follow [Review](#review).
 
 ## Approvals
 
@@ -109,6 +111,25 @@ review fixes. Line numbers refer to that draft.
 | 3 | Nit | I2 verify searched whole `distribute.ts` for ``Bearer ${``, which still matches Hashnode | Fixed. Prefix search is file-wide for `AAAAAAAAAAAAAAAAAAAAA`; Bearer check is scoped to `publishX` only |
 | 4 | Nit | Signer export "name may vary" softened the create/export contract | Fixed. Exact exports `buildOAuthAuthorizationHeader` and `oauthNonce` |
 
+### Code
+
+Verdict: Pass. The Gate 10 fresh-context code review of
+branch `feature__005_x_persistent_auth` found 0 Blockers,
+0 Should-Fix, and 3 Nits. Verdict: Pass. The author did
+not review this code. Follow
+[review](../../_shared/skills/review/SKILL.md).
+
+- Code. Gate 10 fresh-context review. Verdict: Pass.
+  0 Blockers, 0 Should-Fix, 3 Nits.
+
+### Findings, Gate 10 code review
+
+| # | Severity | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | Nit | `tests/blog/distribute.test.ts` configured-gate cases cover missing / empty / whitespace across mixed keys, but not each of the four secrets for each failure mode | Accepted. Representative matrix covers every failure mode and every key at least once |
+| 2 | Nit | Prefix-removed case proves the API path is taken with a whitespace-padded `AAAAAAAAAAAAAAAAAAAAA…` token, but does not assert the outbound OAuth header used the trimmed secret values | Accepted. Gate and publish path are covered; trim is locked by `publishX` + known-vector |
+| 3 | Nit | `[REQ-XAUTH-002]` covers mismatched CSRF → 401; Spec also lists missing production Keystatic session → 401 (no `production: true` case in this suite) | Accepted. CSRF mismatch locks the shared `authorizeDistribute` deny path; production Keystatic session remains shipped `REQ-XPOST` coverage |
+
 ## Validation
 
 Each check is one of `local`, `CI`, `unavailable`, or
@@ -125,8 +146,14 @@ Each check is one of `local`, `CI`, `unavailable`, or
 | Plan draft complete | local |
 | Gate 6 review (fresh context) | local |
 | Gate 6 owner approval | local |
-| `pnpm traceability` | local |
-| `pnpm format:check` | local |
-| `pnpm design:lint` | local |
-| `pnpm tokens:check` | local |
-| `pnpm design:drift` | local |
+| Gate 10 review (fresh context) | local |
+| `pnpm test:coverage` | pending |
+| `pnpm typecheck` | pending |
+| `pnpm lint` | pending |
+| `pnpm format:check` | pending |
+| `pnpm tokens:check` | pending |
+| `pnpm design:lint` | pending |
+| `pnpm design:drift` | pending |
+| `pnpm traceability` | pending |
+| `pnpm build` | pending |
+| `pnpm e2e` | pending |
