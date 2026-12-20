@@ -59,7 +59,7 @@ describe("token codegen", () => {
     expect([...files.keys()]).toEqual([...OUTPUT_FILES]);
   });
 
-  test("[REQ-HAR-002] the committed generated files match the empty tokens.json", () => {
+  test("[REQ-HAR-002] the committed generated files match tokens.json", () => {
     const { files } = buildOutputs(
       readFileSync(join(ROOT, "SDD/design/tokens/tokens.json"), "utf8"),
     );
