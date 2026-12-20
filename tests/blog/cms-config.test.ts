@@ -17,17 +17,20 @@ describe("cms config", () => {
     expect(source).toContain('label: "Role or focus"');
     expect(source).toContain("projectTags");
     expect(source).toContain("^[a-z0-9]+(?:-[a-z0-9]+)*$");
-    expect(source).toContain("src/content/posts/*");
     expect(source).toContain("apps/blog/src/content/posts/*");
-    expect(source).toContain("content-bridge/projects/*");
     expect(source).toContain("apps/main/src/content/projects/*");
-    expect(source).toContain("content-bridge/profile/profile");
     expect(source).toContain("packages/profile/profile");
+    expect(source).not.toContain("content-bridge");
     expect(source).not.toContain("../main/src/content/projects/*");
-    expect(source).not.toContain("../../packages/profile/profile");
+    expect(source).not.toContain('src/content/posts/*"');
     expect(source).toContain("fields.mdx");
     expect(source).toContain('label: "Alt text"');
     expect(source).toContain("Add a description of the image.");
+    const api = readRepoFile(
+      "apps/blog/src/pages/api/keystatic/[...params].ts",
+    );
+    expect(api).toContain("localBaseDirectory");
+    expect(api).toContain("makeHandler");
     const manifest = readRepoFile("apps/blog/public/cms.webmanifest");
     const cms = readRepoFile("apps/blog/public/cms.js");
     const styles = readRepoFile("apps/blog/src/styles/cms.css");

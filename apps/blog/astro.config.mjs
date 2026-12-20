@@ -133,7 +133,21 @@ export default defineConfig({
     }),
     mdx(),
     react(),
-    keystatic(),
+    {
+      name: "keystatic-repo-root",
+      hooks: {
+        "astro:config:setup"(options) {
+          const injectRoute = options.injectRoute;
+          options.injectRoute = (route) => {
+            if (route.pattern === "/api/keystatic/[...params]") {
+              return;
+            }
+            return injectRoute(route);
+          };
+          return keystatic().hooks["astro:config:setup"]?.(options);
+        },
+      },
+    },
     blogEntries(),
   ],
   env: {

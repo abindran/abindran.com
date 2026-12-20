@@ -283,12 +283,9 @@ Published projects render in `order` ascending. Ties break
 by slug ascending. An empty published list shows the empty
 state from `REQ-MAIN-003`.
 
-Keystatic path (GitHub / repo root):
+Keystatic path (repo root, local and GitHub):
 `apps/main/src/content/projects/*`, format YAML, no body
-field. Local-dev path relative to `apps/blog`:
-`content-bridge/projects/*`, a symlink to
-`apps/main/src/content/projects` (Keystatic local mode
-rejects `..` path segments).
+field.
 
 ## Latest posts
 
@@ -389,21 +386,25 @@ const storage = import.meta.env.DEV
     };
 ```
 
-### Path dual-map
+### Path map
 
-Local mode resolves relative to `apps/blog`. GitHub mode
-resolves from the repository root. Every collection and
-singleton path uses this dual map:
+Local and GitHub modes both use repository-root paths.
+Local mode sets Keystatic `localBaseDirectory` to the
+repository root (via
+`apps/blog/src/pages/api/keystatic/[...params].ts`) so
+paths do not need a `DEV`/`..` dual map. Keystatic rejects
+`..` path segments and skips symlink dirents when building
+its local tree.
 
-| Resource | Local (`DEV`) | GitHub (production) |
-| --- | --- | --- |
-| Posts | `src/content/posts/*` | `apps/blog/src/content/posts/*` |
-| Notes | `src/content/notes/*` | `apps/blog/src/content/notes/*` |
-| Series | `src/content/series/*` | `apps/blog/src/content/series/*` |
-| Chapters | `src/content/chapters/**` | `apps/blog/src/content/chapters/**` |
-| Post/note/chapter images | `src/assets/uploads` | `apps/blog/src/assets/uploads` |
-| Projects | `content-bridge/projects/*` (symlink to `apps/main/src/content/projects`) | `apps/main/src/content/projects/*` |
-| Profile singleton | `content-bridge/profile/profile` (symlink to `packages/profile`) | `packages/profile/profile` |
+| Resource | Path (repo root) |
+| --- | --- |
+| Posts | `apps/blog/src/content/posts/*` |
+| Notes | `apps/blog/src/content/notes/*` |
+| Series | `apps/blog/src/content/series/*` |
+| Chapters | `apps/blog/src/content/chapters/**` |
+| Post/note/chapter images | `apps/blog/src/assets/uploads` |
+| Projects | `apps/main/src/content/projects/*` |
+| Profile singleton | `packages/profile/profile` |
 
 Image `publicPath` stays `/uploads/` (blog public assets).
 Allowed image types, 2 MiB max, and required alt text stay

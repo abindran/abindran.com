@@ -8,27 +8,13 @@ const storage = import.meta.env.DEV
     };
 
 const path = {
-  posts: import.meta.env.DEV
-    ? "src/content/posts/*"
-    : "apps/blog/src/content/posts/*",
-  notes: import.meta.env.DEV
-    ? "src/content/notes/*"
-    : "apps/blog/src/content/notes/*",
-  series: import.meta.env.DEV
-    ? "src/content/series/*"
-    : "apps/blog/src/content/series/*",
-  chapters: import.meta.env.DEV
-    ? "src/content/chapters/**"
-    : "apps/blog/src/content/chapters/**",
-  uploads: import.meta.env.DEV
-    ? "src/assets/uploads"
-    : "apps/blog/src/assets/uploads",
-  projects: import.meta.env.DEV
-    ? "content-bridge/projects/*"
-    : "apps/main/src/content/projects/*",
-  profile: import.meta.env.DEV
-    ? "content-bridge/profile/profile"
-    : "packages/profile/profile",
+  posts: "apps/blog/src/content/posts/*",
+  notes: "apps/blog/src/content/notes/*",
+  series: "apps/blog/src/content/series/*",
+  chapters: "apps/blog/src/content/chapters/**",
+  uploads: "apps/blog/src/assets/uploads",
+  projects: "apps/main/src/content/projects/*",
+  profile: "packages/profile/profile",
 } as const;
 
 const tags = fields.array(fields.text({ label: "Tag" }), {
