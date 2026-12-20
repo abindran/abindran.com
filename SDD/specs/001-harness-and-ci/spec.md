@@ -122,7 +122,7 @@ description strings are placeholders from OQ-5:
 | App | `title` | `description` |
 | --- | --- | --- |
 | `apps/main` | `abindran.com` | `abindran.com home page.` |
-| `apps/blog` | `blog.abindran.com` | `blog.abindran.com home page.` |
+| `apps/blog` | `Abindran Blog` | `Abindran Blog home page.` |
 
 `002-blog-v1` replaces them.
 
@@ -1174,7 +1174,9 @@ NEVER works around them. See
     `abindran.com home page.` and
     `blog.abindran.com home page.`, derived from the site
     names. They are placeholders, not owner copy.
-    `002-blog-v1` replaces them. See [Apps](#apps).
+    `002-blog-v1` replaces them. `004-blog-brand` sets the
+    blog title to `Abindran Blog` and the blog description
+    to `Abindran Blog home page.`. See [Apps](#apps).
 - OQ-6. How does the release treat a first-parent commit
   subject without a valid `[TYPE]` prefix, such as a commit
   made before the title rule? Proposal: map it to `none` and

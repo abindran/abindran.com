@@ -16,11 +16,11 @@ Plan: [plan.md](plan.md).
       cms-icon generator title.
 - [x] T2. `REQ-BRAND-001`. Regenerate `cms-icon.png` and
       blog OG PNGs via `pnpm build` (plan I2).
-- [ ] T3. `REQ-BRAND-001`. Add and update Gate 9 tests
+- [x] T3. `REQ-BRAND-001`. Add and update Gate 9 tests
       (plan T1): `tests/blog/brand.test.ts`, home /
       identity / newsletter Playwright specs, and existing
       Vitest locks for manifest and OG strings.
-- [ ] T4. `REQ-BRAND-001`. Deliver SDD alignment (plan D1):
+- [x] T4. `REQ-BRAND-001`. Deliver SDD alignment (plan D1):
       update `001` / `002` display strings, move Spec /
       Plan / Tasks / status to `SDD/specs/004-blog-brand/`,
       set feature `status` to `Delivered`.
