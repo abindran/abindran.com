@@ -8,6 +8,8 @@ export interface Profile {
   readonly name: string;
   readonly bio: string;
   readonly sameAs: readonly string[];
+  readonly role?: string;
+  readonly email?: string;
 }
 
 /**
@@ -24,6 +26,7 @@ export class ProfileError extends Error {
 }
 
 const HTTPS = /^https:\/\//;
+const EMAIL = /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/;
 
 /**
  * Parses a profile document.
@@ -40,6 +43,8 @@ export function parseProfile(value: unknown): Profile {
   const name = record["name"];
   const bio = record["bio"];
   const sameAs = record["sameAs"];
+  const role = record["role"];
+  const email = record["email"];
   if (typeof name !== "string" || name.length < 1 || name.length > 80) {
     throw new ProfileError("name must be 1 to 80 characters");
   }
@@ -67,7 +72,37 @@ export function parseProfile(value: unknown): Profile {
     }
     urls.push(entry);
   }
-  return { name, bio, sameAs: urls };
+  if (role !== undefined && typeof role !== "string") {
+    throw new ProfileError("role must be a string");
+  }
+  if (typeof role === "string" && role.length > 120) {
+    throw new ProfileError("role must be at most 120 characters");
+  }
+  let parsedEmail: string | undefined;
+  if (email !== undefined) {
+    if (typeof email !== "string") {
+      throw new ProfileError("email must be a string");
+    }
+    const normalized = email.trim().toLowerCase();
+    if (normalized !== "") {
+      if (normalized.length > 254 || !EMAIL.test(normalized)) {
+        throw new ProfileError("email must be a valid address");
+      }
+      parsedEmail = normalized;
+    }
+  }
+  const profile: Profile = { name, bio, sameAs: urls };
+  if (typeof role === "string" && role !== "") {
+    return {
+      ...profile,
+      role,
+      ...(parsedEmail === undefined ? {} : { email: parsedEmail }),
+    };
+  }
+  if (parsedEmail !== undefined) {
+    return { ...profile, email: parsedEmail };
+  }
+  return profile;
 }
 
 /**

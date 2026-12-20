@@ -1,0 +1,11 @@
+{
+  "name": "abindran",
+  "bio": "Main site fixture bio for abindran.com tests.",
+  "role": "Systems engineer",
+  "email": "hello@abindran.com",
+  "sameAs": [
+    "https://github.com/abindran",
+    "https://x.com/abindran",
+    "https://www.linkedin.com/in/abindran"
+  ]
+}
