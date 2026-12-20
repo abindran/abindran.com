@@ -17,18 +17,18 @@ const showUpdated =
   updatedAt !== undefined && updatedAt !== null && updatedAt !== publishedAt;
 ---
 
-<article>
-  {badge === "" ? null : <p>{badge}</p>}
-  {seriesTitle ? <p>{seriesTitle}</p> : null}
-  {part ? <p>{part}</p> : null}
-  <p>
+<article class="stack">
+  {badge === "" ? null : <p class="badge">{badge}</p>}
+  {seriesTitle ? <p class="muted">{seriesTitle}</p> : null}
+  {part ? <p class="muted">{part}</p> : null}
+  <p class="meta-row">
     <time datetime={publishedAt}>{publishedAt}</time>
     {showUpdated ? <time datetime={updatedAt}>{updatedAt}</time> : null}
+    <span>{readingLabel(body)}</span>
   </p>
-  <p>{readingLabel(body)}</p>
   <slot name="views" />
   {tags.length > 0 ? (
-    <ul>
+    <ul class="tag-list">
       {tags.map((tag) => (
         <li>
           <a href={`/tags/${tag}/`}>{tag}</a>
@@ -36,5 +36,7 @@ const showUpdated =
       ))}
     </ul>
   ) : null}
-  <slot />
+  <div class="prose">
+    <slot />
+  </div>
 </article>

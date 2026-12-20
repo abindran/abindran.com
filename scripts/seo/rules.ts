@@ -1,3 +1,7 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
 /**
  * SEO failure codes from REQ-HAR-010.
  */
@@ -583,6 +587,31 @@ function textOf(value: string | null | undefined): string {
   return (value ?? "").trim();
 }
 
+const DEFAULT_TOKENS_FILE = join(
+  dirname(fileURLToPath(import.meta.url)),
+  "../../SDD/design/tokens/tokens.json",
+);
+
+/**
+ * Returns whether `fontFamily` in the design token file has no leaves.
+ *
+ * @param tokensFile - Token JSON path. Defaults to the repository design source.
+ * @returns `true` when font file requests must fail the SEO asset budget.
+ */
+export function fontFamilyTokensEmpty(
+  tokensFile: string = DEFAULT_TOKENS_FILE,
+): boolean {
+  try {
+    const raw = readFileSync(tokensFile, "utf8");
+    const tokens = JSON.parse(raw) as {
+      readonly fontFamily?: Readonly<Record<string, unknown>>;
+    };
+    return Object.keys(tokens.fontFamily ?? {}).length === 0;
+  } catch {
+    return true;
+  }
+}
+
 function checkBlogSeo(site: SiteReport, emit: Emit): void {
   const blog = site.origin === "https://blog.abindran.com";
   for (const page of site.pages) {
@@ -640,7 +669,7 @@ function checkBlogSeo(site: SiteReport, emit: Emit): void {
     if (page.path !== "/search/" && (page.scriptGzip ?? 0) > 20 * 1024) {
       emit("SEO_ASSET_BUDGET", page.path, "same-origin JS gzip exceeds 20 KiB");
     }
-    if ((page.fontRequests ?? 0) > 0) {
+    if ((page.fontRequests ?? 0) > 0 && fontFamilyTokensEmpty()) {
       emit(
         "SEO_ASSET_BUDGET",
         page.path,

@@ -67,9 +67,14 @@ test(
         .poll(async () =>
           page.locator("[data-cms-tools]").evaluate((node) => {
             const family = getComputedStyle(node).fontFamily.toLowerCase();
-            return family.includes("times") || family.includes("serif")
-              ? family
-              : "ok";
+            const tokens = family.split(",").map((part) => part.trim());
+            const serifOnly = tokens.some(
+              (token) =>
+                token === "serif" ||
+                token === "times" ||
+                token.startsWith("times "),
+            );
+            return serifOnly ? family : "ok";
           }),
         )
         .toBe("ok");

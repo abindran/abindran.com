@@ -172,10 +172,21 @@ export function syncCmsAssets(
   if (!existsSync(cssSource) || !existsSync(jsSource)) {
     return null;
   }
+  const tokensSource = join(
+    root,
+    "packages/design-tokens/generated/tokens.css",
+  );
+  if (!existsSync(tokensSource)) {
+    return null;
+  }
   const publicDir = join(root, "apps/blog/public");
   mkdirSync(publicDir, { recursive: true });
   clearHashedCmsAssets(publicDir);
-  const cssBytes = readFileSync(cssSource);
+  const cssBytes = Buffer.concat([
+    readFileSync(tokensSource),
+    Buffer.from("\n"),
+    readFileSync(cssSource),
+  ]);
   const jsBytes = readFileSync(jsSource);
   const cssName = `cms.${contentHash(cssBytes)}.css`;
   const jsName = `cms.${contentHash(jsBytes)}.js`;

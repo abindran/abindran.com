@@ -11,10 +11,12 @@ const loaded = loadProfile();
   description="abindran.com home page."
   jsonLd={homeGraph(loaded, "https://abindran.com", "abindran.com")}
 >
-  <nav>
-    <a href="https://blog.abindran.com">Blog</a>
-  </nav>
-  <main>
+  <header class="site-header">
+    <nav>
+      <a href="https://blog.abindran.com">Blog</a>
+    </nav>
+  </header>
+  <main class="site-main">
     <h1>abindran.com</h1>
   </main>
 </BaseLayout>

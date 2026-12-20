@@ -1,15 +1,19 @@
 ---
 ---
 
-<form method="post" action="/api/newsletter/subscribe/">
-  <label>
-    Email
-    <input name="email" type="email" autocomplete="email" />
-  </label>
-  <input name="company" hidden tabindex="-1" autocomplete="off" />
-  <button type="submit">Subscribe</button>
-  <p aria-live="polite" data-newsletter-status></p>
-</form>
+<section class="newsletter" aria-label="Newsletter">
+  <form method="post" action="/api/newsletter/subscribe/">
+    <label class="field">
+      Email
+      <input name="email" type="email" autocomplete="email" />
+    </label>
+    <input name="company" hidden tabindex="-1" autocomplete="off" />
+    <button class="button" type="submit">
+      Subscribe
+    </button>
+    <p class="muted" aria-live="polite" data-newsletter-status></p>
+  </form>
+</section>
 <script is:inline>
   (function () {
     const form = document.querySelector(

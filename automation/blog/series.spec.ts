@@ -22,9 +22,10 @@ test(
       "href",
       "/series/fixture-series/part-three/",
     );
-    await expect(page.getByRole("link", { name: "Series" })).toHaveAttribute(
-      "href",
-      "/series/fixture-series/",
-    );
+    await expect(
+      page
+        .getByRole("navigation", { name: "Chapter" })
+        .getByRole("link", { name: "Series" }),
+    ).toHaveAttribute("href", "/series/fixture-series/");
   },
 );

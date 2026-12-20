@@ -20,18 +20,22 @@ const badge = { post: "Post", note: "Note", series: "Series" } as const;
   description={description}
   jsonLd={homeGraph(loaded, "https://blog.abindran.com", "blog.abindran.com")}
 >
-  {loaded.bio !== "" ? <p>{loaded.bio}</p> : null}
+  {loaded.bio !== "" ? <p class="muted">{loaded.bio}</p> : null}
   {cards.length === 0 ? (
     <p>No published entries.</p>
   ) : (
-    <ol>
+    <ol class="feed">
       {cards.map((card) => (
-        <li>
-          <p>{badge[card.kind]}</p>
+        <li class="feed-item stack">
+          <p class="badge">{badge[card.kind]}</p>
           <a href={card.path}>{card.title}</a>
-          <time datetime={card.date}>{card.date}</time>
+          <p class="meta-row">
+            <time datetime={card.date}>{card.date}</time>
+          </p>
           <p>{card.description}</p>
-          {card.chapters === null ? null : <p>{card.chapters} chapters</p>}
+          {card.chapters === null ? null : (
+            <p class="muted">{card.chapters} chapters</p>
+          )}
         </li>
       ))}
     </ol>

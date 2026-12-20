@@ -14,11 +14,13 @@ import BaseLayout from "../layouts/BaseLayout.astro";
   )}
 >
   <form method="get" action="/search/">
-    <label>
+    <label class="field">
       Search
       <input name="q" type="search" />
     </label>
-    <button type="submit">Search</button>
+    <button class="button" type="submit">
+      Search
+    </button>
   </form>
   <div data-search-root></div>
   <script is:inline src="/pagefind/pagefind-ui.js"></script>
@@ -35,10 +37,13 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         root.append(empty);
       } else {
         const list = document.createElement("ul");
+        list.className = "feed";
         for (const result of found.results) {
           const data = await result.data();
           const item = document.createElement("li");
+          item.className = "feed-item stack";
           const badge = document.createElement("span");
+          badge.className = "badge";
           const address = String(data.url || "");
           let label = "";
           if (address.includes("/posts/")) label = "Post";

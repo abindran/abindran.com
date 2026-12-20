@@ -112,8 +112,9 @@ export default defineConfig({
   },
   integrations: [
     expressiveCode({
-      themes: ["github-light"],
-      useDarkModeMediaQuery: false,
+      themes: ["github-light", "github-dark"],
+      useDarkModeMediaQuery: true,
+      themeCssSelector: (theme) => `[data-theme="${theme.type}"]`,
       styleOverrides: {
         borderColor: "currentColor",
         codeBackground: "transparent",

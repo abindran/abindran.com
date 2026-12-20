@@ -6,12 +6,17 @@ interface Props {
 const { title } = Astro.props;
 ---
 
-<header>
+<header class="site-header">
   <h1>{title}</h1>
-  <button type="button" data-theme-toggle>
-    Use light mode
-  </button>
-  <a href="/search/">Search</a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="/">Home</a>
+    <a href="/series/">Series</a>
+    <a href="/tags/">Tags</a>
+    <a href="/search/">Search</a>
+    <button type="button" data-theme-toggle>
+      Use light mode
+    </button>
+  </nav>
 </header>
 <script is:inline>
   (function () {

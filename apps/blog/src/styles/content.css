@@ -7,4 +7,215 @@ video,
 
 .diagram {
   overflow-x: auto;
+  margin-block: var(--spacing-6);
+  padding: var(--spacing-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface);
+}
+
+:root[data-theme="dark"] .diagram {
+  background-color: var(--color-dark-surface);
+  border-color: var(--color-dark-border);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .diagram {
+    background-color: var(--color-dark-surface);
+    border-color: var(--color-dark-border);
+  }
+}
+
+.prose {
+  font-size: 1.0625rem;
+}
+
+.prose > :first-child {
+  margin-block-start: 0;
+}
+
+.prose > :last-child {
+  margin-block-end: 0;
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+  margin-block: var(--spacing-8) var(--spacing-3);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+:root[data-theme="dark"] .prose h2,
+:root[data-theme="dark"] .prose h3,
+:root[data-theme="dark"] .prose h4 {
+  color: var(--color-dark-text);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .prose h2,
+  :root:not([data-theme="light"]) .prose h3,
+  :root:not([data-theme="light"]) .prose h4 {
+    color: var(--color-dark-text);
+  }
+}
+
+.prose h2 {
+  font-size: 1.5rem;
+}
+
+.prose h3 {
+  font-size: 1.25rem;
+}
+
+.prose h4 {
+  font-size: 1.125rem;
+}
+
+.prose p,
+.prose ul,
+.prose ol {
+  margin-block: var(--spacing-4);
+}
+
+.prose li + li {
+  margin-block-start: var(--spacing-2);
+}
+
+.prose blockquote {
+  margin-block: var(--spacing-6);
+  margin-inline: 0;
+  padding-inline: var(--spacing-4);
+  border-inline-start: 3px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+
+:root[data-theme="dark"] .prose blockquote {
+  border-inline-start-color: var(--color-dark-border);
+  color: var(--color-dark-text-muted);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .prose blockquote {
+    border-inline-start-color: var(--color-dark-border);
+    color: var(--color-dark-text-muted);
+  }
+}
+
+.prose :not(pre) > code {
+  padding-inline: var(--spacing-1);
+  padding-block: var(--spacing-1);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-family-mono);
+  font-size: 0.92em;
+}
+
+:root[data-theme="dark"] .prose :not(pre) > code {
+  background-color: var(--color-dark-surface);
+  color: var(--color-dark-text);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .prose :not(pre) > code {
+    background-color: var(--color-dark-surface);
+    color: var(--color-dark-text);
+  }
+}
+
+.prose .expressive-code {
+  margin-block: var(--spacing-6);
+}
+
+.prose .expressive-code pre {
+  font-family: var(--font-family-mono);
+}
+
+.prose .expressive-code .copy button {
+  min-height: var(--spacing-touch);
+  min-width: var(--spacing-touch);
+}
+
+.prose .katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  margin-block: var(--spacing-6);
+  padding-block: var(--spacing-2);
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-block: var(--spacing-6);
+}
+
+.prose th,
+.prose td {
+  padding: var(--spacing-2) var(--spacing-3);
+  border: 1px solid var(--color-border);
+  text-align: start;
+}
+
+:root[data-theme="dark"] .prose th,
+:root[data-theme="dark"] .prose td {
+  border-color: var(--color-dark-border);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .prose th,
+  :root:not([data-theme="light"]) .prose td {
+    border-color: var(--color-dark-border);
+  }
+}
+
+.prose th {
+  background-color: var(--color-surface);
+}
+
+:root[data-theme="dark"] .prose th {
+  background-color: var(--color-dark-surface);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .prose th {
+    background-color: var(--color-dark-surface);
+  }
+}
+
+.comments {
+  margin-block-start: var(--spacing-12);
+  padding-block-start: var(--spacing-6);
+  border-block-start: 1px solid var(--color-border);
+}
+
+:root[data-theme="dark"] .comments {
+  border-block-start-color: var(--color-dark-border);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .comments {
+    border-block-start-color: var(--color-dark-border);
+  }
+}
+
+.newsletter {
+  margin-block-start: var(--spacing-12);
+  padding: var(--spacing-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-surface);
+}
+
+:root[data-theme="dark"] .newsletter {
+  background-color: var(--color-dark-surface);
+  border-color: var(--color-dark-border);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .newsletter {
+    background-color: var(--color-dark-surface);
+    border-color: var(--color-dark-border);
+  }
 }
