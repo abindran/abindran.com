@@ -15,6 +15,8 @@ describe("cms config", () => {
     expect(source).toContain('label: "Profile"');
     expect(source).toContain('label: "Projects"');
     expect(source).toContain('label: "Role or focus"');
+    expect(source).toContain("projectTags");
+    expect(source).toContain("^[a-z0-9]+(?:-[a-z0-9]+)*$");
     expect(source).toContain("src/content/posts/*");
     expect(source).toContain("apps/blog/src/content/posts/*");
     expect(source).toContain("content-bridge/projects/*");

@@ -197,7 +197,10 @@ file. Both apps depend on `@abindran/profile` with
 `blog: profile.json: <reason>` (existing error prefix; do
 not invent a second profile error channel). Optional `role`
 and `email` keys may be omitted from the JSON file. When
-present as non-strings, parse fails.
+present as non-strings, parse fails. Empty `bio` may also be
+omitted from the JSON file (Keystatic local/GitHub saves
+often drop empty strings); `parseProfile` treats a missing
+`bio` key as `""`.
 
 `personNode` continues to emit:
 

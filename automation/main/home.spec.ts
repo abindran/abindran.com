@@ -62,6 +62,33 @@ test(
         .getByText("No social or contact links yet.")
         .or(connect.locator(".connect-list a").first()),
     ).toBeVisible();
+    const order = await page.evaluate(() => {
+      const hero = document.querySelector("section.home-hero");
+      const projects = document.querySelector(
+        'section[aria-labelledby="home-projects-heading"]',
+      );
+      const latest = document.querySelector(
+        'section[aria-labelledby="home-latest-heading"]',
+      );
+      const connectSection = document.querySelector(
+        'section[aria-labelledby="home-connect-heading"]',
+      );
+      if (!hero || !projects || !latest || !connectSection) {
+        return "missing";
+      }
+      const before = Node.DOCUMENT_POSITION_FOLLOWING;
+      if ((hero.compareDocumentPosition(projects) & before) === 0) {
+        return "projects";
+      }
+      if ((projects.compareDocumentPosition(latest) & before) === 0) {
+        return "latest";
+      }
+      if ((latest.compareDocumentPosition(connectSection) & before) === 0) {
+        return "connect";
+      }
+      return "ok";
+    });
+    expect(order).toBe("ok");
     await expect(page.locator('a[href=""]')).toHaveCount(0);
     const path = testInfo.outputPath("main-home.png");
     await page.screenshot({ fullPage: true, path });

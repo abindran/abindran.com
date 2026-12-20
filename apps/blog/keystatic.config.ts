@@ -36,6 +36,24 @@ const tags = fields.array(fields.text({ label: "Tag" }), {
   itemLabel: (props) => String(props.value),
 });
 
+const projectTags = fields.array(
+  fields.text({
+    label: "Tag",
+    validation: {
+      length: { min: 1, max: 80 },
+      pattern: {
+        regex: /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+        message: "Use lowercase slug tags (a-z, 0-9, hyphens)",
+      },
+    },
+  }),
+  {
+    label: "Tags",
+    validation: { length: { max: 8 } },
+    itemLabel: (props) => String(props.value),
+  },
+);
+
 const shared = {
   title: fields.slug({
     name: { label: "Title" },
@@ -121,7 +139,7 @@ export default config({
           multiline: true,
           validation: { length: { min: 1, max: 280 } },
         }),
-        tags,
+        tags: projectTags,
         links: fields.array(
           fields.object({
             label: fields.text({

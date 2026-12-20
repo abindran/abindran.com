@@ -1,13 +1,24 @@
 import { expect, test } from "@playwright/test";
-import { rmSync } from "node:fs";
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { withKeystaticLock } from "../blog/keystatic-lock.ts";
 
 const cms = "http://127.0.0.1:4814/keystatic/";
 const projects = join("apps/main/src/content/projects");
+const profilePath = join("packages/profile/profile.json");
+const profileBaseline = `${JSON.stringify(
+  {
+    name: "abindran",
+    bio: "",
+    sameAs: [],
+  },
+  null,
+  2,
+)}\n`;
 
 function cleanup(slug: string): void {
   rmSync(join(projects, `${slug}.yaml`), { force: true });
+  writeFileSync(profilePath, profileBaseline);
 }
 
 test(
@@ -70,11 +81,34 @@ test(
         client: document.documentElement.clientWidth,
       }));
       expect(size.scroll).toBeLessThanOrEqual(size.client);
-      await Promise.all([
-        page.waitForURL(/\/keystatic\/singleton\/profile\/?$/),
-        page.getByRole("button", { name: "Discard draft" }).click(),
-      ]);
-      await expect(page.getByLabel("Role or focus")).toHaveValue("");
+      const profileDialogs = await page.locator('[role="dialog"]').count();
+      await page.getByRole("button", { name: "Publish" }).first().click();
+      await expect
+        .poll(async () => page.getByRole("status").textContent(), {
+          timeout: 15_000,
+        })
+        .toMatch(/Saved locally\.|Committed\./);
+      expect(await page.locator('[role="dialog"]').count()).toBe(
+        profileDialogs,
+      );
+      await expect
+        .poll(() => {
+          const saved = JSON.parse(readFileSync(profilePath, "utf8")) as {
+            role?: string;
+            email?: string;
+            sameAs?: string[];
+          };
+          if (saved.role !== "Systems engineer") return `role:${saved.role}`;
+          if (saved.email !== "hello@abindran.com") {
+            return `email:${saved.email}`;
+          }
+          if (!saved.sameAs?.includes("https://github.com/abindran")) {
+            return `sameAs:${JSON.stringify(saved.sameAs)}`;
+          }
+          return "ok";
+        })
+        .toBe("ok");
+      writeFileSync(profilePath, profileBaseline);
 
       await page.goto(`${cms}collection/projects/create/`);
       await expect(page.locator("[data-cms-tools]")).toHaveCount(1);

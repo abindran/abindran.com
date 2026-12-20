@@ -36,4 +36,12 @@ describe("profile parse", () => {
       parseProfile({ name: "abindran", bio: "", sameAs: [], email: 1 }),
     ).toThrow(ProfileError);
   });
+
+  test("[REQ-MAIN-007] omitted bio is treated as an empty string", () => {
+    expect(parseProfile({ name: "abindran", sameAs: [] })).toEqual({
+      name: "abindran",
+      bio: "",
+      sameAs: [],
+    });
+  });
 });
