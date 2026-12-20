@@ -17,7 +17,7 @@ Plan: [plan.md](plan.md).
       `apps/blog/src/lib/distribute.ts` (plan I2): remove
       `AAAAAAAAAAAAAAAAAAAAA` prefix check and Bearer auth
       on X; inject `oauthNonce` / `oauthTimestamp`.
-- [ ] T3. `REQ-XAUTH-001`, `REQ-XAUTH-002`. Add Gate 9
+- [x] T3. `REQ-XAUTH-001`, `REQ-XAUTH-002`. Add Gate 9
       tests (plan T1): `tests/blog/x-oauth.test.ts`,
       extend `tests/blog/distribute.test.ts`, and attach
       `@REQ-XAUTH-002` in
