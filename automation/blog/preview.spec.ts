@@ -88,7 +88,7 @@ test(
 
 test(
   "companion platforms resolve independently",
-  { tag: "@REQ-XPOST-003" },
+  { tag: ["@REQ-XPOST-003", "@REQ-XAUTH-002"] },
   async ({ page }, testInfo) => {
     await withKeystaticLock(async () => {
       const slug = `wave-b-social-${testInfo.project.name}`;

@@ -197,6 +197,8 @@ describe("traceability", () => {
         "REQ-SEO-001",
         "REQ-SEO-002",
         "REQ-SEO-003",
+        "REQ-XAUTH-001",
+        "REQ-XAUTH-002",
         "REQ-XPOST-001",
         "REQ-XPOST-002",
         "REQ-XPOST-003",
