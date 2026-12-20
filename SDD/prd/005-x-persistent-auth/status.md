@@ -1,5 +1,5 @@
 ---
-status: Ready
+status: Approved
 ---
 
 # Status
@@ -10,12 +10,13 @@ File: `SDD/prd/005-x-persistent-auth/status.md`.
 
 ## Phase
 
-Current phase: Review the plan
+Current phase: Tasks
 
 The [PRD](prd.md) is `Approved`. The [spec](spec.md) is
-`Approved`. The [plan](plan.md) is `Ready` for Gate 6
-owner approval. No implementation in this change. Follow
-[Review](#review).
+`Approved`. The [plan](plan.md) is `Approved`. The owner's
+Gate 6 words were `Approved` on 2026-12-20. Gate 7 splits
+the approved plan into `tasks.md`. No implementation in
+this change until Gate 8. Follow [Review](#review).
 
 ## Approvals
 
@@ -23,6 +24,7 @@ owner approval. No implementation in this change. Follow
 | --- | --- | --- |
 | 2026-12-20 | Gate 2 | Approved |
 | 2026-12-20 | Gate 4 | Approved |
+| 2026-12-20 | Gate 6 | Approved |
 
 ## Review
 
@@ -122,6 +124,7 @@ Each check is one of `local`, `CI`, `unavailable`, or
 | Gate 4 owner approval | local |
 | Plan draft complete | local |
 | Gate 6 review (fresh context) | local |
+| Gate 6 owner approval | local |
 | `pnpm traceability` | local |
 | `pnpm format:check` | local |
 | `pnpm design:lint` | local |
