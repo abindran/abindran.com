@@ -1,0 +1,17 @@
+---
+import type { Profile } from "@abindran/profile";
+
+interface Props {
+  profile: Profile;
+}
+
+const { profile } = Astro.props;
+const role = profile.role?.trim() ?? "";
+const bio = profile.bio.trim();
+---
+
+<section class="home-section home-hero" aria-labelledby="home-hero-heading">
+  <h2 id="home-hero-heading">{profile.name}</h2>
+  {role !== "" ? <p class="home-role">{role}</p> : null}
+  {bio !== "" ? <p class="lede muted">{bio}</p> : null}
+</section>

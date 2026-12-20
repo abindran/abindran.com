@@ -1,0 +1,41 @@
+---
+import type { Project } from "../lib/projects.ts";
+
+interface Props {
+  projects: readonly Project[];
+}
+
+const { projects } = Astro.props;
+---
+
+<section class="home-section" aria-labelledby="home-projects-heading">
+  <h2 id="home-projects-heading">Featured projects</h2>
+  {projects.length === 0 ? (
+    <p class="empty-state">No featured projects yet.</p>
+  ) : (
+    <ol class="feed">
+      {projects.map((project) => (
+        <li class="feed-item stack">
+          <h3 class="feed-title">{project.title}</h3>
+          <p class="feed-summary">{project.description}</p>
+          {project.tags.length > 0 ? (
+            <ul class="tag-list">
+              {project.tags.map((tag) => (
+                <li>
+                  <span class="badge">{tag}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <ul class="connect-list">
+            {project.links.map((link) => (
+              <li>
+                <a href={link.href}>{link.label}</a>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  )}
+</section>
