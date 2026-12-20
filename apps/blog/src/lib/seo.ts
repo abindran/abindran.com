@@ -89,7 +89,7 @@ export function homeDescription(
   if (profile.bio !== "" && !descriptions.includes(profile.bio)) {
     return profile.bio;
   }
-  return "blog.abindran.com home page.";
+  return "Abindran Blog home page.";
 }
 
 /**
@@ -315,9 +315,9 @@ export function rssXml(
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<rss version="2.0">',
     "  <channel>",
-    "    <title>blog.abindran.com</title>",
+    "    <title>Abindran Blog</title>",
     `    <link>${SITE}/</link>`,
-    "    <description>blog.abindran.com</description>",
+    "    <description>Abindran Blog</description>",
     `    <atom:link xmlns:atom="http://www.w3.org/2005/Atom" href="${SITE}/rss.xml" rel="self" type="application/rss+xml" />`,
     items,
     "  </channel>",

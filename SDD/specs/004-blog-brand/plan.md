@@ -1,19 +1,20 @@
 ---
-status: Ready
+status: Approved
 ---
 
 # Plan: Blog display brand (`Abindran Blog`)
 
 ## Source spec
 
-[Spec 004 Blog brand](spec.md), `status: Approved` on
-2026-12-20 (`Approve 004 spec, merge PR #19 once CI
-passes, and start Gate 5 plan`). See [status](status.md).
-PRD: [PRD 004](prd.md).
+[Spec 004 Blog brand](spec.md), `status: Delivered` after
+Gate 12. Gate 4 approval on 2026-12-20 was `Approve 004
+spec, merge PR #19 once CI passes, and start Gate 5
+plan`. See [status](status.md).
+PRD: [PRD 004](../../prd/004-blog-brand/prd.md).
 
 This plan adds no work the spec does not require.
 Commands, routes, status codes, and failure lines come
-from the shipped [002 spec](../../specs/002-blog-v1/spec.md)
+from the shipped [002 spec](../002-blog-v1/spec.md)
 and are not restated here. Exact display strings come from
 the [004 Display brand](spec.md#display-brand) table.
 Tools come from [tech stack](../../project/tech-stack.md).

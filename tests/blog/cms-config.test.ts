@@ -28,7 +28,7 @@ describe("cms config", () => {
     expect(styles).toContain("min-height: var(--spacing-touch)");
     expect(styles).toContain("background-color: var(--color-surface)");
     expect(styles).toContain("border-radius: var(--radius-md)");
-    expect(manifest).toContain("blog.abindran.com CMS");
+    expect(manifest).toContain("Abindran Blog CMS");
     expect(manifest).not.toContain("theme_color");
     expect(manifest).not.toContain("background_color");
   });

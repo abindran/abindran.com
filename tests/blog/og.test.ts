@@ -21,13 +21,7 @@ describe("og images", () => {
     expect(source).not.toMatch(/rgb\(|hsl\(/);
     const empty = tokenPaint({ color: {}, fontFamily: {} });
     expect(empty).toEqual({ background: null, text: null, fontFile: null });
-    const svg = ogSvg(
-      "blog.abindran.com",
-      "blog.abindran.com",
-      1200,
-      630,
-      empty,
-    );
+    const svg = ogSvg("Abindran Blog", "Abindran Blog", 1200, 630, empty);
     expect(svg).not.toMatch(/\bfill=/);
     const first = rasterize(svg);
     const second = rasterize(svg);
@@ -63,11 +57,9 @@ describe("og images", () => {
     expect(ogPages("main", []).map((page) => page.path)).toEqual(["/"]);
     expect(main(join(ROOT, "apps/main"))).toBe(0);
     expect(() => main(join(ROOT, "apps"))).toThrow(/unknown app/);
-    expect(badgeFor("/newsletter/check-email/", "blog.abindran.com")).toBe(
-      "blog.abindran.com",
+    expect(badgeFor("/newsletter/check-email/", "Abindran Blog")).toBe(
+      "Abindran Blog",
     );
-    expect(badgeFor("/series/fixture-series/", "blog.abindran.com")).toBe(
-      "Series",
-    );
+    expect(badgeFor("/series/fixture-series/", "Abindran Blog")).toBe("Series");
   });
 });

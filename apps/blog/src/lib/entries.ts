@@ -448,7 +448,7 @@ export function entriesForTag(
 }
 
 const FIXED_TITLES = [
-  "blog.abindran.com",
+  "Abindran Blog",
   "Series",
   "Tags",
   "Search",
@@ -498,7 +498,7 @@ function blogLine(file: string, reason: string): string {
  */
 export function collectEntryErrors(
   root: string = contentRoot(),
-  homeDescription = "blog.abindran.com home page.",
+  homeDescription = "Abindran Blog home page.",
 ): string[] {
   const entries = loadEntries(root);
   const errors: string[] = [];
@@ -591,7 +591,7 @@ export function collectEntryErrors(
  */
 export function assertEntries(
   root: string = contentRoot(),
-  homeDescription = "blog.abindran.com home page.",
+  homeDescription = "Abindran Blog home page.",
 ): void {
   const errors = collectEntryErrors(root, homeDescription);
   if (errors.length === 0) {

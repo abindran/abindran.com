@@ -45,7 +45,7 @@ const body = fields.mdx({ label: "Body" });
 export default config({
   storage,
   ui: {
-    brand: { name: "Blog CMS" },
+    brand: { name: "Abindran Blog" },
     navigation: ["posts", "notes", "series", "chapters"],
   },
   collections: {

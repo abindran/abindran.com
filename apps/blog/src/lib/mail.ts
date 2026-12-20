@@ -49,7 +49,7 @@ export function confirmationMail(to: string, token: string): OutboundMail {
     to,
     subject: "Confirm your subscription",
     text: [
-      "Confirm your subscription to blog.abindran.com.",
+      "Confirm your subscription to Abindran Blog.",
       "",
       `https://blog.abindran.com/api/newsletter/confirm/?token=${token}`,
       "",

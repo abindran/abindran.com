@@ -168,6 +168,7 @@ describe("traceability", () => {
         "REQ-BLOG-002",
         "REQ-BLOG-003",
         "REQ-BLOG-004",
+        "REQ-BRAND-001",
         "REQ-CMS-001",
         "REQ-CMS-002",
         "REQ-CMS-003",

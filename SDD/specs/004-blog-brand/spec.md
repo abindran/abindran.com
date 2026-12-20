@@ -1,29 +1,21 @@
 ---
-status: Approved
+status: Delivered
 ---
 
 # Spec: Blog display brand (`Abindran Blog`)
 
-This file holds the Gate 3 contract for
-`004-blog-brand`. Follow [workflow](../../_shared/workflow.md).
-Until Deliver, this draft lives under `SDD/prd/` so
-`REQ-BRAND-001` is not active for traceability. Gate 12
-moves it to `SDD/specs/004-blog-brand/`. Until Implement,
-code may still show the prior hostname display brand;
-[AI root](../../AI_ROOT.md) treats code as current
-behavior. Proposed display strings below are the approved
-direction from the PRD `Changes` section.
-
-Shipped specs under `SDD/specs/` stay on the prior display
-strings until Deliver. This Spec names the exact
-replacements; Implement lands the code; Deliver applies the
-001/002 string edits so SDD matches the shipped brand.
+This file is shipped behavior in `SDD/specs/`. The owner
+approved it at Gate 4 on 2026-12-20 with `Approve 004
+spec, merge PR #19 once CI passes, and start Gate 5
+plan`. Gate 12 Deliver moved it here from
+`SDD/prd/004-blog-brand/` after the display-brand
+implementation. Follow [workflow](../../_shared/workflow.md).
 
 ## Source PRD
 
-[PRD 004 Blog brand](prd.md), `status: Approved`. The
-owner's Gate 2 words were `Approve 004 PRD`. See
-[status](status.md).
+[PRD 004 Blog brand](../../prd/004-blog-brand/prd.md),
+`status: Delivered`. The owner's Gate 2 words were
+`Approve 004 PRD`. See [status](status.md).
 
 Tools come from [tech stack](../../project/tech-stack.md).
 Principles come from
@@ -32,9 +24,9 @@ come from [design source](../../design/README.md). Domain
 terms come from [glossary](../../project/glossary.md). The
 reader, feed, SEO, newsletter, and CMS contracts this change
 touches come from
-[002 spec](../../specs/002-blog-v1/spec.md). The harness
+[002 spec](../002-blog-v1/spec.md). The harness
 home-title table comes from
-[001 spec](../../specs/001-harness-and-ci/spec.md). This
+[001 spec](../001-harness-and-ci/spec.md). This
 spec does not restate those files. Where this spec names a
 display string, it replaces the prior hostname or
 `Blog CMS` display brand on that surface only.
@@ -83,34 +75,34 @@ At Deliver, update shipped display strings so SDD does not
 disagree with the delivered brand. Do not apply these file
 edits before Implement ships the code.
 
-- [001 Apps home table](../../specs/001-harness-and-ci/spec.md#apps):
+- [001 Apps home table](../001-harness-and-ci/spec.md#apps):
   `apps/blog` title from `blog.abindran.com` to
   `Abindran Blog`; description from
   `blog.abindran.com home page.` to
   `Abindran Blog home page.` Update the OQ-5 resolution
   note to record that `004-blog-brand` set those strings.
-- [002 Conventions](../../specs/002-blog-v1/spec.md):
+- [002 Conventions](../002-blog-v1/spec.md):
   homepage title and h1 from `blog.abindran.com` to
   `Abindran Blog`.
-- [002 Page metadata](../../specs/002-blog-v1/spec.md):
+- [002 Page metadata](../002-blog-v1/spec.md):
   `/` title `Abindran Blog`; fallback description
   `Abindran Blog home page.`; homepage `h1`
   `Abindran Blog`.
-- [002 Wireframes](../../specs/002-blog-v1/spec.md):
+- [002 Wireframes](../002-blog-v1/spec.md):
   homepage header and Keystatic header show
   `Abindran Blog`.
-- [002 Newsletter](../../specs/002-blog-v1/spec.md):
+- [002 Newsletter](../002-blog-v1/spec.md):
   confirmation body first line
   `Confirm your subscription to Abindran Blog.`
-- [002 CMS](../../specs/002-blog-v1/spec.md): manifest
+- [002 CMS](../002-blog-v1/spec.md): manifest
   `name` `Abindran Blog CMS`; `short_name` stays
   `Blog CMS`; cms-icon title `Abindran Blog`, badge
   `Blog`; Keystatic `ui.brand.name` `Abindran Blog`.
-- [002 OG images](../../specs/002-blog-v1/spec.md):
+- [002 OG images](../002-blog-v1/spec.md):
   second-line site-host badge becomes display brand
   `Abindran Blog`; empty-token byte-hash pin title
   `Abindran Blog`.
-- [002 SEO / RSS](../../specs/002-blog-v1/spec.md):
+- [002 SEO / RSS](../002-blog-v1/spec.md):
   channel title and description `Abindran Blog`;
   autodiscovery `title` `Abindran Blog` (href unchanged).
 
@@ -172,9 +164,6 @@ requirement active. Follow
 | REQ | Vitest | Playwright |
 | --- | --- | --- |
 | `REQ-BRAND-001` | `tests/blog/brand.test.ts` | `automation/blog/home.spec.ts`, `automation/blog/identity.spec.ts`, `automation/blog/newsletter.spec.ts` |
-
-Until Current phase is Implement or later, these IDs are
-not active for the traceability checker.
 
 ## Owner-only
 

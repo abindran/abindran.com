@@ -144,8 +144,8 @@ the newsletter contract.
   `a[href="https://blog.abindran.com"]` with text `Blog`.
   `REQ-HAR-001` asserts that href. This feature does not
   change it.
-- The blog homepage title and h1 stay
-  `blog.abindran.com`. The 001 blog home test asserts both.
+- The blog homepage title and h1 are
+  `Abindran Blog`. The 001 blog home test asserts both.
 
 ## Routing
 
@@ -254,7 +254,7 @@ strings.
 
 | Path | Title | Description |
 | --- | --- | --- |
-| `/` | `blog.abindran.com` | the profile bio when it is non-empty and unique, otherwise `blog.abindran.com home page.` |
+| `/` | `Abindran Blog` | the profile bio when it is non-empty and unique, otherwise `Abindran Blog home page.` |
 | `/posts/<slug>/` | entry `title` | entry `description` |
 | `/notes/<slug>/` | entry `title` | entry `description` |
 | `/series/` | `Series` | `Published series.` |
@@ -275,7 +275,7 @@ description `abindran.com home page.`
 Every public blog page stacks in one column, in this
 order: the `h1`, the theme `button`, a link named `Search`
 to `/search/`, then the page body. The homepage `h1` is
-`blog.abindran.com`. An entry `h1` is the entry title. The
+`Abindran Blog`. An entry `h1` is the entry title. The
 homepage inserts the bio paragraph, when the bio is
 non-empty, after the Search link and before the feed. The
 search form is only on `/search/`. It is `method="get"`
@@ -575,7 +575,7 @@ Fixture homepage:
 
 ```
 +------------------------------+
-| blog.abindran.com            |
+| Abindran Blog                |
 | Home Series Tags Search (icon|
 | theme toggle)                |
 | intro bio, when bio is set   |
@@ -654,7 +654,7 @@ stacked the same way.
 
 ```
 +------------------------------+
-| Blog CMS                     |
+| Abindran Blog                |
 | [Publish]                    |
 | Title  [________________]    |
 | Slug   [________________]    |
@@ -883,7 +883,7 @@ characters). D1 stores SHA-256 of the token, not the raw
 token. TTL is 48 hours. The email is plain text:
 
 ```
-Confirm your subscription to blog.abindran.com.
+Confirm your subscription to Abindran Blog.
 
 https://blog.abindran.com/api/newsletter/confirm/?token=<token>
 
@@ -955,11 +955,13 @@ client bundle.
 
 The admin page links `public/cms.webmanifest` and
 `/cms-icon.png`. The manifest `name` is
-`blog.abindran.com CMS`, `short_name` is `Blog CMS`,
+`Abindran Blog CMS`, `short_name` is `Blog CMS`,
 `start_url` and `scope` are `/keystatic/`, and `display` is
 `standalone`. It has no `theme_color` and no
 `background_color`. The icon is a 512×512 PNG from the OG
-generator. The page sets `apple-mobile-web-app-capable` and
+generator with title `Abindran Blog` and badge `Blog`.
+Keystatic `ui.brand.name` is `Abindran Blog`. The page
+sets `apple-mobile-web-app-capable` and
 `mobile-web-app-capable`. Reader pages do not link the
 manifest.
 
@@ -1240,8 +1242,9 @@ same bytes. No network, no clock, no randomness.
 The PNG is exactly 1200 by 630, except the CMS icon, which
 is 512 by 512. Each OG PNG is at most 200 KiB. SVG text is
 the page title, truncated to 80 code points plus `...` when
-truncated, and a second line with the badge or the site
-host. Characters that are special in XML are escaped.
+truncated, and a second line with the entry-type badge or
+the display brand `Abindran Blog`. Characters that are
+special in XML are escaped.
 
 While `color.background` or `color.text` is absent, the SVG
 sets no `fill`, `color`, `stroke`, `stop-color`, or
@@ -1257,7 +1260,7 @@ repository-relative font file, the SVG sets no
 `font-family`. Resvg's bundled font is the rasterizer
 default. A test asserts the empty-token source has no
 color literal, and it pins the byte hash of that image
-for the title `blog.abindran.com`.
+for the title `Abindran Blog`.
 
 Every public HTML page emits:
 
@@ -1357,9 +1360,10 @@ serialized in a stable order.
 The two homepages emit the same `Person` object.
 
 `/rss.xml` is RSS 2.0, `Content-Type`
-`application/rss+xml; charset=utf-8`. Channel title
-`blog.abindran.com`, link `https://blog.abindran.com/`,
-self link `https://blog.abindran.com/rss.xml`. Items are
+`application/rss+xml; charset=utf-8`. Channel title and
+description `Abindran Blog`, link
+`https://blog.abindran.com/`, self link
+`https://blog.abindran.com/rss.xml`. Items are
 published posts, notes, and chapters, not series landings.
 A chapter item title is
 `<series title> · Part <order>: <chapter title>`. `link`
@@ -1394,7 +1398,7 @@ Main `robots.txt` stays the 001 body. Both homepages, via
 `BaseLayout`, include:
 
 ```
-<link rel="alternate" type="application/rss+xml" title="blog.abindran.com" href="https://blog.abindran.com/rss.xml" />
+<link rel="alternate" type="application/rss+xml" title="Abindran Blog" href="https://blog.abindran.com/rss.xml" />
 ```
 
 ## Design
