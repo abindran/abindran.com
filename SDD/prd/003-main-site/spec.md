@@ -1,21 +1,22 @@
 ---
-status: Ready
+status: Approved
 ---
 
 # Spec: Main site (`abindran.com`)
 
-Gate 3 draft under `SDD/prd/003-main-site/` until Gate 12
+Gate 3 Spec under `SDD/prd/003-main-site/` until Gate 12
 Deliver moves it to `SDD/specs/003-main-site/` (same path
 rule as `002-blog-v1`). Follow
 [workflow](../../_shared/workflow.md). Do not write production
-code from this draft until Gate 4 owner approval and later
+code from this draft until Gate 6 plan approval and later
 implementation gates.
 
 ## Source PRD
 
 [PRD 003 Main site](prd.md), `status: Approved`. The
-owner's Gate 2 words were "Approved". See
-[status](status.md).
+owner's Gate 2 words were "Approved". The owner's Gate 4
+words were "Approve 003 spec, merge PR #20 once CI passes,
+and start Gate 5 plan". See [status](status.md).
 
 Tools come from [tech stack](../../project/tech-stack.md).
 Principles come from
