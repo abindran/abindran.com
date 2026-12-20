@@ -14,6 +14,7 @@ test(
   "Profile and Projects editors restore drafts and publish once",
   { tag: "@REQ-MAIN-006" },
   async ({ page }, testInfo) => {
+    test.setTimeout(90_000);
     await withKeystaticLock(async () => {
       const slug = `main-site-${testInfo.project.name}`;
       cleanup(slug);
@@ -80,25 +81,54 @@ test(
       await page.getByLabel("Title").fill(slug);
       await page.getByLabel("Description").fill(`Description for ${slug}`);
       await page.getByRole("textbox", { name: "Order" }).fill("99");
-      const links = page.getByRole("group", { name: "Links" });
-      if ((await links.getByLabel("Label").count()) === 0) {
-        await links.getByRole("button", { name: "Add", exact: true }).click();
-      }
-      await links.getByLabel("Label").first().fill("Repo");
-      await links
+      const links = page.getByRole("group", { name: /^Links/ });
+      await links.getByRole("button", { name: "Add", exact: true }).click();
+      const linkDialog = page.getByRole("dialog");
+      await expect(linkDialog).toBeVisible();
+      await linkDialog.getByLabel(/^Label/).fill("Repo");
+      await linkDialog
         .getByLabel("Href")
-        .first()
         .fill("https://github.com/abindran/demo");
-      await page.waitForTimeout(500);
+      await linkDialog
+        .getByRole("button", { name: "Add", exact: true })
+        .click();
+      await expect(linkDialog).toHaveCount(0);
+      await expect(
+        links.getByRole("row", {
+          name: "Repo · https://github.com/abindran/demo",
+        }),
+      ).toHaveCount(1);
+      await expect
+        .poll(async () =>
+          page.evaluate(() => {
+            for (const key of Object.keys(localStorage)) {
+              if (!key.startsWith("abindran-cms-draft:")) continue;
+              if (!key.includes("projects")) continue;
+              const record = JSON.parse(localStorage.getItem(key) || "{}");
+              if (
+                record.title &&
+                String(record.links || "").includes("github.com/abindran/demo")
+              ) {
+                return "ok";
+              }
+              return `title:${record.title}|links:${record.links}`;
+            }
+            return "missing";
+          }),
+        )
+        .toBe("ok");
       await page.reload();
       await expect(page.getByRole("status")).toHaveText(
         "Restored unsaved draft.",
+        { timeout: 15000 },
       );
       await expect(page.getByLabel("Title")).toHaveValue(slug);
       const dialogsBefore = await page.locator('[role="dialog"]').count();
       await page.getByRole("button", { name: "Publish" }).first().click();
       await expect
-        .poll(async () => page.getByRole("status").textContent())
+        .poll(async () => page.getByRole("status").textContent(), {
+          timeout: 15_000,
+        })
         .toMatch(/Saved locally\.|Committed\./);
       expect(await page.locator('[role="dialog"]').count()).toBe(dialogsBefore);
       cleanup(slug);

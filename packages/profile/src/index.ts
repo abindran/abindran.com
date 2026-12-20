@@ -41,7 +41,7 @@ export function parseProfile(value: unknown): Profile {
   }
   const record = value as Record<string, unknown>;
   const name = record["name"];
-  const bio = record["bio"];
+  const bio = record["bio"] === undefined ? "" : record["bio"];
   const sameAs = record["sameAs"];
   const role = record["role"];
   const email = record["email"];

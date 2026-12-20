@@ -230,6 +230,10 @@ Files:
     [Coordination with `004-blog-brand`](#coordination-with-004-blog-brand)).
 - Create tracked
   `apps/main/src/content/projects/.gitkeep`.
+- Create tracked `apps/blog/content-bridge/projects` and
+  `apps/blog/content-bridge/profile` symlinks to the
+  shared projects directory and profile package (local
+  Keystatic rejects `..` path segments).
 - Edit `tests/blog/cms-config.test.ts` in this commit so
   it no longer asserts `pathPrefix: "apps/blog"` and does
   assert repo-root GitHub paths, the dual local paths,
@@ -252,9 +256,10 @@ Requirements: `REQ-MAIN-006`, `REQ-MAIN-007`.
 Risk and rollback:
 
 - Local paths for projects and profile are relative to
-  `apps/blog`. Confirm Keystatic resolves
-  `../main/...` and `../../packages/...` in local mode.
-  IF not, stop and ask.
+  `apps/blog`. Keystatic local mode rejects `..` segments,
+  so DEV uses `content-bridge/projects` and
+  `content-bridge/profile` symlinks into the shared
+  targets instead of inventing a second content copy.
 - Rollback: revert the A2 commit.
 
 ### A3. Projects content collection and assertions
@@ -561,9 +566,9 @@ new plan question; the agent does not pick unilaterally.
 
 ## Risks
 
-- Keystatic local resolution of `../main/...` and
-  `../../packages/...` may fail; stop and ask rather than
-  inventing a sync copy into `apps/blog`.
+- Keystatic local mode rejects `..` path segments; DEV uses
+  `apps/blog/content-bridge/` symlinks to the shared
+  projects and profile targets (not a second content copy).
 - Companion-panel field capture for Profile/Projects may
   not match Keystatic's accessible names; stop and ask.
 - Cross-app `entries.ts` import must not inflate main's

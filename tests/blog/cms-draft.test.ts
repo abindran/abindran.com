@@ -97,9 +97,13 @@ describe("drafts", () => {
     expect(source).toContain("await addSameAs(url)");
     expect(source).toContain("await clearSameAs()");
     expect(source).toContain("syncSameAsSchedule()");
+    expect(source).toContain("await addLink(link)");
+    expect(source).toContain("await clearLinks()");
+    expect(source).toContain("syncLinksSchedule()");
     expect(source).toContain('["Name", "Name*"]');
+    expect(source).toContain('["Title", "Title*"]');
     expect(source).toContain("isBrowserDraftNewer(");
-    expect(source).toContain('setLabeledValue(current, ["Title"]');
+    expect(source).toContain('setLabeledValue(current, ["Title", "Title*"]');
     expect(source).toContain('["Slug", "Slug*"]');
     expect(source).toContain('["Description", "Description*"]');
     expect(source).toContain("await setTags(record.tags");

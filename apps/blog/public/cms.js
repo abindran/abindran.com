@@ -175,6 +175,7 @@
   }
 
   let lastSameAs = "";
+  let lastLinks = "";
 
   function syncSameAsSchedule() {
     if (pauseDrafts || restoring) return;
@@ -182,6 +183,15 @@
     const sameAs = JSON.stringify(sameAsFromForm());
     if (sameAs === lastSameAs) return;
     lastSameAs = sameAs;
+    schedule();
+  }
+
+  function syncLinksSchedule() {
+    if (pauseDrafts || restoring) return;
+    if (collectionFor() !== "projects") return;
+    const links = JSON.stringify(linksFromForm());
+    if (links === lastLinks) return;
+    lastLinks = links;
     schedule();
   }
 
@@ -285,25 +295,28 @@
     return "posts";
   }
 
-  function labeledControls(name) {
-    const found = [];
-    for (const label of document.querySelectorAll("label")) {
-      if ((label.textContent || "").trim() !== name) continue;
-      const control =
-        label.control || label.querySelector("input, textarea, select");
-      if (control) found.push(control);
-    }
-    return found;
+  function groupLabelText(group) {
+    const labelId = group.getAttribute("aria-labelledby");
+    const label = labelId ? document.getElementById(labelId) : null;
+    return (label?.textContent || "").trim();
   }
 
   function sameAsGroup() {
     for (const group of document.querySelectorAll('[role="group"]')) {
-      const labelId = group.getAttribute("aria-labelledby");
-      const label = labelId ? document.getElementById(labelId) : null;
-      if ((label?.textContent || "").trim() === "sameAs") return group;
+      if (groupLabelText(group) === "sameAs") return group;
     }
     return null;
   }
+
+  function linksGroup() {
+    for (const group of document.querySelectorAll('[role="group"]')) {
+      const text = groupLabelText(group);
+      if (text === "Links" || text === "Links*") return group;
+    }
+    return null;
+  }
+
+  const LINK_SEP = " · ";
 
   function sameAsRows() {
     const group = sameAsGroup();
@@ -320,18 +333,27 @@
       .filter(Boolean);
   }
 
+  function linkRows() {
+    const group = linksGroup();
+    if (!group) return [];
+    return [...group.querySelectorAll('[role="row"]')].filter((row) => {
+      const name = (row.getAttribute("aria-label") || "").trim();
+      return name !== "" && row.querySelector("button") !== null;
+    });
+  }
+
   function linksFromForm() {
-    const labels = labeledControls("Label");
-    const hrefs = labeledControls("Href");
-    const count = Math.min(labels.length, hrefs.length);
-    const links = [];
-    for (let index = 0; index < count; index += 1) {
-      const label = String(labels[index].value || "").trim();
-      const href = String(hrefs[index].value || "").trim();
-      if (label === "" && href === "") continue;
-      links.push({ label, href });
-    }
-    return links;
+    return linkRows()
+      .map((row) => {
+        const name = (row.getAttribute("aria-label") || "").trim();
+        const index = name.indexOf(LINK_SEP);
+        if (index === -1) return { label: name, href: "" };
+        return {
+          label: name.slice(0, index),
+          href: name.slice(index + LINK_SEP.length),
+        };
+      })
+      .filter((link) => link.label !== "" || link.href !== "");
   }
 
   function orderFromForm(current) {
@@ -639,7 +661,7 @@
       slug: profile ? "profile" : labeledValue(current, ["Slug", "Slug*"]),
       title: profile
         ? labeledValue(current, ["Name", "Name*"])
-        : labeledValue(current, ["Title"]),
+        : labeledValue(current, ["Title", "Title*"]),
       description: profile
         ? labeledValue(current, ["Bio"])
         : labeledValue(current, ["Description", "Description*"]),
@@ -886,6 +908,7 @@
       }
       lastTags = record.tags || "";
       lastSameAs = record.sameAs || "[]";
+      lastLinks = record.links || "[]";
       void persist(record);
     }, 300);
     schedulePreviews();
@@ -905,7 +928,7 @@
     }
     if (collection === "projects") {
       return (
-        labeledValue(current, ["Title"]) === (record.title || "") &&
+        labeledValue(current, ["Title", "Title*"]) === (record.title || "") &&
         labeledValue(current, ["Slug", "Slug*"]) === (record.slug || "") &&
         labeledValue(current, ["Description", "Description*"]) ===
           (record.description || "") &&
@@ -916,7 +939,7 @@
       );
     }
     return (
-      labeledValue(current, ["Title"]) === (record.title || "") &&
+      labeledValue(current, ["Title", "Title*"]) === (record.title || "") &&
       labeledValue(current, ["Slug", "Slug*"]) === (record.slug || "") &&
       labeledValue(current, ["Description", "Description*"]) ===
         (record.description || "") &&
@@ -927,25 +950,13 @@
 
   function arrayAddButton(groupName) {
     for (const group of document.querySelectorAll('[role="group"]')) {
-      const labelId = group.getAttribute("aria-labelledby");
-      const label = labelId ? document.getElementById(labelId) : null;
-      if ((label?.textContent || "").trim() !== groupName) continue;
+      const text = groupLabelText(group);
+      if (text !== groupName && text !== `${groupName}*`) continue;
       for (const button of group.querySelectorAll("button")) {
         if ((button.textContent || "").trim() === "Add") return button;
       }
     }
     return null;
-  }
-
-  async function ensureArrayLength(groupName, count, measure) {
-    while (measure() < count) {
-      const add = arrayAddButton(groupName);
-      if (!add) return;
-      const before = measure();
-      add.click();
-      const grew = await waitFor(() => measure() > before, 2000);
-      if (!grew) return;
-    }
   }
 
   async function clearSameAs() {
@@ -1014,6 +1025,83 @@
     }
   }
 
+  async function clearLinks() {
+    for (;;) {
+      const rows = linkRows();
+      if (rows.length === 0) return;
+      const button = rows[0].querySelector("button");
+      if (!button) return;
+      const before = rows.length;
+      button.click();
+      const removed = await waitFor(() => linkRows().length < before);
+      if (!removed) return;
+    }
+  }
+
+  async function addLink(link) {
+    const label = String(link.label || "").trim();
+    const href = String(link.href || "").trim();
+    if (label === "" && href === "") return;
+    const ready = await waitFor(() => arrayAddButton("Links") !== null);
+    if (!ready) return;
+    const add = arrayAddButton("Links");
+    if (!add) return;
+    const before = linksFromForm().length;
+    add.click();
+    const opened = await waitFor(() => {
+      const dialog = document.querySelector('[role="dialog"]');
+      return (
+        dialog !== null && dialog.querySelector("input, textarea") !== null
+      );
+    });
+    if (!opened) return;
+    const dialog = document.querySelector('[role="dialog"]');
+    if (!dialog) return;
+    const labelControl =
+      [...dialog.querySelectorAll("label")]
+        .map((node) => ({
+          name: (node.textContent || "").trim(),
+          control:
+            node.control || node.querySelector("input, textarea, select"),
+        }))
+        .find(
+          (entry) =>
+            (entry.name === "Label" || entry.name === "Label*") &&
+            entry.control,
+        )?.control ?? null;
+    const hrefControl =
+      [...dialog.querySelectorAll("label")]
+        .map((node) => ({
+          name: (node.textContent || "").trim(),
+          control:
+            node.control || node.querySelector("input, textarea, select"),
+        }))
+        .find((entry) => entry.name === "Href" && entry.control)?.control ??
+      null;
+    if (labelControl) setControlValue(labelControl, label);
+    if (hrefControl) setControlValue(hrefControl, href);
+    const submit = [...dialog.querySelectorAll("button")].find(
+      (button) =>
+        (button.textContent || "").trim() === "Add" &&
+        (button.getAttribute("type") === "submit" ||
+          button.getAttribute("form") !== null),
+    );
+    if (!submit) return;
+    submit.click();
+    const mark = `${label}${LINK_SEP}${href}`;
+    await waitFor(
+      () =>
+        linksFromForm().some(
+          (entry) =>
+            entry.label === label &&
+            entry.href === href &&
+            `${entry.label}${LINK_SEP}${entry.href}` === mark,
+        ) &&
+        linksFromForm().length > before &&
+        document.querySelector('[role="dialog"]') === null,
+    );
+  }
+
   async function setLinks(linksJson) {
     let links = [];
     try {
@@ -1022,16 +1110,16 @@
       links = [];
     }
     if (!Array.isArray(links)) links = [];
-    await ensureArrayLength("Links", links.length, () =>
-      Math.min(labeledControls("Label").length, labeledControls("Href").length),
-    );
-    const labels = labeledControls("Label");
-    const hrefs = labeledControls("Href");
-    for (let index = 0; index < links.length; index += 1) {
-      const link = links[index] || { label: "", href: "" };
-      if (labels[index])
-        setControlValue(labels[index], String(link.label || ""));
-      if (hrefs[index]) setControlValue(hrefs[index], String(link.href || ""));
+    const wanted = links
+      .map((entry) => ({
+        label: String(entry?.label || "").trim(),
+        href: String(entry?.href || "").trim(),
+      }))
+      .filter((entry) => entry.label !== "" || entry.href !== "");
+    if (JSON.stringify(linksFromForm()) === JSON.stringify(wanted)) return;
+    await clearLinks();
+    for (const link of wanted) {
+      await addLink(link);
     }
   }
 
@@ -1045,11 +1133,11 @@
     if (collection === "profile") {
       if (!current.Name && !current["Name*"]) return;
     } else if (collection === "projects") {
-      if (!current.Title) return;
+      if (!current.Title && !current["Title*"]) return;
     } else {
       const node = editor();
       if (!node) return;
-      if (!current.Title) return;
+      if (!current.Title && !current["Title*"]) return;
     }
     const record = await stored();
     if (!record) {
@@ -1079,7 +1167,8 @@
     if (
       collection !== "profile" &&
       (record.title || "") !== "" &&
-      !current.Title
+      !current.Title &&
+      !current["Title*"]
     ) {
       return;
     }
@@ -1110,6 +1199,7 @@
       }
       lastTags = record.tags || "";
       lastSameAs = record.sameAs || "[]";
+      lastLinks = record.links || "[]";
       restorePass = id;
       return;
     }
@@ -1127,7 +1217,7 @@
         setLabeledValue(current, ["Email"], record.email || "");
         await setSameAs(record.sameAs || "[]");
       } else if (collection === "projects") {
-        setLabeledValue(current, ["Title"], record.title || "");
+        setLabeledValue(current, ["Title", "Title*"], record.title || "");
         setLabeledValue(current, ["Slug", "Slug*"], record.slug || "");
         setLabeledValue(
           current,
@@ -1140,7 +1230,7 @@
           setLabeledValue(current, ["Order"], String(record.order));
         }
       } else {
-        setLabeledValue(current, ["Title"], record.title || "");
+        setLabeledValue(current, ["Title", "Title*"], record.title || "");
         setLabeledValue(current, ["Slug", "Slug*"], record.slug || "");
         setLabeledValue(
           current,
@@ -1154,6 +1244,7 @@
       applied = mark;
       lastTags = record.tags || "";
       lastSameAs = record.sameAs || "[]";
+      lastLinks = record.links || "[]";
       restorePass = id;
       status.textContent = "Restored unsaved draft.";
     } finally {
@@ -1226,6 +1317,7 @@
     applied = "";
     lastTags = "";
     lastSameAs = "";
+    lastLinks = "";
     restorePass = draftId();
     setBodyText("");
     for (const control of Object.values(fields())) {
@@ -1316,6 +1408,7 @@
       schedulePreviews();
       syncTagsSchedule();
       syncSameAsSchedule();
+      syncLinksSchedule();
       void restore();
     }, 50);
   }).observe(document.documentElement, { childList: true, subtree: true });

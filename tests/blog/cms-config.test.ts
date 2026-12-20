@@ -17,10 +17,12 @@ describe("cms config", () => {
     expect(source).toContain('label: "Role or focus"');
     expect(source).toContain("src/content/posts/*");
     expect(source).toContain("apps/blog/src/content/posts/*");
-    expect(source).toContain("../main/src/content/projects/*");
+    expect(source).toContain("content-bridge/projects/*");
     expect(source).toContain("apps/main/src/content/projects/*");
-    expect(source).toContain("../../packages/profile/profile");
+    expect(source).toContain("content-bridge/profile/profile");
     expect(source).toContain("packages/profile/profile");
+    expect(source).not.toContain("../main/src/content/projects/*");
+    expect(source).not.toContain("../../packages/profile/profile");
     expect(source).toContain("fields.mdx");
     expect(source).toContain('label: "Alt text"');
     expect(source).toContain("Add a description of the image.");

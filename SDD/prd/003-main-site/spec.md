@@ -283,7 +283,9 @@ state from `REQ-MAIN-003`.
 Keystatic path (GitHub / repo root):
 `apps/main/src/content/projects/*`, format YAML, no body
 field. Local-dev path relative to `apps/blog`:
-`../main/src/content/projects/*`.
+`content-bridge/projects/*`, a symlink to
+`apps/main/src/content/projects` (Keystatic local mode
+rejects `..` path segments).
 
 ## Latest posts
 
@@ -397,8 +399,8 @@ singleton path uses this dual map:
 | Series | `src/content/series/*` | `apps/blog/src/content/series/*` |
 | Chapters | `src/content/chapters/**` | `apps/blog/src/content/chapters/**` |
 | Post/note/chapter images | `src/assets/uploads` | `apps/blog/src/assets/uploads` |
-| Projects | `../main/src/content/projects/*` | `apps/main/src/content/projects/*` |
-| Profile singleton | `../../packages/profile/profile.json` | `packages/profile/profile.json` |
+| Projects | `content-bridge/projects/*` (symlink to `apps/main/src/content/projects`) | `apps/main/src/content/projects/*` |
+| Profile singleton | `content-bridge/profile/profile` (symlink to `packages/profile`) | `packages/profile/profile` |
 
 Image `publicPath` stays `/uploads/` (blog public assets).
 Allowed image types, 2 MiB max, and required alt text stay

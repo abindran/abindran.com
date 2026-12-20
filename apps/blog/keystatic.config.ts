@@ -24,10 +24,10 @@ const path = {
     ? "src/assets/uploads"
     : "apps/blog/src/assets/uploads",
   projects: import.meta.env.DEV
-    ? "../main/src/content/projects/*"
+    ? "content-bridge/projects/*"
     : "apps/main/src/content/projects/*",
   profile: import.meta.env.DEV
-    ? "../../packages/profile/profile"
+    ? "content-bridge/profile/profile"
     : "packages/profile/profile",
 } as const;
 
@@ -133,7 +133,8 @@ export default config({
           {
             label: "Links",
             validation: { length: { min: 1, max: 4 } },
-            itemLabel: (props) => String(props.fields.label.value),
+            itemLabel: (props) =>
+              `${String(props.fields.label.value)} · ${String(props.fields.href.value)}`,
           },
         ),
         order: fields.integer({ label: "Order", validation: { min: 1 } }),
