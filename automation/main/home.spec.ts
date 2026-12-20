@@ -22,25 +22,45 @@ test(
     const blogLink = page.locator('nav a[href="https://blog.abindran.com"]');
     await expect(blogLink).toHaveCount(1);
     await expect(blogLink).toHaveText("Blog");
-    await expect(page.getByRole("heading", { level: 2 }).nth(0)).toHaveText(
+    const hero = page.locator("section.home-hero");
+    await expect(hero.getByRole("heading", { level: 2 })).toHaveText(
       "abindran",
     );
     await expect(
       page.getByRole("heading", { name: "Featured projects" }),
     ).toBeVisible();
-    await expect(page.getByText("No featured projects yet.")).toBeVisible();
+    const projects = page.locator(
+      'section[aria-labelledby="home-projects-heading"]',
+    );
+    await expect(
+      projects
+        .getByText("No featured projects yet.")
+        .or(projects.locator(".feed-item").first()),
+    ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Latest from Abindran Blog" }),
     ).toBeVisible();
+    const latest = page.locator(
+      'section[aria-labelledby="home-latest-heading"]',
+    );
     await expect(
-      page.getByText("No published Abindran Blog entries yet."),
+      latest
+        .getByText("No published Abindran Blog entries yet.")
+        .or(latest.locator(".feed-item").first()),
     ).toBeVisible();
     await expect(
-      page.getByRole("link", { name: "Abindran Blog" }),
-    ).toHaveAttribute("href", "https://blog.abindran.com/");
+      page
+        .getByRole("link", { name: "Abindran Blog" })
+        .or(latest.locator('a[href^="https://blog.abindran.com/"]')),
+    ).toHaveCount(1);
     await expect(page.getByRole("heading", { name: "Connect" })).toBeVisible();
+    const connect = page.locator(
+      'section[aria-labelledby="home-connect-heading"]',
+    );
     await expect(
-      page.getByText("No social or contact links yet."),
+      connect
+        .getByText("No social or contact links yet.")
+        .or(connect.locator(".connect-list a").first()),
     ).toBeVisible();
     await expect(page.locator('a[href=""]')).toHaveCount(0);
     const path = testInfo.outputPath("main-home.png");

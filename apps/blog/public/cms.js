@@ -895,7 +895,30 @@
     );
   }
 
-  function setSameAs(urlsJson) {
+  function arrayAddButton(groupName) {
+    for (const group of document.querySelectorAll('[role="group"]')) {
+      const labelId = group.getAttribute("aria-labelledby");
+      const label = labelId ? document.getElementById(labelId) : null;
+      if ((label?.textContent || "").trim() !== groupName) continue;
+      for (const button of group.querySelectorAll("button")) {
+        if ((button.textContent || "").trim() === "Add") return button;
+      }
+    }
+    return null;
+  }
+
+  async function ensureArrayLength(groupName, count, measure) {
+    while (measure() < count) {
+      const add = arrayAddButton(groupName);
+      if (!add) return;
+      const before = measure();
+      add.click();
+      const grew = await waitFor(() => measure() > before, 2000);
+      if (!grew) return;
+    }
+  }
+
+  async function setSameAs(urlsJson) {
     let urls = [];
     try {
       urls = JSON.parse(urlsJson || "[]");
@@ -903,13 +926,19 @@
       urls = [];
     }
     if (!Array.isArray(urls)) urls = [];
+    await ensureArrayLength(
+      "sameAs",
+      urls.length,
+      () => labeledControls("URL").length,
+    );
     const controls = labeledControls("URL");
-    for (let index = 0; index < controls.length; index += 1) {
+    for (let index = 0; index < urls.length; index += 1) {
+      if (!controls[index]) break;
       setControlValue(controls[index], String(urls[index] || ""));
     }
   }
 
-  function setLinks(linksJson) {
+  async function setLinks(linksJson) {
     let links = [];
     try {
       links = JSON.parse(linksJson || "[]");
@@ -917,13 +946,16 @@
       links = [];
     }
     if (!Array.isArray(links)) links = [];
+    await ensureArrayLength("Links", links.length, () =>
+      Math.min(labeledControls("Label").length, labeledControls("Href").length),
+    );
     const labels = labeledControls("Label");
     const hrefs = labeledControls("Href");
-    const count = Math.min(labels.length, hrefs.length);
-    for (let index = 0; index < count; index += 1) {
+    for (let index = 0; index < links.length; index += 1) {
       const link = links[index] || { label: "", href: "" };
-      setControlValue(labels[index], String(link.label || ""));
-      setControlValue(hrefs[index], String(link.href || ""));
+      if (labels[index])
+        setControlValue(labels[index], String(link.label || ""));
+      if (hrefs[index]) setControlValue(hrefs[index], String(link.href || ""));
     }
   }
 
@@ -1016,7 +1048,7 @@
         setLabeledValue(current, ["Bio"], record.description || "");
         setLabeledValue(current, ["Role or focus"], record.role || "");
         setLabeledValue(current, ["Email"], record.email || "");
-        setSameAs(record.sameAs || "[]");
+        await setSameAs(record.sameAs || "[]");
       } else if (collection === "projects") {
         setLabeledValue(current, ["Title"], record.title || "");
         setLabeledValue(current, ["Slug", "Slug*"], record.slug || "");
@@ -1026,7 +1058,7 @@
           record.description || "",
         );
         await setTags(record.tags || "");
-        setLinks(record.links || "[]");
+        await setLinks(record.links || "[]");
         if (record.order !== null && record.order !== undefined) {
           setLabeledValue(current, ["Order"], String(record.order));
         }

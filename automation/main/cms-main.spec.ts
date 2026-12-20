@@ -16,10 +16,19 @@ test(
   async ({ page }, testInfo) => {
     await withKeystaticLock(async () => {
       const slug = `main-site-${testInfo.project.name}`;
+      cleanup(slug);
       await page.goto(`${cms}singleton/profile/`);
       await expect(page.locator("[data-cms-tools]")).toHaveCount(1);
       await page.getByLabel("Role or focus").fill("Systems engineer");
       await page.getByLabel("Email").fill("hello@abindran.com");
+      const sameAs = page.getByRole("group", { name: "sameAs" });
+      if ((await sameAs.getByLabel("URL").count()) === 0) {
+        await sameAs.getByRole("button", { name: "Add", exact: true }).click();
+      }
+      await sameAs
+        .getByLabel("URL")
+        .first()
+        .fill("https://github.com/abindran");
       await page.waitForTimeout(500);
       await page.reload();
       await expect(page.getByRole("status")).toHaveText(
@@ -27,6 +36,9 @@ test(
       );
       await expect(page.getByLabel("Role or focus")).toHaveValue(
         "Systems engineer",
+      );
+      await expect(sameAs.getByLabel("URL").first()).toHaveValue(
+        "https://github.com/abindran",
       );
       await page.getByRole("button", { name: "Discard draft" }).click();
       const size = await page.evaluate(() => ({
@@ -37,7 +49,7 @@ test(
 
       await page.goto(`${cms}collection/projects/create/`);
       await expect(page.locator("[data-cms-tools]")).toHaveCount(1);
-      await page.getByLabel("Title").fill(`Project ${slug}`);
+      await page.getByLabel("Title").fill(slug);
       await page.getByLabel("Description").fill(`Description for ${slug}`);
       await page.getByLabel("Order").fill("99");
       const links = page.getByRole("group", { name: "Links" });
@@ -54,7 +66,7 @@ test(
       await expect(page.getByRole("status")).toHaveText(
         "Restored unsaved draft.",
       );
-      await expect(page.getByLabel("Title")).toHaveValue(`Project ${slug}`);
+      await expect(page.getByLabel("Title")).toHaveValue(slug);
       const dialogsBefore = await page.locator('[role="dialog"]').count();
       await page.getByRole("button", { name: "Publish" }).first().click();
       await expect
