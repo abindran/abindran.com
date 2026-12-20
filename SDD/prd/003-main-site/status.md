@@ -10,13 +10,42 @@ File: `SDD/prd/003-main-site/status.md`.
 
 ## Phase
 
-Current phase: PRD
+Current phase: Spec
+
+The [PRD](prd.md) is `Approved`. The [spec](spec.md) is
+`Ready` for Gate 4 owner approval. The draft lives under
+`SDD/prd/003-main-site/` until Gate 12 Deliver (same as
+`002-blog-v1`), so `pnpm traceability` does not treat
+`REQ-MAIN-*` as active before Implement. Follow
+[Review](#review).
 
 ## Approvals
 
 | Date | Gate | Owner's words |
 | --- | --- | --- |
-| | | |
+| 2026-12-20 | Gate 2 | "Approved" |
+
+The Gate 2 approval accepted all six recommended
+open-question defaults in the PRD:
+
+1. Widen Keystatic GitHub storage to the repo root so
+   Keystatic edits `packages/profile/profile.json` and
+   `apps/main` directly while keeping `@abindran/profile`
+   as the single source of truth; preserve CMS SRI,
+   fingerprinting, and trailing-slash security.
+2. Store featured projects as a Keystatic collection under
+   `apps/main/src/content/projects/` (or equivalent under
+   `apps/main`).
+3. Latest posts count = 3 across Posts, Notes, and Series
+   using `002-blog-v1` ordering.
+4. Add optional `email` field beside `sameAs` in
+   `@abindran/profile`, rendered as `mailto:` on
+   `abindran.com` and omitted from JSON-LD `sameAs`.
+5. Keep the existing manual release-tag deploy workflow
+   (CMS publish commits to `main`; the next release deploys
+   both apps).
+6. Keep `REQ-MAIN-012` persisted dark/light toggle on
+   `abindran.com` matching Abindran Blog.
 
 ## Review
 
@@ -28,13 +57,16 @@ first pass (0 Blockers, 3 Should-Fix, 4 Nits). The Should-Fix
 findings were fixed. A second independent fresh-context
 review of the revised PRD found 0 Blockers, 0 Should-Fix,
 and 0 Nits. Verdict: Pass. The author did not review this
-PRD. Follow
+PRD. The owner approved the PRD at Gate 2 on 2026-12-20
+with "Approved". Follow
 [review](../../_shared/skills/review/SKILL.md).
 
 - PRD. Gate 2 fresh-context review (first pass). Verdict:
   Changes needed. 0 Blockers, 3 Should-Fix, 4 Nits.
 - PRD. Gate 2 fresh-context review (recheck after fixes).
   Verdict: Pass. 0 Blockers, 0 Should-Fix, 0 Nits.
+- PRD. Gate 2 owner approval on 2026-12-20. Owner's words:
+  "Approved".
 
 ### Findings, Gate 2 PRD review
 
@@ -51,6 +83,42 @@ fixes.
 | 6 | Nit | `REQ-MAIN-011` hard-coded `720px` / `44px` | Fixed. Uses `content` and `touch` token names |
 | 7 | Nit | Status Validation marked the pending review `not applicable` | Fixed in this status file |
 
+### Spec
+
+Verdict: Pass. The Gate 4 fresh-context spec review of
+`SDD/prd/003-main-site/spec.md` found Changes needed on the
+first pass (0 Blockers, 4 Should-Fix, 4 Nits). The
+Should-Fix findings and the Nits were fixed. A second
+independent fresh-context re-review found 0 Blockers, 0
+Should-Fix, and 1 Nit (fixed: Decision header count). The
+author did not review this spec. Follow
+[review](../../_shared/skills/review/SKILL.md).
+
+- Spec. Gate 4 fresh-context review (first pass). Verdict:
+  Changes needed. 0 Blockers, 4 Should-Fix, 4 Nits.
+- Spec. Gate 4 fresh-context re-review after fixes. Verdict:
+  Pass. 0 Blockers, 0 Should-Fix, 1 Nit (fixed).
+
+### Findings, Gate 4 spec review
+
+Recorded against the first-pass draft before the review
+fixes. Line numbers referred to the draft under
+`SDD/specs/003-main-site/` before the draft was moved to
+`SDD/prd/003-main-site/` so `pnpm traceability` stays green
+until Implement.
+
+| # | Severity | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | Should-Fix | Decision #3 said “Exactly three” while PRD/`slice(0, 3)`/`REQ-MAIN-004` empty state are at most three | Fixed. Decision #3 and `REQ-MAIN-004` say at most three |
+| 2 | Should-Fix | Spec frontmatter/`status` stayed `Draft` while Gate 4 review was requested | Fixed. Spec and feature status are `Ready` |
+| 3 | Should-Fix | Profile/projects draft persistence lacked a concrete record shape | Fixed. `MainDraftRecord` schema with serialization fields |
+| 4 | Should-Fix | Companion mount was not required on Profile and Projects Keystatic routes | Fixed. Normative mount paths and collection ids |
+| 5 | Nit | RSS autodiscovery sample used post-`004` title while text allowed interim hostname | Fixed. Sample shows shipped `blog.abindran.com` title |
+| 6 | Nit | PRD names Tailwind theme keys; Spec forbids Tailwind without a Decisions reconciliation | Fixed. Decision 7: no Tailwind; CSS custom properties only |
+| 7 | Nit | Profile schema did not state `bio` is the only intro field | Fixed |
+| 8 | Nit | Forbidding JSON-LD `email` and optional series chapter-count were underspecified | Fixed. Decision 4 covers JSON-LD `email`; series cards omit chapter count |
+| 9 | Nit | Decisions intro said “six defaults” while listing seven decisions | Fixed. Intro names six Gate 2 defaults plus one Spec decision |
+
 ## Validation
 
 Each check is one of `local`, `CI`, `unavailable`, or
@@ -59,10 +127,11 @@ Each check is one of `local`, `CI`, `unavailable`, or
 | Check | Record |
 | --- | --- |
 | `pnpm traceability` | local |
-| `pnpm design:lint` | local |
-| `pnpm design:drift` | local |
-| `pnpm tokens:check` | local |
 | `pnpm format:check` | local |
+| `pnpm design:lint` | local |
+| `pnpm tokens:check` | local |
+| `pnpm design:drift` | local |
 | `pnpm lint` | local |
 | Fresh-context Gate 2 PRD review | local |
-| GitHub Actions | CI |
+| Fresh-context Gate 4 spec review | local |
+| GitHub Actions | unavailable |
