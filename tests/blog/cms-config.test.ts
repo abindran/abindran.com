@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { readRepoFile } from "../helpers.ts";
 
 describe("cms config", () => {
-  test("[REQ-CMS-001] Keystatic storage is local in dev and GitHub otherwise", () => {
+  test("[REQ-CMS-001] [REQ-MAIN-006] [REQ-MAIN-007] Keystatic storage is local in dev and GitHub otherwise", () => {
     const source = readRepoFile("apps/blog/keystatic.config.ts");
     expect(source).toContain('kind: "local"');
     expect(source).toContain('kind: "github"');

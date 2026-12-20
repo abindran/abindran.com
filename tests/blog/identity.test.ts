@@ -3,7 +3,7 @@ import { personNode } from "../../packages/profile/src/index.ts";
 import { homeGraph } from "../../apps/blog/src/lib/seo.ts";
 
 describe("identity", () => {
-  test("[REQ-BLOG-004] both homepages share one Person node", () => {
+  test("[REQ-BLOG-004] [REQ-MAIN-009] both homepages share one Person node", () => {
     const profile = { name: "abindran", bio: "", sameAs: [] as string[] };
     const main = homeGraph(profile, "https://abindran.com", "abindran.com");
     const blog = homeGraph(

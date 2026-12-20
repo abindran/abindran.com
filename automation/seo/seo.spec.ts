@@ -7,7 +7,7 @@ import { crawlSite } from "./crawl.ts";
 
 test(
   "both built sites pass every SEO rule",
-  { tag: ["@REQ-HAR-010", "@REQ-SEO-003"] },
+  { tag: ["@REQ-HAR-010", "@REQ-SEO-003", "@REQ-MAIN-008", "@REQ-MAIN-010"] },
   async ({ page, request }) => {
     const sites = [SITES.main, SITES.blog];
     const reports: SiteReport[] = [];

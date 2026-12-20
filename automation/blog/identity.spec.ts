@@ -3,7 +3,7 @@ import { siteUrl } from "../fixtures.ts";
 
 test(
   "both homepages share Person and link the blog RSS feed",
-  { tag: ["@REQ-BLOG-004", "@REQ-BRAND-001"] },
+  { tag: ["@REQ-BLOG-004", "@REQ-BRAND-001", "@REQ-MAIN-009"] },
   async ({ page }) => {
     for (const [url, origin] of [
       [`${siteUrl("main")}/`, "https://abindran.com"],

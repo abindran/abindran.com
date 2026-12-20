@@ -1,0 +1,67 @@
+import { expect, test } from "@playwright/test";
+import { rmSync } from "node:fs";
+import { join } from "node:path";
+import { withKeystaticLock } from "../blog/keystatic-lock.ts";
+
+const cms = "http://127.0.0.1:4814/keystatic/";
+const projects = join("apps/main/src/content/projects");
+
+function cleanup(slug: string): void {
+  rmSync(join(projects, `${slug}.yaml`), { force: true });
+}
+
+test(
+  "Profile and Projects editors restore drafts and publish once",
+  { tag: "@REQ-MAIN-006" },
+  async ({ page }, testInfo) => {
+    await withKeystaticLock(async () => {
+      const slug = `main-site-${testInfo.project.name}`;
+      await page.goto(`${cms}singleton/profile/`);
+      await expect(page.locator("[data-cms-tools]")).toHaveCount(1);
+      await page.getByLabel("Role or focus").fill("Systems engineer");
+      await page.getByLabel("Email").fill("hello@abindran.com");
+      await page.waitForTimeout(500);
+      await page.reload();
+      await expect(page.getByRole("status")).toHaveText(
+        "Restored unsaved draft.",
+      );
+      await expect(page.getByLabel("Role or focus")).toHaveValue(
+        "Systems engineer",
+      );
+      await page.getByRole("button", { name: "Discard draft" }).click();
+      const size = await page.evaluate(() => ({
+        scroll: document.documentElement.scrollWidth,
+        client: document.documentElement.clientWidth,
+      }));
+      expect(size.scroll).toBeLessThanOrEqual(size.client);
+
+      await page.goto(`${cms}collection/projects/create/`);
+      await expect(page.locator("[data-cms-tools]")).toHaveCount(1);
+      await page.getByLabel("Title").fill(`Project ${slug}`);
+      await page.getByLabel("Description").fill(`Description for ${slug}`);
+      await page.getByLabel("Order").fill("99");
+      const links = page.getByRole("group", { name: "Links" });
+      if ((await links.getByLabel("Label").count()) === 0) {
+        await links.getByRole("button", { name: "Add", exact: true }).click();
+      }
+      await links.getByLabel("Label").first().fill("Repo");
+      await links
+        .getByLabel("Href")
+        .first()
+        .fill("https://github.com/abindran/demo");
+      await page.waitForTimeout(500);
+      await page.reload();
+      await expect(page.getByRole("status")).toHaveText(
+        "Restored unsaved draft.",
+      );
+      await expect(page.getByLabel("Title")).toHaveValue(`Project ${slug}`);
+      const dialogsBefore = await page.locator('[role="dialog"]').count();
+      await page.getByRole("button", { name: "Publish" }).first().click();
+      await expect
+        .poll(async () => page.getByRole("status").textContent())
+        .toMatch(/Saved locally\.|Committed\./);
+      expect(await page.locator('[role="dialog"]').count()).toBe(dialogsBefore);
+      cleanup(slug);
+    });
+  },
+);
