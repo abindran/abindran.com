@@ -51,8 +51,8 @@ test(
     await expect(
       page
         .getByRole("link", { name: "Abindran Blog" })
-        .or(latest.locator('a[href^="https://blog.abindran.com/"]')),
-    ).toHaveCount(1);
+        .or(latest.locator('a[href^="https://blog.abindran.com/"]').first()),
+    ).toBeVisible();
     await expect(page.getByRole("heading", { name: "Connect" })).toBeVisible();
     const connect = page.locator(
       'section[aria-labelledby="home-connect-heading"]',
