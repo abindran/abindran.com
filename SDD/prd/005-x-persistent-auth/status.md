@@ -147,13 +147,13 @@ Each check is one of `local`, `CI`, `unavailable`, or
 | Gate 6 review (fresh context) | local |
 | Gate 6 owner approval | local |
 | Gate 10 review (fresh context) | local |
-| `pnpm test:coverage` | pending |
-| `pnpm typecheck` | pending |
-| `pnpm lint` | pending |
-| `pnpm format:check` | pending |
-| `pnpm tokens:check` | pending |
-| `pnpm design:lint` | pending |
-| `pnpm design:drift` | pending |
-| `pnpm traceability` | pending |
-| `pnpm build` | pending |
-| `pnpm e2e` | pending |
+| `pnpm test:coverage` | local |
+| `pnpm typecheck` | local |
+| `pnpm lint` | local |
+| `pnpm format:check` | local |
+| `pnpm tokens:check` | local |
+| `pnpm design:lint` | local |
+| `pnpm design:drift` | local |
+| `pnpm traceability` | local |
+| `pnpm build` | local |
+| `pnpm e2e` | local |
