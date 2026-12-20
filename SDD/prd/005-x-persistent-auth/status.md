@@ -10,17 +10,19 @@ File: `SDD/prd/005-x-persistent-auth/status.md`.
 
 ## Phase
 
-Current phase: Review the spec
+Current phase: Review the plan
 
 The [PRD](prd.md) is `Approved`. The [spec](spec.md) is
-`Ready` for Gate 4 owner approval. No Gate 5 Plan or
-implementation in this change. Follow [Review](#review).
+`Approved`. The [plan](plan.md) is `Ready` for Gate 6
+owner approval. No implementation in this change. Follow
+[Review](#review).
 
 ## Approvals
 
 | Date | Gate | Owner's words |
 | --- | --- | --- |
 | 2026-12-20 | Gate 2 | Approved |
+| 2026-12-20 | Gate 4 | Approved |
 
 ## Review
 
@@ -55,6 +57,22 @@ Spec. Follow
 - Spec. Gate 4 fresh-context review (recheck after fixes).
   Verdict: Pass. 0 Blockers, 0 Should-Fix, 0 Nits.
 
+### Plan
+
+Verdict: Pass. The Gate 6 fresh-context Plan review of
+`SDD/prd/005-x-persistent-auth/plan.md` found Changes
+needed on the first pass (0 Blockers, 2 Should-Fix,
+2 Nits). Those findings were fixed. A second independent
+fresh-context re-review found 0 Blockers, 0 Should-Fix,
+and 0 Nits. Verdict: Pass. The author did not review this
+Plan. Follow
+[review](../../_shared/skills/review/SKILL.md).
+
+- Plan. Gate 6 fresh-context review (first pass). Verdict:
+  Changes needed. 0 Blockers, 2 Should-Fix, 2 Nits.
+- Plan. Gate 6 fresh-context review (recheck after fixes).
+  Verdict: Pass. 0 Blockers, 0 Should-Fix, 0 Nits.
+
 ### Findings, Gate 2 PRD review
 
 Recorded against the first-pass draft before the review
@@ -77,6 +95,18 @@ review fixes. Line numbers refer to that draft.
 | 2 | Nit | Known-vector plan required an exact `oauth_signature` without tabulating inputs or expected Base64 | Fixed. Spec embeds normative fixture inputs, base string, signing key, signature `j2Lbtv7Zrl5OHm0QCLUqFREqouI=`, and full `Authorization` header |
 | 3 | Nit | Nonce prose said "unreserved set" then listed only `A-Z` `a-z` `0-9`, omitting RFC 5849 `-._~` | Fixed. Alphabet locked to alphanumeric only; "unreserved" label removed |
 
+### Findings, Gate 6 plan review
+
+Recorded against the first-pass Plan draft before the
+review fixes. Line numbers refer to that draft.
+
+| # | Severity | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | Should-Fix | I2 told `publishX` to take timestamp from `input.now`, but `publishX` did not receive `input`; Files omitted updating `handleDistribute`'s call and the inject-nonce/timestamp seam required for T1 | Fixed. `DistributeInput` gains optional `oauthNonce` / `oauthTimestamp`; `publishX` takes `now` + overrides; `handleDistribute` X call site passes them through |
+| 2 | Should-Fix | T1 outbound known-vector case did not lock Spec companion text `Hello from Abindran Blog.` | Fixed. T1 calls exported `publishX` with that exact companion and asserts body `{ "text": "Hello from Abindran Blog." }` plus known-vector `Authorization` |
+| 3 | Nit | I2 verify searched whole `distribute.ts` for ``Bearer ${``, which still matches Hashnode | Fixed. Prefix search is file-wide for `AAAAAAAAAAAAAAAAAAAAA`; Bearer check is scoped to `publishX` only |
+| 4 | Nit | Signer export "name may vary" softened the create/export contract | Fixed. Exact exports `buildOAuthAuthorizationHeader` and `oauthNonce` |
+
 ## Validation
 
 Each check is one of `local`, `CI`, `unavailable`, or
@@ -89,6 +119,9 @@ Each check is one of `local`, `CI`, `unavailable`, or
 | Gate 2 owner approval | local |
 | Spec draft complete | local |
 | Gate 4 review (fresh context) | local |
+| Gate 4 owner approval | local |
+| Plan draft complete | local |
+| Gate 6 review (fresh context) | local |
 | `pnpm traceability` | local |
 | `pnpm format:check` | local |
 | `pnpm design:lint` | local |
