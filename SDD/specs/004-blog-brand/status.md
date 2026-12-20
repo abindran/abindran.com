@@ -93,7 +93,6 @@ stays under `SDD/prd/` and is not edited after Deliver.
 | Gate 9 tests | local |
 | Gate 10 review (fresh context) | local |
 | Deliver D1 | local |
-| Gate 10 review (fresh context) | local |
 | `pnpm tokens:check` | local |
 | `pnpm typecheck` | local |
 | `pnpm lint` | local |
