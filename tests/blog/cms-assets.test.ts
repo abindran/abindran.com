@@ -38,7 +38,7 @@ describe("cms companion assets", () => {
     expect(assets.cssIntegrity).toBe(integrityFor(cssPath));
     expect(assets.jsIntegrity).toBe(integrityFor(jsPath));
     expect(readFileSync(cssPath, "utf8")).toBe(
-      readRepoFile("apps/blog/src/styles/cms.css"),
+      `${readRepoFile("packages/design-tokens/generated/tokens.css")}\n${readRepoFile("apps/blog/src/styles/cms.css")}`,
     );
     expect(readFileSync(jsPath, "utf8")).toBe(
       readRepoFile("apps/blog/public/cms.js"),
@@ -69,6 +69,13 @@ describe("cms companion assets", () => {
     const dir = mkdtempSync(join(tmpdir(), "cms-assets-"));
     mkdirSync(join(dir, "apps/blog/src/styles"), { recursive: true });
     mkdirSync(join(dir, "apps/blog/public"), { recursive: true });
+    mkdirSync(join(dir, "packages/design-tokens/generated"), {
+      recursive: true,
+    });
+    writeFileSync(
+      join(dir, "packages/design-tokens/generated/tokens.css"),
+      ":root{}\n",
+    );
     writeFileSync(join(dir, "apps/blog/src/styles/cms.css"), "body{}\n");
     writeFileSync(join(dir, "apps/blog/public/cms.js"), "void 0;\n");
     writeFileSync(join(dir, "apps/blog/public/cms.css"), "stale\n");

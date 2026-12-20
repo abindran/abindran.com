@@ -28,19 +28,19 @@ const path = `/series/${slug}/`;
   description={series.description}
   jsonLd={pageGraph(series, ogImageUrl("https://blog.abindran.com", path))}
 >
-  <article>
-    <p>Series</p>
+  <article class="stack">
+    <p class="badge">Series</p>
     <p>{series.description}</p>
-    <p>
+    <p class="meta-row">
       <time datetime={series.publishedAt}>{series.publishedAt}</time>
       {series.updatedAt !== null && series.updatedAt !== series.publishedAt ? (
         <time datetime={series.updatedAt}>{series.updatedAt}</time>
       ) : null}
     </p>
-    <p>{chapters.length} chapters</p>
-    <ol>
+    <p class="muted">{chapters.length} chapters</p>
+    <ol class="feed">
       {chapters.map((chapter) => (
-        <li>
+        <li class="feed-item">
           <a href={`/series/${slug}/${chapter.slug}/`}>{chapter.title}</a>
         </li>
       ))}

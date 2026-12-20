@@ -1,6 +1,12 @@
 ---
+import "@fontsource/inter/latin-400.css";
+import "@fontsource/inter/latin-600.css";
+import "@fontsource/inter/latin-700.css";
+import "@fontsource/jetbrains-mono/latin-400.css";
+import "@fontsource/jetbrains-mono/latin-500.css";
 import "@abindran/design-tokens/tokens.css";
 import JsonLd from "../components/JsonLd.astro";
+import PageFooter from "../components/PageFooter.astro";
 import PageHeader from "../components/PageHeader.astro";
 import { ogImageUrl } from "../lib/seo.ts";
 import "../styles/content.css";
@@ -63,7 +69,12 @@ const image = ogImageUrl("https://blog.abindran.com", pagePath);
     </script>
   </head>
   <body>
-    <PageHeader title={title} />
-    <slot />
+    <div class="site-shell">
+      <PageHeader title={title} />
+      <main>
+        <slot />
+      </main>
+      <PageFooter />
+    </div>
   </body>
 </html>

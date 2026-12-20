@@ -78,7 +78,7 @@ const path = `/series/${seriesSlug}/${slug}/`;
     part={`Part ${String(entry.order ?? 0)}`}
     seriesTitle={series?.title ?? seriesSlug}
   >
-    <nav>
+    <nav class="site-nav" aria-label="Chapter">
       {previous ? <a href={entryPath(previous)}>Previous</a> : null}
       <a href={`/series/${seriesSlug}/`}>Series</a>
       {next ? <a href={entryPath(next)}>Next</a> : null}

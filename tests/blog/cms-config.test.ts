@@ -24,8 +24,10 @@ describe("cms config", () => {
     expect(cms).toContain('dataset.cmsField = "platform"');
     expect(styles).toContain("[data-cms-tools]");
     expect(styles).toContain('[data-cms-field="platform"]');
-    expect(styles).toContain("font: menu");
-    expect(styles).toContain("padding: revert");
+    expect(styles).toContain("font-family: var(--font-family-sans)");
+    expect(styles).toContain("min-height: var(--spacing-touch)");
+    expect(styles).toContain("background-color: var(--color-surface)");
+    expect(styles).toContain("border-radius: var(--radius-md)");
     expect(manifest).toContain("blog.abindran.com CMS");
     expect(manifest).not.toContain("theme_color");
     expect(manifest).not.toContain("background_color");

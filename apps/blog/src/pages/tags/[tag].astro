@@ -34,10 +34,10 @@ const path = `/tags/${tag}/`;
   description={meta.description}
   jsonLd={pageGraph(null, ogImageUrl("https://blog.abindran.com", path), tag)}
 >
-  <ol>
+  <ol class="feed">
     {matches.map((entry) => (
-      <li>
-        <p>{badge[entry.kind]}</p>
+      <li class="feed-item stack">
+        <p class="badge">{badge[entry.kind]}</p>
         <a href={entryPath(entry)}>{entry.title}</a>
       </li>
     ))}

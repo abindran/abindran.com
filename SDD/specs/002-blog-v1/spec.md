@@ -526,12 +526,17 @@ MDX rendering:
 
 ### Theme
 
-`apps/blog/src/styles/theme.css`:
-
-- `:root { color-scheme: light dark; }`
-- `:root[data-theme="light"] { color-scheme: light; }`
-- `:root[data-theme="dark"] { color-scheme: dark; }`
-- `body { margin: 0; }`
+`apps/blog/src/styles/theme.css` sets `color-scheme`,
+applies owner-supplied generated tokens for light and dark
+surfaces (including system `prefers-color-scheme` when no
+`data-theme` is stored), loads the editorial reading
+measure (`--spacing-content`), sticky header chrome
+(`--z-index-sticky`), touch-sized controls
+(`--spacing-touch`), and `150ms` ease-out micro-transitions
+that honor `prefers-reduced-motion: reduce`.
+`apps/blog/src/styles/content.css` styles prose, code, math,
+and diagrams with the same tokens. `apps/main` shares the
+same light/dark token surfaces without a theme toggle.
 
 An inline head script reads `localStorage` key `theme`.
 The only stored values it honors are `light` and `dark`.
@@ -543,8 +548,7 @@ scheme is the stored value, or the system preference when
 nothing is stored. Activating it writes the other value and
 sets `document.documentElement.dataset.theme`. No
 stylesheet sets `color`, `background-color`, `font-family`,
-or `z-index` to a literal. No `position: fixed` or
-`sticky`. No width media query.
+or `z-index` to a literal. No width media query.
 
 ## Wireframes
 
@@ -1037,15 +1041,17 @@ Playwright adds `wrangler pages dev` for the built blog on
 `apps/blog/public/cms.js` mounts only on post, note, and
 chapter create or item routes. Dashboard and login stay
 without `[data-cms-tools]`. Structural styles live in
-`apps/blog/src/styles/cms.css`. While design tokens are
-empty, that file stays Stylelint-clean: it uses the CSS
-system font shorthand `font: menu`, `revert` on form
-control padding/border/radius, and unrestricted spacers
-such as `height` / `min-height` / `border-spacing` — not
-literal `font-family`, spacing, radius, or `var()`
-fallbacks. `syncCmsAssets` in
+`apps/blog/src/styles/cms.css`. With owner-supplied tokens,
+that sheet uses generated custom properties for surface
+background, text, borders, radius, padding, and
+`min-height: var(--spacing-touch)` on Publish, Discard
+draft, and platform action buttons, plus a collapsible
+Previews `<details>` drawer in light and dark
+(`prefers-color-scheme`). `syncCmsAssets` in
 `scripts/blog/view-manifest.ts` (also exported as
-`syncCmsCss`) writes content-hashed
+`syncCmsCss`) concatenates
+`packages/design-tokens/generated/tokens.css` ahead of
+`cms.css`, writes content-hashed
 `apps/blog/public/cms.<hash>.css` and
 `apps/blog/public/cms.<hash>.js`, deletes prior hashed
 copies and any plain `cms.css`, and writes
@@ -1371,38 +1377,33 @@ Main `robots.txt` stays the 001 body. Both homepages, via
 `REQ-DES-001` is the whole visual rule for this feature.
 
 - Do not edit `SDD/design/DESIGN.md` or
-  `SDD/design/tokens/tokens.json`.
+  `SDD/design/tokens/tokens.json` in app restyle work.
 - Do not add a hex, `rgb(`, `hsl(`, named color, font
   family, spacing scale, radius, breakpoint, shadow, or
   z-index in app or style source.
-- Author CSS only in `apps/blog/src/styles/*.css` and the
+- Author CSS only in `apps/*/src/styles/*.css` and the
   existing token import. No `<style>` block and no inline
   `style` attribute.
 - Token-bearing properties use a generated custom property
-  when the token exists. Until the matching token exists,
-  the only theme CSS is the [Theme](#theme) block.
-- `margin: 0` on `body` and the diagram overflow rules are
-  the only extra declarations on reader pages, and they use
-  values the 001 Stylelint config already allows (`0`,
-  `100%`, `auto`). The CMS companion sheet may also use
-  Stylelint-allowed system font shorthands (`font: menu`),
-  `revert` on form controls, and unrestricted spacers
-  (`height`, `min-height`) while tokens are empty.
+  when the token exists. After the owner supplies tokens,
+  reader, main, and CMS sheets apply those properties for
+  color, type, spacing, radius, and z-index per
+  [Theme](#theme).
 - Never use `var(--token, fallback)`, literal
   `font-family`, spacing, or radius values in app CSS.
-- Vendor CSS that Expressive Code or Pagefind emits is not
-  copied into `apps/*/src` and is not edited. Our theme
-  input still has no hex.
+- Vendor CSS that Expressive Code, Pagefind, or
+  `@fontsource/*` emits is not copied into `apps/*/src`
+  and is not edited. Our theme input still has no hex.
 - Tailwind is not installed. See [OQ-4](#oq-4).
 - No font file is requested while `fontFamily` is empty.
+  When `fontFamily` has leaves, Inter and JetBrains Mono
+  load with `font-display: swap` from `@fontsource/*`.
 - The OG generator follows [OG images](#og-images). It
   adds no color literal while a color leaf is absent.
 
 `pnpm design:lint`, `pnpm design:drift`,
 `pnpm tokens:check`, `pnpm lint:styles`, and
-`pnpm lint:design-values` stay green. `git diff` of
-`SDD/design/` against the 001 merge is empty for this
-feature's structural work.
+`pnpm lint:design-values` stay green.
 
 ## Fixtures
 

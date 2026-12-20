@@ -1,7 +1,12 @@
 ---
+import "@fontsource/inter/latin-400.css";
+import "@fontsource/inter/latin-600.css";
+import "@fontsource/inter/latin-700.css";
+import "@fontsource/jetbrains-mono/latin-400.css";
 import "@abindran/design-tokens/tokens.css";
 import JsonLd from "../../../blog/src/components/JsonLd.astro";
 import { ogImageUrl } from "../../../blog/src/lib/seo.ts";
+import "../styles/theme.css";
 
 interface Props {
   title: string;
@@ -46,6 +51,8 @@ const image = ogImageUrl("https://abindran.com", pagePath);
     <JsonLd data={jsonLd} />
   </head>
   <body>
-    <slot />
+    <div class="site-shell">
+      <slot />
+    </div>
   </body>
 </html>

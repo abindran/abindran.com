@@ -16,11 +16,11 @@ const tags = tagCounts(loadEntries());
     "blog.abindran.com",
   )}
 >
-  <ul>
+  <ul class="tag-list">
     {tags.map((tag) => (
       <li>
         <a href={`/tags/${tag.tag}/`}>{tag.tag}</a>
-        <span>{tag.count}</span>
+        <span class="muted">{tag.count}</span>
       </li>
     ))}
   </ul>
