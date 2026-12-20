@@ -10,14 +10,14 @@ File: `SDD/prd/003-main-site/status.md`.
 
 ## Phase
 
-Current phase: Implement
+Current phase: Review the code
 
 The [PRD](prd.md) is `Approved`. The [spec](spec.md) is
 `Approved`. The [plan](plan.md) is `Approved` at Gate 6 on
-2026-12-20. Gate 7 [tasks](tasks.md) are written. Gate 8
-Implement is in progress. The draft lives under
-`SDD/prd/003-main-site/` until Gate 12 Deliver. Follow
-[Review](#review).
+2026-12-20. Gate 7 [tasks](tasks.md), Gate 8 Implement, and
+Gate 9 Tests are complete. Gate 10 code review is next. The
+draft lives under `SDD/prd/003-main-site/` until Gate 12
+Deliver. Follow [Review](#review).
 
 ## Approvals
 
