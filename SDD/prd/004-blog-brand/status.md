@@ -41,7 +41,7 @@ Current phase: Review the plan
 | 2026-12-20 | Gate 2 (fresh context, fourth pass) | Pass | Nit only: Problem prose omits cms-icon current title. |
 | 2026-12-20 | Gate 4 (fresh context) | Changes needed | Should-Fix: do not rewrite Delivered 001/002 before Deliver; Spec status Ready. Fixed. |
 | 2026-12-20 | Gate 4 (fresh context, re-review) | Pass | Prior Should-Fix and Nits Fixed. 0 open findings. |
-| 2026-12-20 | Gate 6 (fresh context) | Changes needed | Should-Fix: homeGraph homepage-only, newsletter body ownership, prd path until Gate 12, Plan Ready. Fixed. |
+| 2026-12-20 | Gate 6 (fresh context) | Changes needed | Should-Fix: homepage-only WebSite name; newsletter body lock path; Spec move at Gate 12; plan Ready. Fixed. |
 | 2026-12-20 | Gate 6 (fresh context, re-review) | Pass | Prior Should-Fix Fixed. 0 open findings. |
 
 ### Findings, Gate 4 spec review
@@ -57,10 +57,12 @@ Current phase: Review the plan
 
 | # | Severity | Finding | State |
 | --- | --- | --- | --- |
-| 1 | Should-Fix | `plan.md:123-127`, `plan.md:180-182`: non-homepage `homeGraph` WebSite `name` edits must not widen past Spec homepage-only `WebSite` name | Fixed |
-| 2 | Should-Fix | `plan.md:238-242`, `plan.md:253-260`: `newsletter.spec.ts` must not claim confirmation mail; body lock in `brand.test.ts` | Fixed |
-| 3 | Should-Fix | `plan.md:43-54`, `plan.md:320-324`: Spec/Plan stay under `SDD/prd` until Gate 12; Implement activates via phase (`check.ts:10-16`, `check.ts:98-111`) | Fixed |
-| 4 | Should-Fix | `plan.md:1-2`: Plan frontmatter must be `Ready` before owner Gate 6 | Fixed |
+| 1 | Should-Fix | I1 must not widen non-homepage `homeGraph` WebSite `name` past Spec homepage-only lock | Fixed |
+| 2 | Should-Fix | `newsletter.spec.ts` must not claim confirmation mail; exact body line locks in `brand.test.ts` | Fixed |
+| 3 | Should-Fix | Keep Spec/Plan under `SDD/prd/` until Gate 12; activate REQ by Implement phase | Fixed |
+| 4 | Should-Fix | Plan frontmatter still `Draft` while phase is Review the plan; set `Ready` before owner Gate 6 | Fixed |
+
+Ready for owner Gate 6 approval (`Approve 004 Plan`).
 
 ## Validation
 
@@ -72,11 +74,11 @@ Current phase: Review the plan
 | Gate 4 review (fresh context) | local |
 | Plan draft complete | local |
 | Gate 6 review (fresh context) | local |
-| `pnpm traceability` | pending |
-| `pnpm format:check` | pending |
-| `pnpm design:lint` | pending |
-| `pnpm tokens:check` | pending |
-| `pnpm design:drift` | pending |
-| `pnpm lint` | pending |
+| `pnpm traceability` | local |
+| `pnpm format:check` | local |
+| `pnpm design:lint` | local |
+| `pnpm tokens:check` | local |
+| `pnpm design:drift` | local |
+| `pnpm lint` | local |
 
 NEVER record a check as passed that did not run.
