@@ -17,17 +17,19 @@ The Gate 3 Spec draft lives at
 [spec.md](spec.md) under this PRD folder until Deliver
 moves it to `SDD/specs/004-blog-brand/` (same path rule as
 001/002). That keeps `REQ-BRAND-001` inactive for
-traceability until Implement.
+traceability until Implement. The Gate 5 Plan draft lives
+at [plan.md](plan.md) beside it until that move.
 
 ## Phase
 
-Current phase: Review the spec
+Current phase: Review the plan
 
 ## Approvals
 
 | Date | Gate | Owner's words |
 | --- | --- | --- |
 | 2026-12-20 | Gate 2 | Approve 004 PRD |
+| 2026-12-20 | Gate 4 | Approve 004 spec, merge PR #19 once CI passes, and start Gate 5 plan |
 
 ## Review
 
@@ -39,6 +41,8 @@ Current phase: Review the spec
 | 2026-12-20 | Gate 2 (fresh context, fourth pass) | Pass | Nit only: Problem prose omits cms-icon current title. |
 | 2026-12-20 | Gate 4 (fresh context) | Changes needed | Should-Fix: do not rewrite Delivered 001/002 before Deliver; Spec status Ready. Fixed. |
 | 2026-12-20 | Gate 4 (fresh context, re-review) | Pass | Prior Should-Fix and Nits Fixed. 0 open findings. |
+| 2026-12-20 | Gate 6 (fresh context) | Changes needed | Should-Fix: homepage-only WebSite name; newsletter body lock path; Spec move at Gate 12; plan Ready. Fixed. |
+| 2026-12-20 | Gate 6 (fresh context, re-review) | Pass | Prior Should-Fix Fixed. 0 open findings. |
 
 ### Findings, Gate 4 spec review
 
@@ -49,7 +53,16 @@ Current phase: Review the spec
 | 3 | Nit | Homepage `<title>` and homepage document title / `og:title` duplicated in Display brand table | Fixed |
 | 4 | Nit | Unchanged hostname/URL list omitted explicit sitemap/robots hostname lock from PRD Non-goals | Fixed |
 
-Ready for owner Gate 4 approval (`Approve 004 Spec`).
+### Findings, Gate 6 plan review
+
+| # | Severity | Finding | State |
+| --- | --- | --- | --- |
+| 1 | Should-Fix | I1 must not widen non-homepage `homeGraph` WebSite `name` past Spec homepage-only lock | Fixed |
+| 2 | Should-Fix | `newsletter.spec.ts` must not claim confirmation mail; exact body line locks in `brand.test.ts` | Fixed |
+| 3 | Should-Fix | Keep Spec/Plan under `SDD/prd/` until Gate 12; activate REQ by Implement phase | Fixed |
+| 4 | Should-Fix | Plan frontmatter still `Draft` while phase is Review the plan; set `Ready` before owner Gate 6 | Fixed |
+
+Ready for owner Gate 6 approval (`Approve 004 Plan`).
 
 ## Validation
 
@@ -59,6 +72,8 @@ Ready for owner Gate 4 approval (`Approve 004 Spec`).
 | Gate 2 review (fresh context) | local |
 | Spec draft complete | local |
 | Gate 4 review (fresh context) | local |
+| Plan draft complete | local |
+| Gate 6 review (fresh context) | local |
 | `pnpm traceability` | local |
 | `pnpm format:check` | local |
 | `pnpm design:lint` | local |

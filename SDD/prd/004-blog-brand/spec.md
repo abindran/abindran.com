@@ -1,5 +1,5 @@
 ---
-status: Ready
+status: Approved
 ---
 
 # Spec: Blog display brand (`Abindran Blog`)
@@ -180,7 +180,9 @@ not active for the traceability checker.
 
 The agent lists these and does not work around them.
 
-- Approving this spec at Gate 4.
+- Approving this spec at Gate 4. Done on 2026-12-20:
+  `Approve 004 spec, merge PR #19 once CI passes, and
+  start Gate 5 plan`.
 - Owner review and squash-merge of the pull request.
 - Production deploy via the release workflow only.
 
