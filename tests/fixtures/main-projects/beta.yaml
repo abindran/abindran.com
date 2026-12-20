@@ -1,0 +1,9 @@
+title: Beta project
+description: Second featured project for main site tests.
+tags:
+  - rust
+links:
+  - label: Repo
+    href: https://github.com/abindran/beta
+order: 2
+draft: false
