@@ -10,10 +10,11 @@ File: `SDD/prd/003-main-site/status.md`.
 
 ## Phase
 
-Current phase: Spec
+Current phase: Plan
 
 The [PRD](prd.md) is `Approved`. The [spec](spec.md) is
-`Ready` for Gate 4 owner approval. The draft lives under
+`Approved`. The [plan](plan.md) is `Ready` for Gate 6
+owner approval. The draft lives under
 `SDD/prd/003-main-site/` until Gate 12 Deliver (same as
 `002-blog-v1`), so `pnpm traceability` does not treat
 `REQ-MAIN-*` as active before Implement. Follow
@@ -24,6 +25,7 @@ The [PRD](prd.md) is `Approved`. The [spec](spec.md) is
 | Date | Gate | Owner's words |
 | --- | --- | --- |
 | 2026-12-20 | Gate 2 | "Approved" |
+| 2026-12-20 | Gate 4 | "Approve 003 spec, merge PR #20 once CI passes, and start Gate 5 plan" |
 
 The Gate 2 approval accepted all six recommended
 open-question defaults in the PRD:
@@ -46,6 +48,11 @@ open-question defaults in the PRD:
    both apps).
 6. Keep `REQ-MAIN-012` persisted dark/light toggle on
    `abindran.com` matching Abindran Blog.
+
+The Gate 4 approval accepted the Gate 3 Spec, including
+Spec Decision 7 (no Tailwind; generated CSS custom
+properties only), and directed Gate 5 plan work to start
+after PR #20 merged.
 
 ## Review
 
@@ -91,13 +98,17 @@ first pass (0 Blockers, 4 Should-Fix, 4 Nits). The
 Should-Fix findings and the Nits were fixed. A second
 independent fresh-context re-review found 0 Blockers, 0
 Should-Fix, and 1 Nit (fixed: Decision header count). The
-author did not review this spec. Follow
+author did not review this spec. The owner approved the
+spec at Gate 4 on 2026-12-20. Follow
 [review](../../_shared/skills/review/SKILL.md).
 
 - Spec. Gate 4 fresh-context review (first pass). Verdict:
   Changes needed. 0 Blockers, 4 Should-Fix, 4 Nits.
 - Spec. Gate 4 fresh-context re-review after fixes. Verdict:
   Pass. 0 Blockers, 0 Should-Fix, 1 Nit (fixed).
+- Spec. Gate 4 owner approval on 2026-12-20. Owner's words:
+  "Approve 003 spec, merge PR #20 once CI passes, and
+  start Gate 5 plan".
 
 ### Findings, Gate 4 spec review
 
@@ -119,6 +130,42 @@ until Implement.
 | 8 | Nit | Forbidding JSON-LD `email` and optional series chapter-count were underspecified | Fixed. Decision 4 covers JSON-LD `email`; series cards omit chapter count |
 | 9 | Nit | Decisions intro said “six defaults” while listing seven decisions | Fixed. Intro names six Gate 2 defaults plus one Spec decision |
 
+### Plan
+
+Verdict: Pass. The Gate 6 fresh-context plan review of
+`SDD/prd/003-main-site/plan.md` found Changes needed on
+the first pass (2 Blockers, 2 Should-Fix, 2 Nits). Those
+findings were fixed. A second independent fresh-context
+re-review found Changes needed (0 Blockers, 1 Should-Fix,
+1 Nit). Those findings were fixed. A third independent
+fresh-context re-review found 0 Blockers, 0 Should-Fix,
+and 0 Nits. Verdict: Pass. The author did not review this
+plan. Follow
+[review](../../_shared/skills/review/SKILL.md).
+
+- Plan. Gate 6 fresh-context review (first pass). Verdict:
+  Changes needed. 2 Blockers, 2 Should-Fix, 2 Nits.
+- Plan. Gate 6 fresh-context re-review after fixes.
+  Verdict: Changes needed. 0 Blockers, 1 Should-Fix, 1 Nit.
+- Plan. Gate 6 fresh-context re-review (third pass).
+  Verdict: Pass. 0 Blockers, 0 Should-Fix, 0 Nits.
+
+### Findings, Gate 6 plan review
+
+Recorded against the first-pass draft before the review
+fixes. Line numbers refer to `plan.md` at that draft.
+
+| # | Severity | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | Blocker | Plan claimed Gate 6 Pass while `status.md` still said pending | Fixed. Pass recorded only after independent review Pass |
+| 2 | Blocker | A6 edited crawl INP sampling but omitted `scripts/seo/rules.ts` main `SEO_CWV_INP` enforcement | Fixed. A6 edits `rules.ts` and matching SEO tests |
+| 3 | Should-Fix | B2 made `automation/blog/cms.spec.ts` optional while the Spec matrix requires it for `REQ-MAIN-006` | Fixed. B2 requires `@REQ-MAIN-006` in `cms.spec.ts` plus `cms-main.spec.ts` |
+| 4 | Should-Fix | Plan kept shipped WebSite `url` (no trailing slash) over Spec prose without an owner question | Fixed. Open question 1 + Owner-only; Implement waits for Gate 6 |
+| 5 | Nit | Homepage description selection did not name `index.astro` / main helper vs blog `homeDescription` | Fixed in A4 |
+| 6 | Nit | A6 tagged `REQ-MAIN-008`/`009` though it only adds INP enforcement | Fixed. A6 is `010`/`012` |
+| 7 | Should-Fix | Second-pass: Open questions still said None while URL conflict remained | Fixed. Open question 1 added |
+| 8 | Nit | Second-pass: Plan wording could read as Gate 6 review already finished | Fixed before third-pass Pass |
+
 ## Validation
 
 Each check is one of `local`, `CI`, `unavailable`, or
@@ -134,4 +181,5 @@ Each check is one of `local`, `CI`, `unavailable`, or
 | `pnpm lint` | local |
 | Fresh-context Gate 2 PRD review | local |
 | Fresh-context Gate 4 spec review | local |
+| Fresh-context Gate 6 plan review | local |
 | GitHub Actions | unavailable |
