@@ -22,13 +22,15 @@ test(
       await page.getByLabel("Role or focus").fill("Systems engineer");
       await page.getByLabel("Email").fill("hello@abindran.com");
       const sameAs = page.getByRole("group", { name: "sameAs" });
-      if ((await sameAs.getByLabel("URL").count()) === 0) {
-        await sameAs.getByRole("button", { name: "Add", exact: true }).click();
-      }
-      await sameAs
-        .getByLabel("URL")
-        .first()
-        .fill("https://github.com/abindran");
+      await sameAs.getByRole("button", { name: "Add", exact: true }).click();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog).toBeVisible();
+      await dialog.getByLabel("URL").fill("https://github.com/abindran");
+      await dialog.getByRole("button", { name: "Add", exact: true }).click();
+      await expect(dialog).toHaveCount(0);
+      await expect(
+        sameAs.getByRole("row", { name: "https://github.com/abindran" }),
+      ).toHaveCount(1);
       await page.waitForTimeout(500);
       await page.reload();
       await expect(page.getByRole("status")).toHaveText(
@@ -37,9 +39,9 @@ test(
       await expect(page.getByLabel("Role or focus")).toHaveValue(
         "Systems engineer",
       );
-      await expect(sameAs.getByLabel("URL").first()).toHaveValue(
-        "https://github.com/abindran",
-      );
+      await expect(
+        sameAs.getByRole("row", { name: "https://github.com/abindran" }),
+      ).toHaveCount(1);
       await page.getByRole("button", { name: "Discard draft" }).click();
       const size = await page.evaluate(() => ({
         scroll: document.documentElement.scrollWidth,

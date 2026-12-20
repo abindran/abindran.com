@@ -32,9 +32,8 @@ test(
     }
     await page.goto(`${siteUrl("main")}/`);
     await expect(page).toHaveTitle("abindran.com");
-    await expect(page.getByRole("link", { name: "Blog" })).toHaveAttribute(
-      "href",
-      "https://blog.abindran.com",
-    );
+    await expect(
+      page.getByRole("link", { name: "Blog", exact: true }),
+    ).toHaveAttribute("href", "https://blog.abindran.com");
   },
 );
