@@ -23,7 +23,7 @@ Tasks live at [tasks.md](tasks.md).
 
 ## Phase
 
-Current phase: Implement
+Current phase: Tests
 
 ## Approvals
 

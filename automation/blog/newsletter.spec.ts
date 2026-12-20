@@ -14,3 +14,14 @@ test(
     );
   },
 );
+
+test(
+  "the fixture homepage subscribe form posts to the newsletter API",
+  { tag: "@REQ-BRAND-001" },
+  async ({ page }) => {
+    await page.goto(`${siteUrl("blogFixtures")}/`);
+    await expect(
+      page.locator('form[action="/api/newsletter/subscribe/"]'),
+    ).toHaveCount(1);
+  },
+);
