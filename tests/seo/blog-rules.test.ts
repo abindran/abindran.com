@@ -1,5 +1,12 @@
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, test } from "vitest";
-import { evaluateReport, formatFailure } from "../../scripts/seo/rules.ts";
+import {
+  evaluateReport,
+  fontFamilyTokensEmpty,
+  formatFailure,
+} from "../../scripts/seo/rules.ts";
 import type { PageRecord, SiteReport } from "../../scripts/seo/rules.ts";
 
 const ORIGIN = "https://blog.abindran.com";
@@ -264,5 +271,21 @@ describe("blog SEO rules", () => {
     expect(lines(site([page("/", { jsonLd: ["null"] })]))).toEqual(
       expect.arrayContaining([expect.stringContaining("SEO_JSONLD_INVALID")]),
     );
+  });
+
+  test("[REQ-SEO-003] fontFamilyTokensEmpty is true only when leaves are absent", () => {
+    expect(fontFamilyTokensEmpty()).toBe(false);
+    const dir = mkdtempSync(join(tmpdir(), "font-tokens-"));
+    const missing = join(dir, "missing.json");
+    const invalid = join(dir, "invalid.json");
+    const empty = join(dir, "empty.json");
+    const blank = join(dir, "blank.json");
+    writeFileSync(invalid, "{");
+    writeFileSync(empty, JSON.stringify({ fontFamily: {} }));
+    writeFileSync(blank, JSON.stringify({}));
+    expect(fontFamilyTokensEmpty(missing)).toBe(true);
+    expect(fontFamilyTokensEmpty(invalid)).toBe(true);
+    expect(fontFamilyTokensEmpty(empty)).toBe(true);
+    expect(fontFamilyTokensEmpty(blank)).toBe(true);
   });
 });

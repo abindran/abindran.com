@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /**
@@ -587,33 +587,22 @@ function textOf(value: string | null | undefined): string {
   return (value ?? "").trim();
 }
 
-function repoRootFromModule(): string {
-  let dir = dirname(fileURLToPath(import.meta.url));
-  for (;;) {
-    try {
-      readFileSync(join(dir, "pnpm-workspace.yaml"));
-      return dir;
-    } catch {
-      const parent = dirname(dir);
-      if (parent === dir) {
-        return resolve(".");
-      }
-      dir = parent;
-    }
-  }
-}
+const DEFAULT_TOKENS_FILE = join(
+  dirname(fileURLToPath(import.meta.url)),
+  "../../SDD/design/tokens/tokens.json",
+);
 
 /**
  * Returns whether `fontFamily` in the design token file has no leaves.
  *
+ * @param tokensFile - Token JSON path. Defaults to the repository design source.
  * @returns `true` when font file requests must fail the SEO asset budget.
  */
-export function fontFamilyTokensEmpty(): boolean {
+export function fontFamilyTokensEmpty(
+  tokensFile: string = DEFAULT_TOKENS_FILE,
+): boolean {
   try {
-    const raw = readFileSync(
-      join(repoRootFromModule(), "SDD/design/tokens/tokens.json"),
-      "utf8",
-    );
+    const raw = readFileSync(tokensFile, "utf8");
     const tokens = JSON.parse(raw) as {
       readonly fontFamily?: Readonly<Record<string, unknown>>;
     };

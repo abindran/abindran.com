@@ -68,8 +68,8 @@ describe("cms companion assets", () => {
   test("[REQ-CMS-001] syncCmsAssets returns null when generated tokens are missing", () => {
     const dir = mkdtempSync(join(tmpdir(), "cms-assets-"));
     mkdirSync(join(dir, "apps/blog/src/styles"), { recursive: true });
-    mkdirSync(join(dir, "apps/blog/public"), { recursive: true });
     writeFileSync(join(dir, "apps/blog/src/styles/cms.css"), "body{}\n");
+    mkdirSync(join(dir, "apps/blog/public"), { recursive: true });
     writeFileSync(join(dir, "apps/blog/public/cms.js"), "void 0;\n");
     expect(syncCmsAssets(dir)).toBeNull();
   });
