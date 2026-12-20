@@ -1,33 +1,21 @@
 ---
-status: Approved
+status: Delivered
 ---
 
 # Spec: Persistent X OAuth 1.0a for distribute
 
-This file holds the Gate 3 contract for
-`005-x-persistent-auth`. Follow
-[workflow](../../_shared/workflow.md). Until Deliver, this
-draft lives under `SDD/prd/` so `REQ-XAUTH-001` and
-`REQ-XAUTH-002` are not active for traceability. Gate 12
-moves it to `SDD/specs/005-x-persistent-auth/`. Until
-Implement, code may still use the shipped OAuth 2.0 bearer
-path in `apps/blog/src/lib/distribute.ts`;
-[AI root](../../AI_ROOT.md) treats code as current
-behavior. Proposed X auth below is the approved direction
-from the PRD `Changes` section.
-
-Shipped [002 Distribution](../../specs/002-blog-v1/spec.md#distribution)
-stays on the OAuth 2.0 user-bearer prose until Deliver.
-This Spec names the exact replacements; Implement lands
-the code; Deliver rewrites the 002 X auth paragraph so
-SDD matches the shipped contract. `REQ-XPOST-001` through
-`REQ-XPOST-003` remain; only the X credential mechanism
-changes.
+This file is shipped behavior in `SDD/specs/`. The owner
+approved it at Gate 4 on 2026-12-20 with `Approved`.
+Gate 12 Deliver moved it here from
+`SDD/prd/005-x-persistent-auth/` after the OAuth 1.0a
+implementation. Follow [workflow](../../_shared/workflow.md).
+`REQ-XPOST-001` through `REQ-XPOST-003` remain; only the
+X credential mechanism changed.
 
 ## Source PRD
 
-[PRD 005 Persistent X OAuth 1.0a](prd.md),
-`status: Approved`. The owner's Gate 2 words were
+[PRD 005 Persistent X OAuth 1.0a](../../prd/005-x-persistent-auth/prd.md),
+`status: Delivered`. The owner's Gate 2 words were
 `Approved`. See [status](status.md).
 
 Tools come from [tech stack](../../project/tech-stack.md).
@@ -37,7 +25,7 @@ come from [design source](../../design/README.md). Domain
 terms come from [glossary](../../project/glossary.md). The
 distribute route, body schema, CSRF, session, limits,
 response table, and per-platform independence come from
-[002 Distribution](../../specs/002-blog-v1/spec.md#distribution)
+[002 Distribution](../002-blog-v1/spec.md#distribution)
 and `REQ-XPOST-001`–`003`. This Spec does not restate those
 contracts except where X auth changes them.
 
@@ -267,16 +255,15 @@ them where the X auth change must not break them.
 ### SDD alignment (at Deliver)
 
 At Deliver, replace the X paragraph in
-[002 Distribution](../../specs/002-blog-v1/spec.md#distribution)
-that currently describes an OAuth 2.0 user bearer and
+[002 Distribution](../002-blog-v1/spec.md#distribution)
+that previously described an OAuth 2.0 user bearer and
 `Authorization: Bearer <X_ACCESS_TOKEN>` with this Spec's
 four-secret OAuth 1.0a User Context contract (configured
 gate, signing, request, success URL). Update the
-Owner-only bullet that says
+Owner-only bullet that said
 `X_ACCESS_TOKEN` is a user token, not an app-only bearer
 so it names all four OAuth 1.0a secrets and drops the
-app-only prefix wording. Do not apply those 002 edits
-before Implement ships the code.
+app-only prefix wording. Gate 12 applied those 002 edits.
 
 ## Requirements
 
@@ -446,8 +433,7 @@ requirement active. Follow
 | `REQ-XAUTH-001` | `tests/blog/distribute.test.ts` (and signer helper test if extracted) | none |
 | `REQ-XAUTH-002` | `tests/blog/distribute.test.ts` | `automation/blog/preview.spec.ts` |
 
-Until Current phase is Implement or later, these IDs are
-not active for the traceability checker.
+These IDs are active for the traceability checker.
 
 ## Owner-only
 
