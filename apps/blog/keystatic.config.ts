@@ -1,12 +1,35 @@
-import { collection, config, fields } from "@keystatic/core";
+import { collection, config, fields, singleton } from "@keystatic/core";
 
 const storage = import.meta.env.DEV
   ? { kind: "local" as const }
   : {
       kind: "github" as const,
       repo: "abindran/abindran.com" as const,
-      pathPrefix: "apps/blog",
     };
+
+const path = {
+  posts: import.meta.env.DEV
+    ? "src/content/posts/*"
+    : "apps/blog/src/content/posts/*",
+  notes: import.meta.env.DEV
+    ? "src/content/notes/*"
+    : "apps/blog/src/content/notes/*",
+  series: import.meta.env.DEV
+    ? "src/content/series/*"
+    : "apps/blog/src/content/series/*",
+  chapters: import.meta.env.DEV
+    ? "src/content/chapters/**"
+    : "apps/blog/src/content/chapters/**",
+  uploads: import.meta.env.DEV
+    ? "src/assets/uploads"
+    : "apps/blog/src/assets/uploads",
+  projects: import.meta.env.DEV
+    ? "../main/src/content/projects/*"
+    : "apps/main/src/content/projects/*",
+  profile: import.meta.env.DEV
+    ? "../../packages/profile/profile"
+    : "packages/profile/profile",
+} as const;
 
 const tags = fields.array(fields.text({ label: "Tag" }), {
   label: "Tags",
@@ -30,7 +53,7 @@ const shared = {
 
 const image = fields.image({
   label: "Image",
-  directory: "src/assets/uploads",
+  directory: path.uploads,
   publicPath: "/uploads/",
 });
 
@@ -46,34 +69,102 @@ export default config({
   storage,
   ui: {
     brand: { name: "Abindran Blog" },
-    navigation: ["posts", "notes", "series", "chapters"],
+    navigation: ["profile", "projects", "posts", "notes", "series", "chapters"],
+  },
+  singletons: {
+    profile: singleton({
+      label: "Profile",
+      path: path.profile,
+      format: { data: "json" },
+      schema: {
+        name: fields.text({
+          label: "Name",
+          validation: { length: { min: 1, max: 80 } },
+        }),
+        bio: fields.text({
+          label: "Bio",
+          multiline: true,
+          validation: { length: { max: 280 } },
+        }),
+        role: fields.text({
+          label: "Role or focus",
+          validation: { length: { max: 120 } },
+        }),
+        sameAs: fields.array(fields.url({ label: "URL" }), {
+          label: "sameAs",
+          validation: { length: { max: 8 } },
+          itemLabel: (props) => String(props.value),
+        }),
+        email: fields.text({
+          label: "Email",
+          validation: { length: { max: 254 } },
+        }),
+      },
+    }),
   },
   collections: {
+    projects: collection({
+      label: "Projects",
+      slugField: "title",
+      path: path.projects,
+      format: { data: "yaml" },
+      schema: {
+        title: fields.slug({
+          name: {
+            label: "Title",
+            validation: { length: { min: 1, max: 120 } },
+          },
+          slug: { label: "Slug" },
+        }),
+        description: fields.text({
+          label: "Description",
+          multiline: true,
+          validation: { length: { min: 1, max: 280 } },
+        }),
+        tags,
+        links: fields.array(
+          fields.object({
+            label: fields.text({
+              label: "Label",
+              validation: { length: { min: 1, max: 40 } },
+            }),
+            href: fields.url({ label: "Href" }),
+          }),
+          {
+            label: "Links",
+            validation: { length: { min: 1, max: 4 } },
+            itemLabel: (props) => String(props.fields.label.value),
+          },
+        ),
+        order: fields.integer({ label: "Order", validation: { min: 1 } }),
+        draft: fields.checkbox({ label: "Draft", defaultValue: false }),
+      },
+    }),
     posts: collection({
       label: "Posts",
       slugField: "title",
-      path: "src/content/posts/*",
+      path: path.posts,
       format: { contentField: "content" },
       schema: { ...shared, image, imageAlt, content: body },
     }),
     notes: collection({
       label: "Notes",
       slugField: "title",
-      path: "src/content/notes/*",
+      path: path.notes,
       format: { contentField: "content" },
       schema: { ...shared, image, imageAlt, content: body },
     }),
     series: collection({
       label: "Series",
       slugField: "title",
-      path: "src/content/series/*",
+      path: path.series,
       format: { data: "yaml" },
       schema: { ...shared },
     }),
     chapters: collection({
       label: "Chapters",
       slugField: "title",
-      path: "src/content/chapters/**",
+      path: path.chapters,
       format: { contentField: "content" },
       schema: {
         ...shared,
