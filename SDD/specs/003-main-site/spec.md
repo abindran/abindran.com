@@ -1,5 +1,5 @@
 ---
-status: Approved
+status: Delivered
 ---
 
 # Spec: Main site (`abindran.com`)
@@ -507,7 +507,7 @@ existing `JsonLd` component. Nodes:
 - `Person` from `personNode(profile)` (no `email` in
   `sameAs`)
 - `WebSite` with `name` `abindran.com` and `url`
-  `https://abindran.com/`
+  `https://abindran.com` (no trailing slash; Gate 6)
 
 Both homepages continue to emit the same `Person` object
 from `@abindran/profile`.

@@ -1,5 +1,5 @@
 import { makeHandler } from "@keystatic/astro/api";
-import config from "virtual:keystatic-config";
+import config from "../../../../keystatic.config.ts";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = fileURLToPath(new URL("../../../../../../", import.meta.url));

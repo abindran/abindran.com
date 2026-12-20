@@ -22,7 +22,7 @@ describe("cms config", () => {
     expect(source).toContain("packages/profile/profile");
     expect(source).not.toContain("content-bridge");
     expect(source).not.toContain("../main/src/content/projects/*");
-    expect(source).not.toContain('src/content/posts/*"');
+    expect(source).not.toContain("../../packages/profile/profile");
     expect(source).toContain("fields.mdx");
     expect(source).toContain('label: "Alt text"');
     expect(source).toContain("Add a description of the image.");

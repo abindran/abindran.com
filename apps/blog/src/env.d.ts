@@ -11,4 +11,3 @@ declare namespace App {
     };
   }
 }
-/// <reference types="@keystatic/astro/types" />

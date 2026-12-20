@@ -1,5 +1,5 @@
 ---
-status: Approved
+status: Delivered
 ---
 
 # Plan: Main site (`abindran.com`)
@@ -117,10 +117,10 @@ feature:
   IF `003` merges first, `004` still owns the brand
   rename and the Delivered 001/002 string edits.
 - No shared file requires a merge-order lock beyond the
-  dual-path Keystatic edit in A2: `004` may touch
+  Keystatic path-map edit in A2: `004` may touch
   `ui.brand.name` in the same file; resolve by keeping
-  both the dual-path storage change and the brand string
-  from whichever landed last on `main`.
+  both the repo-root path map and the brand string from
+  whichever landed last on `main`.
 
 ### Plan-named files
 
@@ -209,10 +209,11 @@ Risk and rollback:
   `role` into `sameAs`.
 - Rollback: revert the A1 commit.
 
-### A2. Keystatic dual-path storage, Profile, Projects
+### A2. Keystatic repo-root storage, Profile, Projects
 
-Goal: remove GitHub `pathPrefix`, dual-map every
-collection path, add Profile singleton and Projects
+Goal: remove GitHub `pathPrefix`, map every collection
+path from the repository root (local via
+`localBaseDirectory`), add Profile singleton and Projects
 collection, preserve CMS SRI / fingerprinting /
 trailing-slash / one-tap publish.
 
@@ -220,8 +221,8 @@ Files:
 
 - Edit `apps/blog/keystatic.config.ts`:
   - GitHub storage omits `pathPrefix`.
-  - Dual path map from the spec for posts, notes, series,
-    chapters, uploads, projects, and profile.
+  - Repo-root path map from the spec for posts, notes,
+    series, chapters, uploads, projects, and profile.
   - Singleton `profile` and collection `projects` per the
     spec schemas.
   - Navigation
@@ -575,7 +576,7 @@ new plan question; the agent does not pick unilaterally.
   the owner.
 - Parallel `004-blog-brand` may edit
   `apps/blog/keystatic.config.ts` brand string in the same
-  window as A2; keep dual-path storage and the latest
+  window as A2; keep the repo-root path map and the latest
   brand string from `main`.
 - WebSite JSON-LD `url` slash conflict stays owner-gated
   (Open question 1). Implement does not change
