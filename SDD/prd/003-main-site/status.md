@@ -179,7 +179,23 @@ fixes. Line numbers refer to `plan.md` at that draft.
 
 ### Code
 
-Pending Gate 10 fresh-context code review.
+Verdict: Changes needed. The Gate 10 fresh-context code
+review of `feature__003_main_site` (`origin/main...HEAD`)
+found 0 Blockers, 4 Should-Fix, and 0 Nits. The author did
+not review this code. Follow
+[review](../../_shared/skills/review/SKILL.md).
+
+- Code. Gate 10 fresh-context review. Verdict: Changes
+  needed. 0 Blockers, 4 Should-Fix, 0 Nits.
+
+### Findings, Gate 10 code review
+
+| # | Severity | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | Should-Fix | `packages/profile/src/index.ts:44` — `parseProfile` defaults omitted `bio` to `""`, but Spec Profile schema only permits omitting `role` and `email` | Open |
+| 2 | Should-Fix | `apps/blog/keystatic.config.ts:124` — Projects `tags` reuses unconstrained blog tags (no max 8, slug pattern, or ≤80), so Keystatic fields do not match the Spec featured-projects schema | Open |
+| 3 | Should-Fix | `automation/main/home.spec.ts:4` — `@REQ-MAIN-001` Playwright case never asserts document order of bio → projects → latest → connect | Open |
+| 4 | Should-Fix | `automation/main/cms-main.spec.ts:73` — after Profile draft restore, the test discards the Profile draft and never asserts Profile Publish succeeds per `REQ-MAIN-006` | Open |
 
 ## Validation
 
