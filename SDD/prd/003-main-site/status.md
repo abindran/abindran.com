@@ -1,5 +1,5 @@
 ---
-status: Ready
+status: Approved
 ---
 
 # Status
@@ -10,14 +10,13 @@ File: `SDD/prd/003-main-site/status.md`.
 
 ## Phase
 
-Current phase: Plan
+Current phase: Implement
 
 The [PRD](prd.md) is `Approved`. The [spec](spec.md) is
-`Approved`. The [plan](plan.md) is `Ready` for Gate 6
-owner approval. The draft lives under
-`SDD/prd/003-main-site/` until Gate 12 Deliver (same as
-`002-blog-v1`), so `pnpm traceability` does not treat
-`REQ-MAIN-*` as active before Implement. Follow
+`Approved`. The [plan](plan.md) is `Approved` at Gate 6 on
+2026-12-20. Gate 7 [tasks](tasks.md) are written. Gate 8
+Implement is in progress. The draft lives under
+`SDD/prd/003-main-site/` until Gate 12 Deliver. Follow
 [Review](#review).
 
 ## Approvals
@@ -26,6 +25,7 @@ owner approval. The draft lives under
 | --- | --- | --- |
 | 2026-12-20 | Gate 2 | "Approved" |
 | 2026-12-20 | Gate 4 | "Approve 003 spec, merge PR #20 once CI passes, and start Gate 5 plan" |
+| 2026-12-20 | Gate 6 | "Approve 003 plan (no trailing slash), merge PR #22 once CI passes, and start implementation" |
 
 The Gate 2 approval accepted all six recommended
 open-question defaults in the PRD:
@@ -53,6 +53,13 @@ The Gate 4 approval accepted the Gate 3 Spec, including
 Spec Decision 7 (no Tailwind; generated CSS custom
 properties only), and directed Gate 5 plan work to start
 after PR #20 merged.
+
+The Gate 6 approval accepted the Gate 5 Plan and Open
+question 1 recommended default: keep shipped
+`websiteNode` / SEO WebSite `url` as the origin without a
+trailing slash (`https://abindran.com`), and treat the Spec
+sample trailing-slash form as prose to align at Deliver.
+Implementation starts after PR #22 merged.
 
 ## Review
 
@@ -140,8 +147,8 @@ re-review found Changes needed (0 Blockers, 1 Should-Fix,
 1 Nit). Those findings were fixed. A third independent
 fresh-context re-review found 0 Blockers, 0 Should-Fix,
 and 0 Nits. Verdict: Pass. The author did not review this
-plan. Follow
-[review](../../_shared/skills/review/SKILL.md).
+plan. The owner approved the plan at Gate 6 on 2026-12-20.
+Follow [review](../../_shared/skills/review/SKILL.md).
 
 - Plan. Gate 6 fresh-context review (first pass). Verdict:
   Changes needed. 2 Blockers, 2 Should-Fix, 2 Nits.
@@ -149,6 +156,10 @@ plan. Follow
   Verdict: Changes needed. 0 Blockers, 1 Should-Fix, 1 Nit.
 - Plan. Gate 6 fresh-context re-review (third pass).
   Verdict: Pass. 0 Blockers, 0 Should-Fix, 0 Nits.
+- Plan. Gate 6 owner approval on 2026-12-20. Owner's words:
+  "Approve 003 plan (no trailing slash), merge PR #22 once
+  CI passes, and start implementation". Open question 1:
+  keep shipped origin without trailing slash.
 
 ### Findings, Gate 6 plan review
 
@@ -165,6 +176,10 @@ fixes. Line numbers refer to `plan.md` at that draft.
 | 6 | Nit | A6 tagged `REQ-MAIN-008`/`009` though it only adds INP enforcement | Fixed. A6 is `010`/`012` |
 | 7 | Should-Fix | Second-pass: Open questions still said None while URL conflict remained | Fixed. Open question 1 added |
 | 8 | Nit | Second-pass: Plan wording could read as Gate 6 review already finished | Fixed before third-pass Pass |
+
+### Code
+
+Pending Gate 10 fresh-context code review.
 
 ## Validation
 

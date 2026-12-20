@@ -1,5 +1,5 @@
 ---
-status: Ready
+status: Approved
 ---
 
 # Plan: Main site (`abindran.com`)
@@ -11,7 +11,11 @@ status: Ready
 passes, and start Gate 5 plan"). See [status](status.md).
 PRD: [PRD 003](prd.md).
 
-This plan is `Ready` for Gate 6 owner approval. The Gate 6
+This plan is `Approved` at Gate 6 on 2026-12-20. The
+owner's words were "Approve 003 plan (no trailing slash),
+merge PR #22 once CI passes, and start implementation".
+Open question 1 accepted the recommended default: keep
+shipped WebSite `url` without a trailing slash. The Gate 6
 fresh-context review verdict is Pass. See
 [status](status.md). The author did not review this plan.
 
