@@ -267,9 +267,49 @@
 
   function collectionFor() {
     const path = location.pathname;
+    if (/\/singleton\/profile(?:\/|$)/.test(path)) return "profile";
+    if (path.includes("/collection/projects/")) return "projects";
     if (path.includes("/collection/notes/")) return "notes";
     if (path.includes("/collection/chapters/")) return "chapters";
     return "posts";
+  }
+
+  function labeledControls(name) {
+    const found = [];
+    for (const label of document.querySelectorAll("label")) {
+      if ((label.textContent || "").trim() !== name) continue;
+      const control =
+        label.control || label.querySelector("input, textarea, select");
+      if (control) found.push(control);
+    }
+    return found;
+  }
+
+  function sameAsFromForm() {
+    return labeledControls("URL")
+      .map((control) => String(control.value || "").trim())
+      .filter(Boolean);
+  }
+
+  function linksFromForm() {
+    const labels = labeledControls("Label");
+    const hrefs = labeledControls("Href");
+    const count = Math.min(labels.length, hrefs.length);
+    const links = [];
+    for (let index = 0; index < count; index += 1) {
+      const label = String(labels[index].value || "").trim();
+      const href = String(hrefs[index].value || "").trim();
+      if (label === "" && href === "") continue;
+      links.push({ label, href });
+    }
+    return links;
+  }
+
+  function orderFromForm(current) {
+    const raw = labeledValue(current, ["Order"]);
+    if (raw === "") return null;
+    const value = Number(raw);
+    return Number.isFinite(value) ? value : null;
   }
 
   function wrapUrl(target, href) {
@@ -562,14 +602,25 @@
 
   function recordFromForm() {
     const current = fields();
+    const collection = collectionFor();
+    const profile = collection === "profile";
     return {
       id: draftId(),
-      collection: collectionFor(),
-      slug: labeledValue(current, ["Slug", "Slug*"]),
-      title: labeledValue(current, ["Title"]),
-      description: labeledValue(current, ["Description", "Description*"]),
-      body: bodyText(),
-      tags: tagsFromForm().join(","),
+      collection,
+      slug: profile ? "profile" : labeledValue(current, ["Slug", "Slug*"]),
+      title: profile
+        ? labeledValue(current, ["Name"])
+        : labeledValue(current, ["Title"]),
+      description: profile
+        ? labeledValue(current, ["Bio"])
+        : labeledValue(current, ["Description", "Description*"]),
+      body: profile || collection === "projects" ? "" : bodyText(),
+      tags: profile ? "" : tagsFromForm().join(","),
+      role: profile ? labeledValue(current, ["Role or focus"]) : "",
+      email: profile ? labeledValue(current, ["Email"]) : "",
+      sameAs: profile ? JSON.stringify(sameAsFromForm()) : "[]",
+      links: collection === "projects" ? JSON.stringify(linksFromForm()) : "[]",
+      order: collection === "projects" ? orderFromForm(current) : null,
       updatedAt: new Date().toISOString(),
     };
   }
@@ -652,6 +703,13 @@
       record.description,
       record.body,
       record.tags,
+      record.role || "",
+      record.email || "",
+      record.sameAs || "[]",
+      record.links || "[]",
+      record.order === null || record.order === undefined
+        ? ""
+        : String(record.order),
       record.updatedAt,
     ].join("\0");
   }
@@ -781,7 +839,22 @@
     timer = window.setTimeout(() => {
       if (pauseDrafts || restoring) return;
       const record = recordFromForm();
-      if (record.body === "" && record.title === "") return;
+      const collection = record.collection;
+      if (collection === "profile") {
+        if (
+          record.title === "" &&
+          record.description === "" &&
+          record.role === "" &&
+          record.email === "" &&
+          record.sameAs === "[]"
+        ) {
+          return;
+        }
+      } else if (collection === "projects") {
+        if (record.title === "" && record.description === "") return;
+      } else if (record.body === "" && record.title === "") {
+        return;
+      }
       lastTags = record.tags || "";
       void persist(record);
     }, 300);
@@ -790,6 +863,28 @@
 
   function recordMatchesForm(record) {
     const current = fields();
+    const collection = record.collection || collectionFor();
+    if (collection === "profile") {
+      return (
+        labeledValue(current, ["Name"]) === (record.title || "") &&
+        labeledValue(current, ["Bio"]) === (record.description || "") &&
+        labeledValue(current, ["Role or focus"]) === (record.role || "") &&
+        labeledValue(current, ["Email"]) === (record.email || "") &&
+        JSON.stringify(sameAsFromForm()) === (record.sameAs || "[]")
+      );
+    }
+    if (collection === "projects") {
+      return (
+        labeledValue(current, ["Title"]) === (record.title || "") &&
+        labeledValue(current, ["Slug", "Slug*"]) === (record.slug || "") &&
+        labeledValue(current, ["Description", "Description*"]) ===
+          (record.description || "") &&
+        tagsFromForm().join(",") === (record.tags || "") &&
+        JSON.stringify(linksFromForm()) === (record.links || "[]") &&
+        orderFromForm(current) ===
+          (record.order === undefined ? null : record.order)
+      );
+    }
     return (
       labeledValue(current, ["Title"]) === (record.title || "") &&
       labeledValue(current, ["Slug", "Slug*"]) === (record.slug || "") &&
@@ -800,26 +895,96 @@
     );
   }
 
+  function setSameAs(urlsJson) {
+    let urls = [];
+    try {
+      urls = JSON.parse(urlsJson || "[]");
+    } catch {
+      urls = [];
+    }
+    if (!Array.isArray(urls)) urls = [];
+    const controls = labeledControls("URL");
+    for (let index = 0; index < controls.length; index += 1) {
+      setControlValue(controls[index], String(urls[index] || ""));
+    }
+  }
+
+  function setLinks(linksJson) {
+    let links = [];
+    try {
+      links = JSON.parse(linksJson || "[]");
+    } catch {
+      links = [];
+    }
+    if (!Array.isArray(links)) links = [];
+    const labels = labeledControls("Label");
+    const hrefs = labeledControls("Href");
+    const count = Math.min(labels.length, hrefs.length);
+    for (let index = 0; index < count; index += 1) {
+      const link = links[index] || { label: "", href: "" };
+      setControlValue(labels[index], String(link.label || ""));
+      setControlValue(hrefs[index], String(link.href || ""));
+    }
+  }
+
   async function restore() {
     if (pauseDrafts || restoring) return;
     if (document.querySelector('[role="dialog"]')) return;
     const id = draftId();
     if (restorePass === id) return;
-    const node = editor();
-    if (!node) return;
+    const collection = collectionFor();
     const current = fields();
-    if (!current.Title) return;
+    if (collection === "profile") {
+      if (!current.Name) return;
+    } else if (collection === "projects") {
+      if (!current.Title) return;
+    } else {
+      const node = editor();
+      if (!node) return;
+      if (!current.Title) return;
+    }
     const record = await stored();
     if (!record) {
       restorePass = id;
       return;
     }
-    if (record.body === "" && record.title === "") {
+    if (collection === "profile") {
+      if (
+        record.title === "" &&
+        record.description === "" &&
+        (record.role || "") === "" &&
+        (record.email || "") === "" &&
+        (record.sameAs || "[]") === "[]"
+      ) {
+        restorePass = id;
+        return;
+      }
+    } else if (collection === "projects") {
+      if (record.title === "" && record.description === "") {
+        restorePass = id;
+        return;
+      }
+    } else if (record.body === "" && record.title === "") {
       restorePass = id;
       return;
     }
-    if ((record.title || "") !== "" && !current.Title) return;
     if (
+      collection !== "profile" &&
+      (record.title || "") !== "" &&
+      !current.Title
+    ) {
+      return;
+    }
+    if (
+      collection === "projects" &&
+      (record.tags || "") !== "" &&
+      document.querySelector('[aria-label="Tags"]') === null
+    ) {
+      return;
+    }
+    if (
+      collection !== "profile" &&
+      collection !== "projects" &&
       (record.tags || "") !== "" &&
       document.querySelector('[aria-label="Tags"]') === null
     ) {
@@ -846,15 +1011,36 @@
     restoring = true;
     window.clearTimeout(timer);
     try {
-      setLabeledValue(current, ["Title"], record.title || "");
-      setLabeledValue(current, ["Slug", "Slug*"], record.slug || "");
-      setLabeledValue(
-        current,
-        ["Description", "Description*"],
-        record.description || "",
-      );
-      await setTags(record.tags || "");
-      setBodyText(record.body || "");
+      if (collection === "profile") {
+        setLabeledValue(current, ["Name"], record.title || "");
+        setLabeledValue(current, ["Bio"], record.description || "");
+        setLabeledValue(current, ["Role or focus"], record.role || "");
+        setLabeledValue(current, ["Email"], record.email || "");
+        setSameAs(record.sameAs || "[]");
+      } else if (collection === "projects") {
+        setLabeledValue(current, ["Title"], record.title || "");
+        setLabeledValue(current, ["Slug", "Slug*"], record.slug || "");
+        setLabeledValue(
+          current,
+          ["Description", "Description*"],
+          record.description || "",
+        );
+        await setTags(record.tags || "");
+        setLinks(record.links || "[]");
+        if (record.order !== null && record.order !== undefined) {
+          setLabeledValue(current, ["Order"], String(record.order));
+        }
+      } else {
+        setLabeledValue(current, ["Title"], record.title || "");
+        setLabeledValue(current, ["Slug", "Slug*"], record.slug || "");
+        setLabeledValue(
+          current,
+          ["Description", "Description*"],
+          record.description || "",
+        );
+        await setTags(record.tags || "");
+        setBodyText(record.body || "");
+      }
       if (!recordMatchesForm(record)) return;
       applied = mark;
       lastTags = record.tags || "";
@@ -866,7 +1052,7 @@
   }
 
   function isCreateRoute() {
-    return /\/collection\/(?:posts|notes|chapters)\/create(?:\/|$)/.test(
+    return /\/collection\/(?:posts|notes|chapters|projects)\/create(?:\/|$)/.test(
       location.pathname,
     );
   }
@@ -921,9 +1107,9 @@
   discard.addEventListener("click", () => {
     const id = draftId();
     const itemRoute =
-      /\/collection\/(?:posts|notes|chapters)\/item(?:\/|$)/.test(
+      /\/collection\/(?:posts|notes|chapters|projects)\/item(?:\/|$)/.test(
         location.pathname,
-      );
+      ) || /\/singleton\/profile(?:\/|$)/.test(location.pathname);
     pauseDrafts = true;
     restoring = false;
     window.clearTimeout(timer);
@@ -964,8 +1150,10 @@
   document.addEventListener("change", schedule);
 
   function isEntryEditorPath(pathname) {
-    return /\/collection\/(?:posts|notes|chapters)\/(?:create|item)(?:\/|$)/.test(
-      pathname,
+    return (
+      /\/collection\/(?:posts|notes|chapters|projects)\/(?:create|item)(?:\/|$)/.test(
+        pathname,
+      ) || /\/singleton\/profile(?:\/|$)/.test(pathname)
     );
   }
 

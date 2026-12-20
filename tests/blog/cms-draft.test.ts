@@ -88,8 +88,10 @@ describe("drafts", () => {
       "utf8",
     );
     expect(source).toContain("collection: collectionFor()");
-    expect(source).toContain('tags: tagsFromForm().join(",")');
+    expect(source).toContain('tagsFromForm().join(",")');
     expect(source).toContain("querySelectorAll('[role=\"row\"]')");
+    expect(source).toContain("singleton/profile");
+    expect(source).toContain("collection/projects");
     expect(source).toContain("await addTag(tag)");
     expect(source).toContain("await clearTags()");
     expect(source).toContain("isBrowserDraftNewer(");
