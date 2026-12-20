@@ -65,4 +65,4 @@ Each check is one of `local`, `CI`, `unavailable`, or
 | `pnpm format:check` | local |
 | `pnpm lint` | local |
 | Fresh-context Gate 2 PRD review | local |
-| GitHub Actions | unavailable |
+| GitHub Actions | CI |
