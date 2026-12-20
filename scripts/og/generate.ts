@@ -193,34 +193,34 @@ export function ogPages(
     byPath.set(path, entry);
   }
   const staticPages: OgPage[] = [
-    { path: "/", title: "blog.abindran.com", badge: "blog.abindran.com" },
-    { path: "/series/", title: "Series", badge: "blog.abindran.com" },
-    { path: "/tags/", title: "Tags", badge: "blog.abindran.com" },
-    { path: "/search/", title: "Search", badge: "blog.abindran.com" },
+    { path: "/", title: "Abindran Blog", badge: "Abindran Blog" },
+    { path: "/series/", title: "Series", badge: "Abindran Blog" },
+    { path: "/tags/", title: "Tags", badge: "Abindran Blog" },
+    { path: "/search/", title: "Search", badge: "Abindran Blog" },
     {
       path: "/newsletter/check-email/",
       title: "Check your email",
-      badge: "blog.abindran.com",
+      badge: "Abindran Blog",
     },
     {
       path: "/newsletter/confirmed/",
       title: "Subscription confirmed",
-      badge: "blog.abindran.com",
+      badge: "Abindran Blog",
     },
     {
       path: "/newsletter/confirm-failed/",
       title: "Confirmation failed",
-      badge: "blog.abindran.com",
+      badge: "Abindran Blog",
     },
     {
       path: "/newsletter/rejected/",
       title: "Subscription not accepted",
-      badge: "blog.abindran.com",
+      badge: "Abindran Blog",
     },
     {
       path: "/newsletter/try-later/",
       title: "Try again later",
-      badge: "blog.abindran.com",
+      badge: "Abindran Blog",
     },
   ];
   const dynamic = contentPaths(entries).map((path) => {
@@ -229,14 +229,14 @@ export function ogPages(
       return {
         path,
         title: entry.title,
-        badge: badgeFor(path, "blog.abindran.com"),
+        badge: badgeFor(path, "Abindran Blog"),
       };
     }
     const tag = /^\/tags\/([^/]+)\/$/.exec(path);
     return {
       path,
       title: tag === null ? path : `Tag: ${tag[1] ?? ""}`,
-      badge: "blog.abindran.com",
+      badge: "Abindran Blog",
     };
   });
   const seen = new Set<string>();
@@ -283,7 +283,10 @@ export function generateOg(
   }
   if (app === "blog") {
     const icon = join(root, "apps", "blog", "public", "cms-icon.png");
-    writeFileSync(icon, rasterize(ogSvg("Blog CMS", "Blog", 512, 512, paint)));
+    writeFileSync(
+      icon,
+      rasterize(ogSvg("Abindran Blog", "Blog", 512, 512, paint)),
+    );
     written.push(icon);
   }
   return written;
