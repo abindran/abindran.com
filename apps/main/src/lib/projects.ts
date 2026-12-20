@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
+import { parse as parseYaml } from "yaml";
 
 /**
  * One project link.
@@ -57,111 +58,12 @@ export function projectsRoot(
   return join(repoRoot(cwd), "apps", "main", "src", "content", "projects");
 }
 
-function unquote(value: string): string {
-  const trimmed = value.trim();
-  if (
-    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
-    (trimmed.startsWith("'") && trimmed.endsWith("'"))
-  ) {
-    return trimmed.slice(1, -1);
-  }
-  return trimmed;
-}
-
-function coerce(value: string): string | number | boolean {
-  if (value === "true") {
-    return true;
-  }
-  if (value === "false") {
-    return false;
-  }
-  if (/^-?\d+$/.test(value)) {
-    return Number(value);
-  }
-  return value;
-}
-
 function parseProjectYaml(source: string): Record<string, unknown> {
-  const data: Record<string, unknown> = {};
-  const lines = source.split(/\r?\n/);
-  let index = 0;
-  while (index < lines.length) {
-    const line = lines[index] ?? "";
-    if (line.trim() === "" || line.trim().startsWith("#")) {
-      index += 1;
-      continue;
-    }
-    const field = /^([A-Za-z0-9_]+):\s*(.*)$/.exec(line);
-    if (field === null) {
-      index += 1;
-      continue;
-    }
-    const key = field[1] ?? "";
-    const raw = field[2] ?? "";
-    if (raw.trim() === "") {
-      if (key === "links") {
-        const links: ProjectLink[] = [];
-        index += 1;
-        let current: { label?: string; href?: string } | null = null;
-        while (index < lines.length) {
-          const item = lines[index] ?? "";
-          if (/^[A-Za-z0-9_]+:/.test(item)) {
-            break;
-          }
-          const start = /^\s+-\s+(?:label:\s*(.*))?$/.exec(item);
-          if (start !== null) {
-            if (current?.label && current.href) {
-              links.push({ label: current.label, href: current.href });
-            }
-            current = {};
-            if ((start[1] ?? "").trim() !== "") {
-              current.label = unquote(start[1] ?? "");
-            }
-            index += 1;
-            continue;
-          }
-          const label = /^\s+label:\s*(.*)$/.exec(item);
-          if (label !== null && current !== null) {
-            current.label = unquote(label[1] ?? "");
-            index += 1;
-            continue;
-          }
-          const href = /^\s+href:\s*(.*)$/.exec(item);
-          if (href !== null && current !== null) {
-            current.href = unquote(href[1] ?? "");
-            index += 1;
-            continue;
-          }
-          if (/^\s+-\s+/.test(item)) {
-            index += 1;
-            continue;
-          }
-          break;
-        }
-        if (current?.label && current.href) {
-          links.push({ label: current.label, href: current.href });
-        }
-        data[key] = links;
-        continue;
-      }
-      const items: string[] = [];
-      index += 1;
-      while (index < lines.length && /^\s+-\s+/.test(lines[index] ?? "")) {
-        items.push(unquote((lines[index] ?? "").replace(/^\s+-\s+/, "")));
-        index += 1;
-      }
-      data[key] = items;
-      continue;
-    }
-    if (raw.trim() === "[]") {
-      data[key] = [];
-      index += 1;
-      continue;
-    }
-    data[key] = coerce(unquote(raw));
-    index += 1;
+  const data = parseYaml(source);
+  if (data === null || typeof data !== "object" || Array.isArray(data)) {
+    return {};
   }
-  return data;
+  return data as Record<string, unknown>;
 }
 
 function mainLine(file: string, reason: string): string {

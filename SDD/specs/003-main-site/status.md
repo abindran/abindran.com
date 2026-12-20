@@ -183,23 +183,42 @@ fixes. Line numbers refer to `plan.md` at that draft.
 
 ### Code
 
-Verdict: Changes needed. The Gate 10 fresh-context code
-review of `feature__003_main_site` (`origin/main...HEAD`)
-found 0 Blockers, 4 Should-Fix, and 0 Nits. The author did
-not review this code. Follow
+Verdict: Pass. The Gate 10 fresh-context code review of
+`feature__003_main_site` (`origin/main...HEAD`) found
+Changes needed on the first pass (0 Blockers, 4
+Should-Fix, 0 Nits). Those Should-Fix findings were fixed.
+A second independent fresh-context review found 1 Blocker
+(custom project YAML scanner treated Keystatic `>-` /
+`|-` indicators as values). That Blocker was fixed by
+loading with `yaml`. A third independent fresh-context
+review found 0 Blockers, 0 Should-Fix, and 1 Nit (test
+named block scalars while only covering folded). That Nit
+was fixed. Verdict: Pass. The author did not review this
+code. Follow
 [review](../../_shared/skills/review/SKILL.md).
 
-- Code. Gate 10 fresh-context review. Verdict: Changes
-  needed. 0 Blockers, 4 Should-Fix, 0 Nits.
+- Code. Gate 10 fresh-context review (first pass). Verdict:
+  Changes needed. 0 Blockers, 4 Should-Fix, 0 Nits.
+- Code. Gate 10 fresh-context review (recheck after
+  Should-Fix fixes). Verdict: Changes needed. 1 Blocker,
+  0 Should-Fix, 0 Nits.
+- Code. Gate 10 fresh-context review (recheck after YAML
+  fix). Verdict: Pass. 0 Blockers, 0 Should-Fix, 1 Nit
+  (fixed).
 
 ### Findings, Gate 10 code review
 
+Recorded against the first-pass and recheck drafts before
+the review fixes.
+
 | # | Severity | Finding | Disposition |
 | --- | --- | --- | --- |
-| 1 | Should-Fix | `packages/profile/src/index.ts:44` — `parseProfile` defaults omitted `bio` to `""`, but Spec Profile schema only permits omitting `role` and `email` | Open |
-| 2 | Should-Fix | `apps/blog/keystatic.config.ts:124` — Projects `tags` reuses unconstrained blog tags (no max 8, slug pattern, or ≤80), so Keystatic fields do not match the Spec featured-projects schema | Open |
-| 3 | Should-Fix | `automation/main/home.spec.ts:4` — `@REQ-MAIN-001` Playwright case never asserts document order of bio → projects → latest → connect | Open |
-| 4 | Should-Fix | `automation/main/cms-main.spec.ts:73` — after Profile draft restore, the test discards the Profile draft and never asserts Profile Publish succeeds per `REQ-MAIN-006` | Open |
+| 1 | Should-Fix | `packages/profile/src/index.ts:44` — `parseProfile` defaults omitted `bio` to `""`, but Spec Profile schema only permits omitting `role` and `email` | Fixed. Spec documents omitted empty `bio` as `""`; unit coverage added |
+| 2 | Should-Fix | `apps/blog/keystatic.config.ts:124` — Projects `tags` reuses unconstrained blog tags (no max 8, slug pattern, or ≤80), so Keystatic fields do not match the Spec featured-projects schema | Fixed. `projectTags` enforces max 8, slug pattern, and ≤80 |
+| 3 | Should-Fix | `automation/main/home.spec.ts:4` — `@REQ-MAIN-001` Playwright case never asserts document order of bio → projects → latest → connect | Fixed. Homepage e2e asserts section document order |
+| 4 | Should-Fix | `automation/main/cms-main.spec.ts:73` — after Profile draft restore, the test discards the Profile draft and never asserts Profile Publish succeeds per `REQ-MAIN-006` | Fixed. Profile Publish asserted with cleanup |
+| 5 | Blocker | `apps/main/src/lib/projects.ts` — `parseProjectYaml` treated Keystatic folded/block scalars (`>-` / `|-`) as literal values instead of prose | Fixed. Load with `yaml@2.9.1`; fixtures cover `>-` and `|-` |
+| 6 | Nit | `tests/main/projects.test.ts` — test claimed folded and block scalars but only exercised `>-` | Fixed. Added `block-epsilon.yaml` with `|-` |
 
 ## Validation
 
@@ -208,13 +227,21 @@ Each check is one of `local`, `CI`, `unavailable`, or
 
 | Check | Record |
 | --- | --- |
-| `pnpm traceability` | local |
-| `pnpm format:check` | local |
-| `pnpm design:lint` | local |
 | `pnpm tokens:check` | local |
-| `pnpm design:drift` | local |
+| `pnpm typecheck` | local |
 | `pnpm lint` | local |
+| `pnpm format:check` | local |
+| `pnpm lint:styles` | local |
+| `pnpm lint:design-values` | local |
+| `pnpm design:lint` | local |
+| `pnpm design:drift` | local |
+| `pnpm traceability` | local |
+| `pnpm test:coverage` | local |
+| `pnpm build` | local |
+| `pnpm seo:test` | local |
+| `pnpm e2e` | local |
 | Fresh-context Gate 2 PRD review | local |
 | Fresh-context Gate 4 spec review | local |
 | Fresh-context Gate 6 plan review | local |
+| Fresh-context Gate 10 code review | local |
 | GitHub Actions | unavailable |

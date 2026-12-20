@@ -13,6 +13,7 @@
     "@abindran/profile": "workspace:*",
     "@fontsource/inter": "5.2.8",
     "@fontsource/jetbrains-mono": "5.2.8",
-    "astro": "5.18.2"
+    "astro": "5.18.2",
+    "yaml": "2.9.1"
   }
 }
