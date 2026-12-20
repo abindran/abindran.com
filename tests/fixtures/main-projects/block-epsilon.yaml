@@ -1,0 +1,11 @@
+title: Block epsilon
+description: |-
+  Keystatic may dump long descriptions as literal block scalars.
+  This fixture must load the real prose, not the indicator.
+tags:
+  - yaml
+links:
+  - label: Site
+    href: https://example.com/block-epsilon
+order: 5
+draft: false

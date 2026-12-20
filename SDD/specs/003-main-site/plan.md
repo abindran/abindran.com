@@ -1,5 +1,5 @@
 ---
-status: Ready
+status: Delivered
 ---
 
 # Plan: Main site (`abindran.com`)
@@ -11,7 +11,11 @@ status: Ready
 passes, and start Gate 5 plan"). See [status](status.md).
 PRD: [PRD 003](prd.md).
 
-This plan is `Ready` for Gate 6 owner approval. The Gate 6
+This plan is `Approved` at Gate 6 on 2026-12-20. The
+owner's words were "Approve 003 plan (no trailing slash),
+merge PR #22 once CI passes, and start implementation".
+Open question 1 accepted the recommended default: keep
+shipped WebSite `url` without a trailing slash. The Gate 6
 fresh-context review verdict is Pass. See
 [status](status.md). The author did not review this plan.
 
@@ -113,10 +117,10 @@ feature:
   IF `003` merges first, `004` still owns the brand
   rename and the Delivered 001/002 string edits.
 - No shared file requires a merge-order lock beyond the
-  dual-path Keystatic edit in A2: `004` may touch
+  Keystatic path-map edit in A2: `004` may touch
   `ui.brand.name` in the same file; resolve by keeping
-  both the dual-path storage change and the brand string
-  from whichever landed last on `main`.
+  both the repo-root path map and the brand string from
+  whichever landed last on `main`.
 
 ### Plan-named files
 
@@ -205,10 +209,11 @@ Risk and rollback:
   `role` into `sameAs`.
 - Rollback: revert the A1 commit.
 
-### A2. Keystatic dual-path storage, Profile, Projects
+### A2. Keystatic repo-root storage, Profile, Projects
 
-Goal: remove GitHub `pathPrefix`, dual-map every
-collection path, add Profile singleton and Projects
+Goal: remove GitHub `pathPrefix`, map every collection
+path from the repository root (local via
+`localBaseDirectory`), add Profile singleton and Projects
 collection, preserve CMS SRI / fingerprinting /
 trailing-slash / one-tap publish.
 
@@ -216,8 +221,8 @@ Files:
 
 - Edit `apps/blog/keystatic.config.ts`:
   - GitHub storage omits `pathPrefix`.
-  - Dual path map from the spec for posts, notes, series,
-    chapters, uploads, projects, and profile.
+  - Repo-root path map from the spec for posts, notes,
+    series, chapters, uploads, projects, and profile.
   - Singleton `profile` and collection `projects` per the
     spec schemas.
   - Navigation
@@ -226,12 +231,15 @@ Files:
     [Coordination with `004-blog-brand`](#coordination-with-004-blog-brand)).
 - Create tracked
   `apps/main/src/content/projects/.gitkeep`.
+- Add `apps/blog/src/pages/api/keystatic/[...params].ts`
+  with `localBaseDirectory` set to the repository root so
+  local mode can use the same repo-root paths as GitHub
+  (Keystatic rejects `..` and skips symlink dirents).
 - Edit `tests/blog/cms-config.test.ts` in this commit so
   it no longer asserts `pathPrefix: "apps/blog"` and does
-  assert repo-root GitHub paths, the dual local paths,
-  Profile, and Projects. Keep existing SRI / draft /
-  manifest assertions that still apply. No `REQ-MAIN-*`
-  tags yet.
+  assert repo-root paths, `localBaseDirectory`, Profile,
+  and Projects. Keep existing SRI / draft / manifest
+  assertions that still apply. No `REQ-MAIN-*` tags yet.
 
 Verify:
 
@@ -247,10 +255,9 @@ Requirements: `REQ-MAIN-006`, `REQ-MAIN-007`.
 
 Risk and rollback:
 
-- Local paths for projects and profile are relative to
-  `apps/blog`. Confirm Keystatic resolves
-  `../main/...` and `../../packages/...` in local mode.
-  IF not, stop and ask.
+- Keystatic local mode rejects `..` segments and skips
+  symlink dirents. Set `localBaseDirectory` to the repo
+  root and use one repo-root path map for local and GitHub.
 - Rollback: revert the A2 commit.
 
 ### A3. Projects content collection and assertions
@@ -557,9 +564,10 @@ new plan question; the agent does not pick unilaterally.
 
 ## Risks
 
-- Keystatic local resolution of `../main/...` and
-  `../../packages/...` may fail; stop and ask rather than
-  inventing a sync copy into `apps/blog`.
+- Keystatic local mode rejects `..` path segments and skips
+  symlink dirents; `localBaseDirectory` must be the repo
+  root so Profile and Projects share one path map with
+  GitHub (not a second content copy).
 - Companion-panel field capture for Profile/Projects may
   not match Keystatic's accessible names; stop and ask.
 - Cross-app `entries.ts` import must not inflate main's
@@ -568,7 +576,7 @@ new plan question; the agent does not pick unilaterally.
   the owner.
 - Parallel `004-blog-brand` may edit
   `apps/blog/keystatic.config.ts` brand string in the same
-  window as A2; keep dual-path storage and the latest
+  window as A2; keep the repo-root path map and the latest
   brand string from `main`.
 - WebSite JSON-LD `url` slash conflict stays owner-gated
   (Open question 1). Implement does not change

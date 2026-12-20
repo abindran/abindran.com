@@ -1,5 +1,5 @@
 ---
-status: Approved
+status: Delivered
 ---
 
 # Spec: Main site (`abindran.com`)
@@ -197,7 +197,10 @@ file. Both apps depend on `@abindran/profile` with
 `blog: profile.json: <reason>` (existing error prefix; do
 not invent a second profile error channel). Optional `role`
 and `email` keys may be omitted from the JSON file. When
-present as non-strings, parse fails.
+present as non-strings, parse fails. Empty `bio` may also be
+omitted from the JSON file (Keystatic local/GitHub saves
+often drop empty strings); `parseProfile` treats a missing
+`bio` key as `""`.
 
 `personNode` continues to emit:
 
@@ -280,10 +283,9 @@ Published projects render in `order` ascending. Ties break
 by slug ascending. An empty published list shows the empty
 state from `REQ-MAIN-003`.
 
-Keystatic path (GitHub / repo root):
+Keystatic path (repo root, local and GitHub):
 `apps/main/src/content/projects/*`, format YAML, no body
-field. Local-dev path relative to `apps/blog`:
-`../main/src/content/projects/*`.
+field.
 
 ## Latest posts
 
@@ -384,21 +386,25 @@ const storage = import.meta.env.DEV
     };
 ```
 
-### Path dual-map
+### Path map
 
-Local mode resolves relative to `apps/blog`. GitHub mode
-resolves from the repository root. Every collection and
-singleton path uses this dual map:
+Local and GitHub modes both use repository-root paths.
+Local mode sets Keystatic `localBaseDirectory` to the
+repository root (via
+`apps/blog/src/pages/api/keystatic/[...params].ts`) so
+paths do not need a `DEV`/`..` dual map. Keystatic rejects
+`..` path segments and skips symlink dirents when building
+its local tree.
 
-| Resource | Local (`DEV`) | GitHub (production) |
-| --- | --- | --- |
-| Posts | `src/content/posts/*` | `apps/blog/src/content/posts/*` |
-| Notes | `src/content/notes/*` | `apps/blog/src/content/notes/*` |
-| Series | `src/content/series/*` | `apps/blog/src/content/series/*` |
-| Chapters | `src/content/chapters/**` | `apps/blog/src/content/chapters/**` |
-| Post/note/chapter images | `src/assets/uploads` | `apps/blog/src/assets/uploads` |
-| Projects | `../main/src/content/projects/*` | `apps/main/src/content/projects/*` |
-| Profile singleton | `../../packages/profile/profile.json` | `packages/profile/profile.json` |
+| Resource | Path (repo root) |
+| --- | --- |
+| Posts | `apps/blog/src/content/posts/*` |
+| Notes | `apps/blog/src/content/notes/*` |
+| Series | `apps/blog/src/content/series/*` |
+| Chapters | `apps/blog/src/content/chapters/**` |
+| Post/note/chapter images | `apps/blog/src/assets/uploads` |
+| Projects | `apps/main/src/content/projects/*` |
+| Profile singleton | `packages/profile/profile` |
 
 Image `publicPath` stays `/uploads/` (blog public assets).
 Allowed image types, 2 MiB max, and required alt text stay
@@ -501,7 +507,7 @@ existing `JsonLd` component. Nodes:
 - `Person` from `personNode(profile)` (no `email` in
   `sameAs`)
 - `WebSite` with `name` `abindran.com` and `url`
-  `https://abindran.com/`
+  `https://abindran.com` (no trailing slash; Gate 6)
 
 Both homepages continue to emit the same `Person` object
 from `@abindran/profile`.

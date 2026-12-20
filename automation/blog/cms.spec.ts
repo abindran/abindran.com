@@ -43,7 +43,7 @@ async function addTag(
 
 test(
   "the editor is usable on touch and shows a preview",
-  { tag: "@REQ-CMS-001" },
+  { tag: ["@REQ-CMS-001", "@REQ-MAIN-006"] },
   async ({ page }, testInfo) => {
     await withKeystaticLock(async () => {
       const slug = `wave-a-touch-${testInfo.project.name}`;

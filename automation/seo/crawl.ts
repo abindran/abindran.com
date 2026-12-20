@@ -355,7 +355,8 @@ export async function crawlSite(
       ? await measurePage(
           page,
           `http://127.0.0.1:${String(site.port)}${path}`,
-          site.origin === "https://blog.abindran.com",
+          site.origin === "https://blog.abindran.com" ||
+            site.origin === "https://abindran.com",
           path === "/posts/fixture-post/",
         )
       : { lcp: null, cls: 0, inp: null, fontRequests: 0 };
@@ -395,7 +396,8 @@ export async function crawlSite(
       fontRequests: vitals.fontRequests,
       htmlBytes: Buffer.byteLength(fetched.body),
       ...(measured ? { lcp: vitals.lcp, cls: vitals.cls } : {}),
-      ...(site.origin === "https://blog.abindran.com"
+      ...(site.origin === "https://blog.abindran.com" ||
+      site.origin === "https://abindran.com"
         ? { inp: vitals.inp }
         : {}),
       contentImages: images,

@@ -10,7 +10,24 @@ export interface DraftRecord {
   readonly body: string;
   readonly tags: string;
   readonly updatedAt: string;
+  readonly role?: string;
+  readonly email?: string;
+  readonly sameAs?: string;
+  readonly links?: string;
+  readonly order?: number | null;
 }
+
+/**
+ * Draft fields for Profile and Projects companion routes.
+ */
+export type MainDraftRecord = DraftRecord & {
+  readonly collection: "profile" | "projects";
+  readonly role: string;
+  readonly email: string;
+  readonly sameAs: string;
+  readonly links: string;
+  readonly order: number | null;
+};
 
 /**
  * Storage ports for IndexedDB and localStorage.

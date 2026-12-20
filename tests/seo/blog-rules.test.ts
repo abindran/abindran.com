@@ -235,17 +235,33 @@ describe("blog SEO rules", () => {
       "SEO_ASSET_BUDGET blog /search/ same-origin JS gzip exceeds 20 KiB",
     );
     const extra = page("/extra/");
-    const main = site(
+    const { inp: _inp, ...withoutInp } = extra;
+    void _inp;
+    const mainMissing = site(
       [
         {
-          ...extra,
+          ...withoutInp,
           url: "https://abindran.com/extra/",
           canonicals: ["https://abindran.com/extra/"],
         },
       ],
       { origin: "https://abindran.com" },
     );
-    expect(lines(main).some((line) => line.startsWith("SEO_CWV_INP"))).toBe(
+    expect(
+      lines(mainMissing).some((line) => line.startsWith("SEO_CWV_INP")),
+    ).toBe(true);
+    const mainOk = site(
+      [
+        {
+          ...extra,
+          url: "https://abindran.com/extra/",
+          canonicals: ["https://abindran.com/extra/"],
+          inp: 10,
+        },
+      ],
+      { origin: "https://abindran.com" },
+    );
+    expect(lines(mainOk).some((line) => line.startsWith("SEO_CWV_INP"))).toBe(
       false,
     );
     const series = page("/series/fixture-series/", {

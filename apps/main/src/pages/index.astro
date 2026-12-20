@@ -2,24 +2,32 @@
 import { loadProfile } from "@abindran/profile";
 import { homeGraph } from "../../../blog/src/lib/seo.ts";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import Hero from "../components/Hero.astro";
+import Projects from "../components/Projects.astro";
+import LatestPosts from "../components/LatestPosts.astro";
+import Connect from "../components/Connect.astro";
+import { connectLinks, homeDescription } from "../lib/connect.ts";
+import { latestPosts } from "../lib/latest-posts.ts";
+import { loadProjects, publishedProjects } from "../lib/projects.ts";
 
-const loaded = loadProfile();
+const profile = loadProfile();
+const projects = publishedProjects(loadProjects());
+const posts = latestPosts();
+const links = connectLinks(profile);
+const description = homeDescription(profile.bio);
 ---
 
 <BaseLayout
   title="abindran.com"
-  description="abindran.com home page."
-  jsonLd={homeGraph(loaded, "https://abindran.com", "abindran.com")}
+  description={description}
+  jsonLd={homeGraph(profile, "https://abindran.com", "abindran.com")}
 >
-  <header class="site-header">
-    <h1>abindran.com</h1>
-    <nav class="site-nav" aria-label="Site">
-      <a href="https://blog.abindran.com">Blog</a>
-    </nav>
-  </header>
-  {loaded.bio !== "" ? (
-    <main class="site-main">
-      <p class="lede muted">{loaded.bio}</p>
-    </main>
-  ) : null}
+  <PageHeader />
+  <main class="site-main">
+    <Hero profile={profile} />
+    <Projects projects={projects} />
+    <LatestPosts cards={posts} />
+    <Connect links={links} />
+  </main>
 </BaseLayout>

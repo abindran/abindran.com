@@ -88,12 +88,22 @@ describe("drafts", () => {
       "utf8",
     );
     expect(source).toContain("collection: collectionFor()");
-    expect(source).toContain('tags: tagsFromForm().join(",")');
+    expect(source).toContain('tagsFromForm().join(",")');
     expect(source).toContain("querySelectorAll('[role=\"row\"]')");
+    expect(source).toContain("singleton\\/profile");
+    expect(source).toContain("collection/projects");
     expect(source).toContain("await addTag(tag)");
     expect(source).toContain("await clearTags()");
+    expect(source).toContain("await addSameAs(url)");
+    expect(source).toContain("await clearSameAs()");
+    expect(source).toContain("syncSameAsSchedule()");
+    expect(source).toContain("await addLink(link)");
+    expect(source).toContain("await clearLinks()");
+    expect(source).toContain("syncLinksSchedule()");
+    expect(source).toContain('["Name", "Name*"]');
+    expect(source).toContain('["Title", "Title*"]');
     expect(source).toContain("isBrowserDraftNewer(");
-    expect(source).toContain('setLabeledValue(current, ["Title"]');
+    expect(source).toContain('setLabeledValue(current, ["Title", "Title*"]');
     expect(source).toContain('["Slug", "Slug*"]');
     expect(source).toContain('["Description", "Description*"]');
     expect(source).toContain("await setTags(record.tags");

@@ -244,4 +244,19 @@ describe("lint:design-values", () => {
     );
     expect(Object.keys(tokens.color).length).toBeGreaterThan(0);
   });
+
+  test("[REQ-MAIN-011] apps/main styles use generated tokens only", () => {
+    const theme = readRepoFile("apps/main/src/styles/theme.css");
+    expect(theme).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(theme).not.toMatch(/rgb\(|hsl\(/);
+    expect(theme).not.toMatch(/var\(--[^)]+,\s*[^)]+\)/);
+    expect(theme).toContain("var(--spacing-content)");
+    expect(theme).toContain("var(--spacing-touch)");
+    expect(theme).toContain("var(--font-family-sans)");
+    expect(
+      scan(process.cwd()).filter((finding) =>
+        finding.file.startsWith("apps/main/"),
+      ),
+    ).toEqual([]);
+  });
 });

@@ -1,0 +1,11 @@
+title: Folded delta
+description: >-
+  Keystatic multiline descriptions dump as folded scalars.
+  This fixture must load the real prose, not the indicator.
+tags:
+  - yaml
+links:
+  - label: Site
+    href: https://example.com/folded-delta
+order: 4
+draft: false

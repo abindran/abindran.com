@@ -1,0 +1,37 @@
+---
+import type { FeedCard } from "../../../blog/src/lib/entries.ts";
+
+interface Props {
+  cards: readonly FeedCard[];
+}
+
+const { cards } = Astro.props;
+const badge = { post: "Post", note: "Note", series: "Series" } as const;
+---
+
+<section class="home-section" aria-labelledby="home-latest-heading">
+  <h2 id="home-latest-heading">Latest from Abindran Blog</h2>
+  {cards.length === 0 ? (
+    <p class="empty-state">
+      No published Abindran Blog entries yet.{" "}
+      <a href="https://blog.abindran.com/">Abindran Blog</a>
+    </p>
+  ) : (
+    <ol class="feed">
+      {cards.map((card) => (
+        <li class="feed-item stack">
+          <p class="badge">{badge[card.kind]}</p>
+          <a class="feed-title" href={`https://blog.abindran.com${card.path}`}>
+            {card.title}
+          </a>
+          <p class="meta-row">
+            <time datetime={card.date}>{card.date}</time>
+          </p>
+          {card.description !== "" ? (
+            <p class="feed-summary">{card.description}</p>
+          ) : null}
+        </li>
+      ))}
+    </ol>
+  )}
+</section>

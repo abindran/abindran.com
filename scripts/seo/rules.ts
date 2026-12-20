@@ -661,7 +661,7 @@ function checkBlogSeo(site: SiteReport, emit: Emit): void {
       emit("SEO_CWV_CLS", page.path, `CLS ${String(page.cls)}`);
     }
     if (
-      blog &&
+      (blog || site.origin === "https://abindran.com") &&
       (page.inp === undefined || page.inp === null || page.inp > 200)
     ) {
       emit("SEO_CWV_INP", page.path, `INP ${String(page.inp ?? "missing")} ms`);

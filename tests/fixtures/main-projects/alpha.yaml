@@ -1,0 +1,12 @@
+title: Alpha project
+description: First featured project for main site tests.
+tags:
+  - typescript
+  - astro
+links:
+  - label: Repo
+    href: https://github.com/abindran/alpha
+  - label: Site
+    href: https://example.com/alpha
+order: 1
+draft: false
