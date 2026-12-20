@@ -8,7 +8,7 @@ Plan: [plan.md](plan.md).
 
 ## Tasks
 
-- [ ] T1. `REQ-XAUTH-001`. Implement pure RFC 5849 Web
+- [x] T1. `REQ-XAUTH-001`. Implement pure RFC 5849 Web
       Crypto signer in `apps/blog/src/lib/x-oauth.ts`
       (plan I1): `rfc5849Encode`,
       `buildOAuthAuthorizationHeader`, `oauthNonce`.

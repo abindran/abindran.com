@@ -10,13 +10,13 @@ File: `SDD/prd/005-x-persistent-auth/status.md`.
 
 ## Phase
 
-Current phase: Tasks
+Current phase: Implement
 
 The [PRD](prd.md) is `Approved`. The [spec](spec.md) is
 `Approved`. The [plan](plan.md) is `Approved`. The owner's
-Gate 6 words were `Approved` on 2026-12-20. Gate 7 splits
-the approved plan into `tasks.md`. No implementation in
-this change until Gate 8. Follow [Review](#review).
+Gate 6 words were `Approved` on 2026-12-20. Gate 7
+`tasks.md` is written. Gate 8 implements `REQ-XAUTH-001`
+and `REQ-XAUTH-002`. Follow [Review](#review).
 
 ## Approvals
 
