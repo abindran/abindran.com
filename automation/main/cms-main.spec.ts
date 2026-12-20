@@ -31,10 +31,32 @@ test(
       await expect(
         sameAs.getByRole("row", { name: "https://github.com/abindran" }),
       ).toHaveCount(1);
-      await page.waitForTimeout(500);
+      await expect
+        .poll(async () =>
+          page.evaluate(() => {
+            for (const key of Object.keys(localStorage)) {
+              if (!key.startsWith("abindran-cms-draft:")) continue;
+              if (!key.includes("profile")) continue;
+              const record = JSON.parse(localStorage.getItem(key) || "{}");
+              if (
+                record.role === "Systems engineer" &&
+                record.email === "hello@abindran.com" &&
+                String(record.sameAs || "").includes(
+                  "https://github.com/abindran",
+                )
+              ) {
+                return "ok";
+              }
+              return `role:${record.role}|email:${record.email}|sameAs:${record.sameAs}`;
+            }
+            return "missing";
+          }),
+        )
+        .toBe("ok");
       await page.reload();
       await expect(page.getByRole("status")).toHaveText(
         "Restored unsaved draft.",
+        { timeout: 15000 },
       );
       await expect(page.getByLabel("Role or focus")).toHaveValue(
         "Systems engineer",

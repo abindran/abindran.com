@@ -174,6 +174,17 @@
     schedule();
   }
 
+  let lastSameAs = "";
+
+  function syncSameAsSchedule() {
+    if (pauseDrafts || restoring) return;
+    if (collectionFor() !== "profile") return;
+    const sameAs = JSON.stringify(sameAsFromForm());
+    if (sameAs === lastSameAs) return;
+    lastSameAs = sameAs;
+    schedule();
+  }
+
   function tagsAddButton() {
     for (const group of document.querySelectorAll('[role="group"]')) {
       const labelId = group.getAttribute("aria-labelledby");
@@ -285,9 +296,27 @@
     return found;
   }
 
+  function sameAsGroup() {
+    for (const group of document.querySelectorAll('[role="group"]')) {
+      const labelId = group.getAttribute("aria-labelledby");
+      const label = labelId ? document.getElementById(labelId) : null;
+      if ((label?.textContent || "").trim() === "sameAs") return group;
+    }
+    return null;
+  }
+
+  function sameAsRows() {
+    const group = sameAsGroup();
+    if (!group) return [];
+    return [...group.querySelectorAll('[role="row"]')].filter((row) => {
+      const name = (row.getAttribute("aria-label") || "").trim();
+      return name !== "" && row.querySelector("button") !== null;
+    });
+  }
+
   function sameAsFromForm() {
-    return labeledControls("URL")
-      .map((control) => String(control.value || "").trim())
+    return sameAsRows()
+      .map((row) => (row.getAttribute("aria-label") || "").trim())
       .filter(Boolean);
   }
 
@@ -609,7 +638,7 @@
       collection,
       slug: profile ? "profile" : labeledValue(current, ["Slug", "Slug*"]),
       title: profile
-        ? labeledValue(current, ["Name"])
+        ? labeledValue(current, ["Name", "Name*"])
         : labeledValue(current, ["Title"]),
       description: profile
         ? labeledValue(current, ["Bio"])
@@ -856,6 +885,7 @@
         return;
       }
       lastTags = record.tags || "";
+      lastSameAs = record.sameAs || "[]";
       void persist(record);
     }, 300);
     schedulePreviews();
@@ -866,7 +896,7 @@
     const collection = record.collection || collectionFor();
     if (collection === "profile") {
       return (
-        labeledValue(current, ["Name"]) === (record.title || "") &&
+        labeledValue(current, ["Name", "Name*"]) === (record.title || "") &&
         labeledValue(current, ["Bio"]) === (record.description || "") &&
         labeledValue(current, ["Role or focus"]) === (record.role || "") &&
         labeledValue(current, ["Email"]) === (record.email || "") &&
@@ -918,6 +948,54 @@
     }
   }
 
+  async function clearSameAs() {
+    for (;;) {
+      const rows = sameAsRows();
+      if (rows.length === 0) return;
+      const button = rows[0].querySelector("button");
+      if (!button) return;
+      const before = rows.length;
+      button.click();
+      const removed = await waitFor(() => sameAsRows().length < before);
+      if (!removed) return;
+    }
+  }
+
+  async function addSameAs(value) {
+    const ready = await waitFor(() => arrayAddButton("sameAs") !== null);
+    if (!ready) return;
+    const add = arrayAddButton("sameAs");
+    if (!add) return;
+    const before = sameAsFromForm().length;
+    add.click();
+    const opened = await waitFor(() => {
+      const dialog = document.querySelector('[role="dialog"]');
+      return (
+        dialog !== null && dialog.querySelector("input, textarea") !== null
+      );
+    });
+    if (!opened) return;
+    const dialog = document.querySelector('[role="dialog"]');
+    if (!dialog) return;
+    const input = dialog.querySelector("input, textarea");
+    if (!input) return;
+    setControlValue(input, value);
+    const submit = [...dialog.querySelectorAll("button")].find(
+      (button) =>
+        (button.textContent || "").trim() === "Add" &&
+        (button.getAttribute("type") === "submit" ||
+          button.getAttribute("form") !== null),
+    );
+    if (!submit) return;
+    submit.click();
+    await waitFor(
+      () =>
+        sameAsFromForm().includes(value) &&
+        sameAsFromForm().length > before &&
+        document.querySelector('[role="dialog"]') === null,
+    );
+  }
+
   async function setSameAs(urlsJson) {
     let urls = [];
     try {
@@ -926,15 +1004,13 @@
       urls = [];
     }
     if (!Array.isArray(urls)) urls = [];
-    await ensureArrayLength(
-      "sameAs",
-      urls.length,
-      () => labeledControls("URL").length,
-    );
-    const controls = labeledControls("URL");
-    for (let index = 0; index < urls.length; index += 1) {
-      if (!controls[index]) break;
-      setControlValue(controls[index], String(urls[index] || ""));
+    const wanted = urls
+      .map((entry) => String(entry || "").trim())
+      .filter(Boolean);
+    if (JSON.stringify(sameAsFromForm()) === JSON.stringify(wanted)) return;
+    await clearSameAs();
+    for (const url of wanted) {
+      await addSameAs(url);
     }
   }
 
@@ -967,7 +1043,7 @@
     const collection = collectionFor();
     const current = fields();
     if (collection === "profile") {
-      if (!current.Name) return;
+      if (!current.Name && !current["Name*"]) return;
     } else if (collection === "projects") {
       if (!current.Title) return;
     } else {
@@ -1033,6 +1109,7 @@
         status.textContent = "Restored unsaved draft.";
       }
       lastTags = record.tags || "";
+      lastSameAs = record.sameAs || "[]";
       restorePass = id;
       return;
     }
@@ -1044,7 +1121,7 @@
     window.clearTimeout(timer);
     try {
       if (collection === "profile") {
-        setLabeledValue(current, ["Name"], record.title || "");
+        setLabeledValue(current, ["Name", "Name*"], record.title || "");
         setLabeledValue(current, ["Bio"], record.description || "");
         setLabeledValue(current, ["Role or focus"], record.role || "");
         setLabeledValue(current, ["Email"], record.email || "");
@@ -1076,6 +1153,7 @@
       if (!recordMatchesForm(record)) return;
       applied = mark;
       lastTags = record.tags || "";
+      lastSameAs = record.sameAs || "[]";
       restorePass = id;
       status.textContent = "Restored unsaved draft.";
     } finally {
@@ -1147,6 +1225,7 @@
     window.clearTimeout(timer);
     applied = "";
     lastTags = "";
+    lastSameAs = "";
     restorePass = draftId();
     setBodyText("");
     for (const control of Object.values(fields())) {
@@ -1173,7 +1252,7 @@
       pauseDrafts = false;
     };
     if (itemRoute) {
-      void clearDraft(id).finally(finish);
+      void Promise.all([clearDraft(id), clearSameAs()]).finally(finish);
       return;
     }
     void Promise.all([clearDraft(id), clearTags()]).finally(finish);
@@ -1195,10 +1274,14 @@
     if (!active) {
       pauseDrafts = false;
       restorePass = "";
+      applied = "";
       if (existing) existing.remove();
       return;
     }
     if (existing) return;
+    restorePass = "";
+    applied = "";
+    status.textContent = "";
     const tools = document.createElement("div");
     tools.setAttribute("data-cms-tools", "");
     const actions = document.createElement("div");
@@ -1232,6 +1315,7 @@
       if (!isEntryEditorPath(location.pathname) || pauseDrafts) return;
       schedulePreviews();
       syncTagsSchedule();
+      syncSameAsSchedule();
       void restore();
     }, 50);
   }).observe(document.documentElement, { childList: true, subtree: true });

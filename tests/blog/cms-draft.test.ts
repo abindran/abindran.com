@@ -94,6 +94,10 @@ describe("drafts", () => {
     expect(source).toContain("collection/projects");
     expect(source).toContain("await addTag(tag)");
     expect(source).toContain("await clearTags()");
+    expect(source).toContain("await addSameAs(url)");
+    expect(source).toContain("await clearSameAs()");
+    expect(source).toContain("syncSameAsSchedule()");
+    expect(source).toContain('["Name", "Name*"]');
     expect(source).toContain("isBrowserDraftNewer(");
     expect(source).toContain('setLabeledValue(current, ["Title"]');
     expect(source).toContain('["Slug", "Slug*"]');
