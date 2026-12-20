@@ -6,9 +6,10 @@ status: Approved
 
 ## Source spec
 
-[Spec 004 Blog brand](spec.md), `status: Approved` on
-2026-12-20 (`Approve 004 spec, merge PR #19 once CI
-passes, and start Gate 5 plan`). See [status](status.md).
+[Spec 004 Blog brand](spec.md), `status: Delivered` after
+Gate 12. Gate 4 approval on 2026-12-20 was `Approve 004
+spec, merge PR #19 once CI passes, and start Gate 5
+plan`. See [status](status.md).
 PRD: [PRD 004](../../prd/004-blog-brand/prd.md).
 
 This plan adds no work the spec does not require.

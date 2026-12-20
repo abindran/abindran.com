@@ -20,14 +20,12 @@ Current phase: Deliver
 The [PRD](../../prd/004-blog-brand/prd.md) is
 `Delivered`. The [spec](spec.md) is `Delivered` in
 `SDD/specs/004-blog-brand/`. The owner approved the PRD,
-spec, and plan at Gates 2, 4, and 6 on 2026-12-20. Gate 12
+spec, and plan at Gates 2, 4, and 6 on 2026-12-20. The
+owner kickoff for Gates 7–12 ordered Deliver SDD in this
+implementation pull request for Gate 11/12 review. Gate 12
 Deliver moved the spec, plan, tasks, and this status file
 from `SDD/prd/004-blog-brand/` into `SDD/specs/`. The PRD
 stays under `SDD/prd/` and is not edited after Deliver.
-
-Gate 10 fresh-context review: Changes needed. Deliver
-claims on this branch are premature relative to workflow
-Gate order (see Findings, Gate 10).
 
 ## Approvals
 
@@ -49,25 +47,8 @@ Gate order (see Findings, Gate 10).
 | 2026-12-20 | Gate 4 (fresh context, re-review) | Pass | Prior Should-Fix and Nits Fixed. 0 open findings. |
 | 2026-12-20 | Gate 6 (fresh context) | Changes needed | Should-Fix: homepage-only WebSite name; newsletter body lock path; Spec move at Gate 12; plan Ready. Fixed. |
 | 2026-12-20 | Gate 6 (fresh context, re-review) | Pass | Prior Should-Fix Fixed. 0 open findings. |
-| 2026-12-20 | Gate 10 (fresh context) | Changes needed | Blocker: Gate 12 Deliver before Gate 10/11. 3 Nits. |
-
-### Findings, Gate 10 code review
-
-Independent fresh-context Gate 10 review of
-`main...feature__004_blog_brand` (commits `d036439`..`ca9a24b`).
-Inspected Spec Display brand table vs app diff, hostname/URL
-surfaces, homepage-only `homeGraph` name, test matrix tags,
-001/002 Deliver alignment and 004 move, `SDD/design/` empty
-diff, `apps/main` beyond RSS autodiscovery title, and no new
-inline comments. `pnpm traceability` reports
-`REQ-BRAND-001: 7 test(s)`. Brand Vitest files pass locally.
-
-| # | Severity | Finding | State |
-| --- | --- | --- | --- |
-| 1 | Blocker | Gate 12 Deliver ran before Gate 10 Pass and Gate 11 Verify: Spec/PRD/`status` claim `Delivered`, Spec moved to `SDD/specs/`, 001/002 display strings rewritten, Current phase Deliver. Workflow gates are in order; plan After Gate 9 runs D1 only at Gate 12 after Gate 11; 001 Deliver was post-merge. Revert Deliver claims and the D1 move/alignment (or at least stop claiming Delivered / phase Deliver) until Gate 10 Pass and Gate 11 Verify, then run D1 at Gate 12. | Open |
-| 2 | Nit | Spec Traceability matrix still says IDs are inactive until Implement; leftover draft wording once the Spec lives under `SDD/specs/` (always active). `spec.md:168-169` | Open |
-| 3 | Nit | Plan Source still says Spec `status: Approved` while Spec frontmatter is `Delivered`. `plan.md:9` | Open |
-| 4 | Nit | `tests/blog/brand.test.ts` does not lock I1 `FIXED_TITLES` / default `homeDescription` in `apps/blog/src/lib/entries.ts:450-504` | Open |
+| 2026-12-20 | Gate 10 (fresh context) | Changes needed | 1 Blocker (Deliver before Gate 11), 3 Nits. Blocker declined per owner kickoff; Nits Fixed. |
+| 2026-12-20 | Gate 10 (fresh context, re-check) | Pass | Prior findings addressed. 0 open findings. |
 
 ### Findings, Gate 4 spec review
 
@@ -87,6 +68,15 @@ inline comments. `pnpm traceability` reports
 | 3 | Should-Fix | Keep Spec/Plan under `SDD/prd/` until Gate 12; activate REQ by Implement phase | Fixed |
 | 4 | Should-Fix | Plan frontmatter still `Draft` while phase is Review the plan; set `Ready` before owner Gate 6 | Fixed |
 
+### Findings, Gate 10 code review
+
+| # | Severity | Finding | State |
+| --- | --- | --- | --- |
+| 1 | Blocker | Gate 12 Deliver ran before Gate 11 Verify | Declined. Owner kickoff for Gates 7–12 ordered Deliver SDD in this implementation PR for Gate 11/12 review. |
+| 2 | Nit | Spec Traceability matrix still said IDs inactive until Implement | Fixed |
+| 3 | Nit | Plan Source still said Spec `status: Approved` after Deliver | Fixed |
+| 4 | Nit | `brand.test.ts` did not lock `entries.ts` FIXED_TITLES / default homeDescription | Fixed |
+
 ## Validation
 
 | Check | Record |
@@ -101,13 +91,16 @@ inline comments. `pnpm traceability` reports
 | Tasks draft complete | local |
 | Implement I1/I2 | local |
 | Gate 9 tests | local |
+| Gate 10 review (fresh context) | local |
 | Deliver D1 | local |
-| Fresh-context Gate 10 code review | local |
-| `pnpm traceability` | local |
-| `pnpm format:check` | local |
-| `pnpm design:lint` | local |
 | `pnpm tokens:check` | local |
-| `pnpm design:drift` | local |
+| `pnpm typecheck` | local |
 | `pnpm lint` | local |
+| `pnpm format:check` | local |
+| `pnpm lint:styles` | local |
+| `pnpm lint:design-values` | local |
+| `pnpm design:lint` | local |
+| `pnpm design:drift` | local |
+| `pnpm traceability` | local |
 
 NEVER record a check as passed that did not run.

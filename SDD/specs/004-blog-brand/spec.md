@@ -165,9 +165,6 @@ requirement active. Follow
 | --- | --- | --- |
 | `REQ-BRAND-001` | `tests/blog/brand.test.ts` | `automation/blog/home.spec.ts`, `automation/blog/identity.spec.ts`, `automation/blog/newsletter.spec.ts` |
 
-Until Current phase is Implement or later, these IDs are
-not active for the traceability checker.
-
 ## Owner-only
 
 The agent lists these and does not work around them.

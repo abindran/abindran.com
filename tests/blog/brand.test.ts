@@ -57,6 +57,10 @@ describe("blog display brand", () => {
     expect(og).toContain('ogSvg("Abindran Blog", "Blog", 512, 512, paint)');
     expect(og).toContain('badgeFor(path, "Abindran Blog")');
 
+    const entries = readRepoFile("apps/blog/src/lib/entries.ts");
+    expect(entries).toContain('"Abindran Blog"');
+    expect(entries).toContain('homeDescription = "Abindran Blog home page."');
+
     const mail = confirmationMail("reader@example.com", "token-value");
     expect(mail.text.split("\n")[0]).toBe(
       "Confirm your subscription to Abindran Blog.",
