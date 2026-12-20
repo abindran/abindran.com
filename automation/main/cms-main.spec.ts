@@ -64,12 +64,16 @@ test(
       await expect(
         sameAs.getByRole("row", { name: "https://github.com/abindran" }),
       ).toHaveCount(1);
-      await page.getByRole("button", { name: "Discard draft" }).click();
       const size = await page.evaluate(() => ({
         scroll: document.documentElement.scrollWidth,
         client: document.documentElement.clientWidth,
       }));
       expect(size.scroll).toBeLessThanOrEqual(size.client);
+      await Promise.all([
+        page.waitForURL(/\/keystatic\/singleton\/profile\/?$/),
+        page.getByRole("button", { name: "Discard draft" }).click(),
+      ]);
+      await expect(page.getByLabel("Role or focus")).toHaveValue("");
 
       await page.goto(`${cms}collection/projects/create/`);
       await expect(page.locator("[data-cms-tools]")).toHaveCount(1);
