@@ -3,6 +3,9 @@ import "@fontsource/inter/latin-400.css";
 import "@fontsource/inter/latin-600.css";
 import "@fontsource/inter/latin-700.css";
 import "@fontsource/jetbrains-mono/latin-400.css";
+import interLatin400 from "@fontsource/inter/files/inter-latin-400-normal.woff2?url";
+import interLatin600 from "@fontsource/inter/files/inter-latin-600-normal.woff2?url";
+import interLatin700 from "@fontsource/inter/files/inter-latin-700-normal.woff2?url";
 import "@abindran/design-tokens/tokens.css";
 import JsonLd from "../../../blog/src/components/JsonLd.astro";
 import { ogImageUrl } from "../../../blog/src/lib/seo.ts";
@@ -30,6 +33,27 @@ const image = ogImageUrl("https://abindran.com", pagePath);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link
+      rel="preload"
+      href={interLatin400}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href={interLatin600}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href={interLatin700}
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />

@@ -1397,7 +1397,9 @@ Main `robots.txt` stays the 001 body. Both homepages, via
 - Tailwind is not installed. See [OQ-4](#oq-4).
 - No font file is requested while `fontFamily` is empty.
   When `fontFamily` has leaves, Inter and JetBrains Mono
-  load with `font-display: swap` from `@fontsource/*`.
+  load with `font-display: swap` from `@fontsource/*`, and
+  each layout preloads the latin `woff2` files so Core Web
+  Vitals stay inside the CLS budget.
 - The OG generator follows [OG images](#og-images). It
   adds no color literal while a color leaf is absent.
 
