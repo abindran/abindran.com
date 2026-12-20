@@ -535,27 +535,33 @@ measure (`--spacing-content`), sticky header chrome
 (`--spacing-touch`), and `150ms` ease-out micro-transitions
 that honor `prefers-reduced-motion: reduce`. Site nav links
 are editorial text links with `aria-current="page"`
-underline styling; the theme toggle is a distinct outline
-pill. Footer links use muted text without default underline
-emphasis. `apps/blog/src/styles/content.css` styles prose,
-code, math, diagrams, and the newsletter card with the same
-tokens. `apps/main` shares the same light/dark token
-surfaces and header/nav language without a theme toggle.
+underline styling; the theme toggle is a distinct circular
+icon button with inline SVG moon and sun icons
+(`aria-hidden="true"`). Footer links use muted text without
+default underline emphasis. The newsletter card shows a
+`Newsletter` heading and a short editorial description
+above the email form. `apps/blog/src/styles/content.css`
+styles prose, code, math, diagrams, and the newsletter card
+with the same tokens. `apps/main` shares the same light/dark
+token surfaces and header/nav language without a theme
+toggle.
 
 An inline head script reads `localStorage` key `theme`.
 The only stored values it honors are `light` and `dark`.
 Any other value leaves the document on the system scheme.
-The toggle is a button. Its accessible name is
-`Use light mode` when the active scheme is dark, and
-`Use dark mode` when the active scheme is light. The active
-scheme is the stored value, or the system preference when
-nothing is stored. Activating it writes the other value and
-sets `document.documentElement.dataset.theme`. The toggle
-adds `theme-switching` on the root for that update so
-`150ms` color and background transitions do not interpolate
-light tokens onto the dark surface. No stylesheet sets
-`color`, `background-color`, `font-family`, or `z-index` to
-a literal. No width media query.
+The toggle is a button. Visible label is the icon only: moon
+when the active scheme is light, sun when it is dark. Its
+accessible name and `title` are `Use light mode` when the
+active scheme is dark, and `Use dark mode` when the active
+scheme is light. The active scheme is the stored value, or
+the system preference when nothing is stored. Activating it
+writes the other value and sets
+`document.documentElement.dataset.theme`. The toggle adds
+`theme-switching` on the root for that update so `150ms`
+color and background transitions do not interpolate light
+tokens onto the dark surface. No stylesheet sets `color`,
+`background-color`, `font-family`, or `z-index` to a
+literal. No width media query.
 
 ## Wireframes
 
@@ -570,8 +576,8 @@ Fixture homepage:
 ```
 +------------------------------+
 | blog.abindran.com            |
-| Home Series Tags Search (pill|
-| Use light mode)              |
+| Home Series Tags Search (icon|
+| theme toggle)                |
 | intro bio, when bio is set   |
 +------------------------------+
 | Series                       |
@@ -590,6 +596,9 @@ Fixture homepage:
 | 2026-11-02                   |
 | A fixture note for tests.    |
 +------------------------------+
+| Newsletter                   |
+| Get notified when new posts  |
+| and series are published.    |
 | Email [____] [Subscribe]     |
 +------------------------------+
 | Home Series Tags Search      |
@@ -613,6 +622,9 @@ Post, Note, or chapter:
 +------------------------------+
 | Comments, only when Giscus   |
 | is configured                |
+| Newsletter                   |
+| Get notified when new posts  |
+| and series are published.    |
 | Email [____] [Subscribe]     |
 +------------------------------+
 ```

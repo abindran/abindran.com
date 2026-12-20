@@ -155,11 +155,14 @@ Shared editorial chrome (token-backed CSS only):
   compact nav row. Nav destinations are text links with
   muted color, transparent fill, and a 2px current-page
   underline using `accent`. The theme toggle is a separate
-  outline pill (`radius.full`) so it does not read as
-  another nav destination. Every control keeps `touch`
+  circular icon button (`radius.full`, `touch` square)
+  with a moon icon in light mode and a sun icon in dark
+  mode; accessible name and `title` stay `Use dark mode`
+  / `Use light mode`. Every control keeps `touch`
   minimum height.
 - Newsletter card: `surface` fill, `border` stroke,
-  `radius.lg`, and a wrapping row of email field plus
+  `radius.lg`, a `Newsletter` heading with a short
+  editorial lede, and a wrapping row of email field plus
   indigo `accent` Subscribe button. Focus uses the
   `accent` ring. Stacks when the row cannot fit.
 - Footer: calm muted text links, subtle top border, no

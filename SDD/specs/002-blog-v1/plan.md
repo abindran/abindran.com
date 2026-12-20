@@ -483,7 +483,7 @@ Verify:
 | `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm lint:styles`, `pnpm lint:design-values` | Exit `0` |
 | `pnpm build` | Exit `0` |
 | `grep -c 'href="https://blog.abindran.com/rss.xml"' apps/main/dist/index.html apps/blog/dist/index.html` | `1` in each file |
-| Blog home HTML | `h1` `blog.abindran.com`, a button `Use light mode` or `Use dark mode`, a link `Search` to `/search/`, and `No published entries.` |
+| Blog home HTML | `h1` `blog.abindran.com`, a theme toggle button whose accessible name is `Use light mode` or `Use dark mode`, a link `Search` to `/search/`, and `No published entries.` |
 | `curl` the built blog `/series/`, `/tags/`, `/search/`, and `/newsletter/confirmed/` through `serve:static` | `200` and the titles in the page-metadata table |
 | Built blog `robots.txt` | The spec body, including `Disallow: /keystatic` and `Disallow: /api` |
 | `pnpm test` | Exit `0` |

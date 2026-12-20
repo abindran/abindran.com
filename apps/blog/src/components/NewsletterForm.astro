@@ -1,7 +1,13 @@
 ---
 ---
 
-<section class="newsletter" aria-label="Newsletter">
+<section class="newsletter" aria-labelledby="newsletter-heading">
+  <h2 id="newsletter-heading" class="newsletter-title">
+    Newsletter
+  </h2>
+  <p class="newsletter-lede muted">
+    Get notified when new posts and series are published.
+  </p>
   <form
     method="post"
     action="/api/newsletter/subscribe/"
