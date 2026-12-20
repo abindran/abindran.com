@@ -75,7 +75,7 @@ test(
       await expect(page.locator("[data-cms-tools]")).toHaveCount(1);
       await page.getByLabel("Title").fill(slug);
       await page.getByLabel("Description").fill(`Description for ${slug}`);
-      await page.getByLabel("Order").fill("99");
+      await page.getByRole("textbox", { name: "Order" }).fill("99");
       const links = page.getByRole("group", { name: "Links" });
       if ((await links.getByLabel("Label").count()) === 0) {
         await links.getByRole("button", { name: "Add", exact: true }).click();
