@@ -58,7 +58,9 @@ const links = [
     paint();
     button.addEventListener("click", function () {
       const next = active() === "dark" ? "light" : "dark";
-      document.documentElement.dataset.theme = next;
+      const root = document.documentElement;
+      root.classList.add("theme-switching");
+      root.dataset.theme = next;
       try {
         localStorage.setItem("theme", next);
       } catch (error) {
@@ -66,6 +68,11 @@ const links = [
       }
       paint();
       document.dispatchEvent(new CustomEvent("themechange", { detail: next }));
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          root.classList.remove("theme-switching");
+        });
+      });
     });
   })();
 </script>

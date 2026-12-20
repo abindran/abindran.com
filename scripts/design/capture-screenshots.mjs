@@ -20,39 +20,36 @@ const pages = [
   { name: "blog-search", url: `${blog}/search/` },
 ];
 
-async function shoot(browserType, label, contextOptions) {
+async function shoot(browserType, label, contextOptions, scheme) {
   const browser = await browserType.launch();
-  const context = await browser.newContext(contextOptions);
+  const context = await browser.newContext({
+    ...contextOptions,
+    colorScheme: scheme,
+  });
   const page = await context.newPage();
   for (const target of pages) {
     await page.goto(target.url, { waitUntil: "networkidle" });
-    await page.evaluate(() => {
-      document.documentElement.dataset.theme = "light";
-    });
     await page.screenshot({
-      path: join(out, `${target.name}-${label}-light.png`),
+      path: join(out, `${target.name}-${label}-${scheme}.png`),
       fullPage: true,
     });
-    await page.evaluate(() => {
-      document.documentElement.dataset.theme = "dark";
-    });
-    await page.emulateMedia({ colorScheme: "dark" });
-    await page.screenshot({
-      path: join(out, `${target.name}-${label}-dark.png`),
-      fullPage: true,
-    });
-    await page.emulateMedia({ colorScheme: "light" });
   }
   await browser.close();
 }
 
-await shoot(chromium, "desktop", {
-  viewport: { width: 1280, height: 800 },
-  colorScheme: "light",
-});
-await shoot(webkit, "iphone", {
-  ...devices["iPhone 15"],
-  colorScheme: "light",
-});
+await shoot(
+  chromium,
+  "desktop",
+  { viewport: { width: 1280, height: 800 } },
+  "light",
+);
+await shoot(
+  chromium,
+  "desktop",
+  { viewport: { width: 1280, height: 800 } },
+  "dark",
+);
+await shoot(webkit, "iphone", { ...devices["iPhone 15"] }, "light");
+await shoot(webkit, "iphone", { ...devices["iPhone 15"] }, "dark");
 
 console.log(`screenshots written under ${out}`);

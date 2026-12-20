@@ -16,5 +16,19 @@ test(
       .toBe("light");
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.getByRole("button", { name: "Use dark mode" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page.locator(".feed-title").first()).toHaveCSS(
+      "color",
+      "rgb(241, 245, 249)",
+    );
+    await expect(page.locator(".field input")).toHaveCSS(
+      "background-color",
+      "rgb(11, 15, 25)",
+    );
+    await expect(page.locator(".site-footer a").first()).toHaveCSS(
+      "color",
+      "rgb(148, 163, 184)",
+    );
   },
 );

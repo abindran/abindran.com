@@ -550,9 +550,12 @@ The toggle is a button. Its accessible name is
 `Use dark mode` when the active scheme is light. The active
 scheme is the stored value, or the system preference when
 nothing is stored. Activating it writes the other value and
-sets `document.documentElement.dataset.theme`. No
-stylesheet sets `color`, `background-color`, `font-family`,
-or `z-index` to a literal. No width media query.
+sets `document.documentElement.dataset.theme`. The toggle
+adds `theme-switching` on the root for that update so
+`150ms` color and background transitions do not interpolate
+light tokens onto the dark surface. No stylesheet sets
+`color`, `background-color`, `font-family`, or `z-index` to
+a literal. No width media query.
 
 ## Wireframes
 
