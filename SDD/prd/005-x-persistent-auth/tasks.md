@@ -12,7 +12,7 @@ Plan: [plan.md](plan.md).
       Crypto signer in `apps/blog/src/lib/x-oauth.ts`
       (plan I1): `rfc5849Encode`,
       `buildOAuthAuthorizationHeader`, `oauthNonce`.
-- [ ] T2. `REQ-XAUTH-001`, `REQ-XAUTH-002`. Wire
+- [x] T2. `REQ-XAUTH-001`, `REQ-XAUTH-002`. Wire
       four-secret trimmed gate and exported `publishX` in
       `apps/blog/src/lib/distribute.ts` (plan I2): remove
       `AAAAAAAAAAAAAAAAAAAAA` prefix check and Bearer auth

@@ -1,3 +1,5 @@
+import { buildOAuthAuthorizationHeader, oauthNonce } from "./x-oauth.ts";
+
 /**
  * Platforms that accept a distribute request.
  */
@@ -36,7 +38,10 @@ export interface DistributeSecrets {
   readonly DEVTO_API_KEY?: string;
   readonly HASHNODE_TOKEN?: string;
   readonly HASHNODE_PUBLICATION_ID?: string;
+  readonly X_API_KEY?: string;
+  readonly X_API_SECRET?: string;
   readonly X_ACCESS_TOKEN?: string;
+  readonly X_ACCESS_TOKEN_SECRET?: string;
   readonly BLUESKY_IDENTIFIER?: string;
   readonly BLUESKY_APP_PASSWORD?: string;
 }
@@ -45,7 +50,10 @@ const SECRET_KEYS = [
   "DEVTO_API_KEY",
   "HASHNODE_TOKEN",
   "HASHNODE_PUBLICATION_ID",
+  "X_API_KEY",
+  "X_API_SECRET",
   "X_ACCESS_TOKEN",
+  "X_ACCESS_TOKEN_SECRET",
   "BLUESKY_IDENTIFIER",
   "BLUESKY_APP_PASSWORD",
 ] as const satisfies readonly (keyof DistributeSecrets)[];
@@ -97,6 +105,8 @@ export interface DistributeInput {
   readonly production: boolean;
   readonly fetchImpl?: typeof fetch;
   readonly now?: Date;
+  readonly oauthNonce?: string;
+  readonly oauthTimestamp?: string;
 }
 
 /**
@@ -285,11 +295,15 @@ function secretsPresent(
     return Boolean(secrets.HASHNODE_TOKEN && secrets.HASHNODE_PUBLICATION_ID);
   }
   if (platform === "x") {
-    const token = secrets.X_ACCESS_TOKEN;
-    if (token === undefined || token === "") {
-      return false;
-    }
-    return !token.startsWith("AAAAAAAAAAAAAAAAAAAAA");
+    const keys = [
+      secrets.X_API_KEY,
+      secrets.X_API_SECRET,
+      secrets.X_ACCESS_TOKEN,
+      secrets.X_ACCESS_TOKEN_SECRET,
+    ] as const;
+    return keys.every(
+      (value) => typeof value === "string" && value.trim() !== "",
+    );
   }
   if (platform === "bluesky") {
     return Boolean(secrets.BLUESKY_IDENTIFIER && secrets.BLUESKY_APP_PASSWORD);
@@ -393,16 +407,45 @@ async function publishHashnode(
   return { url };
 }
 
-async function publishX(
+/**
+ * Posts companion text to X under OAuth 1.0a User Context.
+ *
+ * @param companion - Companion text to post.
+ * @param secrets - Distribute secrets with four X OAuth values.
+ * @param fetchImpl - Fetch implementation.
+ * @param now - Clock used for the OAuth timestamp when not overridden.
+ * @param oauthNonceOverride - Optional fixed nonce for tests.
+ * @param oauthTimestampOverride - Optional fixed timestamp for tests.
+ * @returns The published status URL.
+ */
+export async function publishX(
   companion: string,
   secrets: DistributeSecrets,
   fetchImpl: typeof fetch,
+  now: Date,
+  oauthNonceOverride?: string,
+  oauthTimestampOverride?: string,
 ): Promise<{ readonly url: string }> {
+  const consumerKey = (secrets.X_API_KEY ?? "").trim();
+  const consumerSecret = (secrets.X_API_SECRET ?? "").trim();
+  const accessToken = (secrets.X_ACCESS_TOKEN ?? "").trim();
+  const accessTokenSecret = (secrets.X_ACCESS_TOKEN_SECRET ?? "").trim();
+  const authorization = await buildOAuthAuthorizationHeader({
+    consumerKey,
+    consumerSecret,
+    accessToken,
+    accessTokenSecret,
+    method: "POST",
+    url: "https://api.x.com/2/tweets",
+    oauthNonce: oauthNonceOverride ?? oauthNonce(),
+    oauthTimestamp:
+      oauthTimestampOverride ?? String(Math.floor(now.getTime() / 1000)),
+  });
   const response = await fetchImpl("https://api.x.com/2/tweets", {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      authorization: `Bearer ${secrets.X_ACCESS_TOKEN ?? ""}`,
+      authorization,
     },
     body: JSON.stringify({ text: companion }),
   });
@@ -547,7 +590,14 @@ export async function handleDistribute(
         fetchImpl,
       );
     } else if (input.platform === "x") {
-      published = await publishX(companion, input.secrets, fetchImpl);
+      published = await publishX(
+        companion,
+        input.secrets,
+        fetchImpl,
+        now,
+        input.oauthNonce,
+        input.oauthTimestamp,
+      );
     } else {
       published = await publishBluesky(
         companion,
