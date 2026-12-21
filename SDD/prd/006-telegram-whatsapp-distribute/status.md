@@ -85,6 +85,25 @@ Follow [review](../../_shared/skills/review/SKILL.md).
 - Plan. Gate 6 fresh-context review (nit recheck). Verdict:
   Pass. 0 Blockers, 0 Should-Fix, 0 Nits.
 
+### Code
+
+Verdict: Changes needed. The Gate 10 fresh-context code
+review of branch
+`feature__006_telegram_whatsapp_distribute` against Spec
+`REQ-TELE-001`, `REQ-TELE-002`, and `REQ-WAHELP-001` found
+0 Blockers, 2 Should-Fix, and 3 Nits. Spec contracts for
+announcement construction, configured gate/trim,
+`sendMessage` shape, success URL ladder, `over_limit`,
+fallback redaction, WhatsApp `wa.me` Share, CSRF/session,
+and the other seven platforms match the implementation.
+Plan-named files/exports are present. `SDD/design/` and
+Delivered 002 / glossary / tech-stack are untouched. The
+author did not review this code. Follow
+[review](../../_shared/skills/review/SKILL.md).
+
+- Code. Gate 10 fresh-context review (first pass). Verdict:
+  Changes needed. 0 Blockers, 2 Should-Fix, 3 Nits.
+
 ### Findings, Gate 2 PRD review
 
 Recorded against the first-pass draft before the review
@@ -146,6 +165,20 @@ review fixes. Line numbers refer to that draft.
 | 7 | Nit | Traceability summary for `REQ-TELE-001` / `REQ-TELE-002` omitted `tests/blog/preview.test.ts` while T1 required those tags there | Fixed. Summary lists `preview.test.ts` for both TELE REQs |
 | 8 | Nit | WhatsApp Share preview metadata soft-locked (`shareUrl` or `extraAction`) | Fixed. Optional `shareUrl?: string` only for `whatsapp`; Share renders when present |
 
+### Findings, Gate 10 code review
+
+Recorded against
+`feature__006_telegram_whatsapp_distribute` at
+`7a5cadf`. Line numbers refer to that tip.
+
+| # | Severity | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | Should-Fix | `tests/blog/community-announce.test.ts:132` — cms.js “matches fixtures” case only asserts source substrings; Plan T1 requires locking the duplicated cms.js announcement / Share helpers to the same Spec fixtures as `community-announce.ts` (Share builds text in cms.js without POST) | Open |
+| 2 | Should-Fix | `tests/blog/distribute.test.ts:659` — outbound Telegram cases use already-trimmed secrets; no case covers padded `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` → configured and Bot API uses trimmed values (Spec trimmed-use rule; Plan edge cases) | Open |
+| 3 | Nit | `automation/blog/preview.spec.ts:13` — title still says “seven platforms” after nine-platform chrome landed | Open |
+| 4 | Nit | `tests/blog/distribute.test.ts:898` — missing exact 4096-allowed / 4097-`over_limit` boundary and WhatsApp over-length still-200 cases from Plan edge cases | Open |
+| 5 | Nit | `apps/blog/src/cms/preview-rows.ts:96` — mutable `-readonly` cast to attach optional `shareUrl` is noisier than a conditional object build | Open |
+
 ## Validation
 
 Each check is one of `local`, `CI`, `unavailable`, or
@@ -162,6 +195,7 @@ Each check is one of `local`, `CI`, `unavailable`, or
 | Plan draft complete | local |
 | Gate 6 review (fresh context) | local |
 | Gate 6 owner approval | local |
+| Gate 10 review (fresh context) | local |
 | `pnpm traceability` | local |
 | `pnpm format:check` | local |
 | `pnpm design:lint` | local |
