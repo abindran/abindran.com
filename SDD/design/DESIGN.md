@@ -25,6 +25,16 @@ colors:
   dark-accent-hover: "#A5B4FC"
   dark-danger: "#F87171"
   dark-success: "#4ADE80"
+  heatmap-0: "#ebedf0"
+  heatmap-1: "#9be9a8"
+  heatmap-2: "#40c463"
+  heatmap-3: "#30a14e"
+  heatmap-4: "#216e39"
+  dark-heatmap-0: "#161b22"
+  dark-heatmap-1: "#0e4429"
+  dark-heatmap-2: "#006d32"
+  dark-heatmap-3: "#26a641"
+  dark-heatmap-4: "#39d353"
 typography:
   sans:
     fontFamily: '"Inter", ui-sans-serif, system-ui, -apple-system, sans-serif'
@@ -82,7 +92,10 @@ accent is indigo (`accent` / `accent-hover`). `primary`
 matches `accent` so the design.md primary-color rule is
 satisfied without a second brand hue. Dark mode uses near-ink
 surfaces and a lighter indigo accent. Danger and success are
-semantic only. Normative values are in `@tokens/tokens.json`.
+semantic only. Activity heatmap intensity uses GitHub-style
+green leaves `heatmap-0` through `heatmap-4` (empty through
+high) and matching `dark-heatmap-0` through `dark-heatmap-4`
+for dark mode. Normative values are in `@tokens/tokens.json`.
 
 ## Typography
 
