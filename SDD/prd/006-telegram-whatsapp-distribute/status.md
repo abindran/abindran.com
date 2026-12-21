@@ -10,13 +10,13 @@ File: `SDD/prd/006-telegram-whatsapp-distribute/status.md`.
 
 ## Phase
 
-Current phase: Plan
+Current phase: Tasks
 
 The [PRD](prd.md) is `Approved`. The [spec](spec.md) is
-`Approved` after Gate 4 fresh-context review Pass and the
-owner's pre-approval that takes effect once that review
-passes. Gate 5 Plan is next and is not in this change.
-Follow [Review](#review).
+`Approved`. The [plan](plan.md) is `Approved` after Gate 6
+fresh-context review Pass and the owner's pre-approval that
+takes effect once that review passes. Gate 7 Tasks is next
+and is not in this change. Follow [Review](#review).
 
 ## Approvals
 
@@ -24,6 +24,7 @@ Follow [Review](#review).
 | --- | --- | --- |
 | 2026-12-21 | Gate 2 | Approved |
 | 2026-12-21 | Gate 4 | pre-approved Gates 4 and 6 to proceed through Spec, Plan, Feature, and Deliver once each gate's fresh-context review passes |
+| 2026-12-21 | Gate 6 | The owner (Shankaranaarayanan D T) explicitly pre-approved Gate 6 on 2026-12-21 once the fresh-context Gate 6 Plan review passes |
 
 ## Review
 
@@ -63,6 +64,25 @@ Follow [review](../../_shared/skills/review/SKILL.md).
 - Spec. Gate 4 fresh-context review (third pass). Verdict:
   Pass. 0 Blockers, 0 Should-Fix, 2 Nits.
 - Spec. Gate 4 fresh-context review (nit recheck). Verdict:
+  Pass. 0 Blockers, 0 Should-Fix, 0 Nits.
+
+### Plan
+
+Verdict: Pass. The Gate 6 fresh-context Plan review of
+`SDD/prd/006-telegram-whatsapp-distribute/plan.md` found
+Changes needed on the first pass (0 Blockers, 2 Should-Fix,
+4 Nits). Those findings were fixed. A second independent
+fresh-context re-review found 0 Blockers, 0 Should-Fix, and
+2 Nits. Those Nits were fixed. A third independent
+fresh-context recheck found 0 Blockers, 0 Should-Fix, and
+0 Nits. Verdict: Pass. The author did not review this Plan.
+Follow [review](../../_shared/skills/review/SKILL.md).
+
+- Plan. Gate 6 fresh-context review (first pass). Verdict:
+  Changes needed. 0 Blockers, 2 Should-Fix, 4 Nits.
+- Plan. Gate 6 fresh-context review (second pass). Verdict:
+  Pass. 0 Blockers, 0 Should-Fix, 2 Nits.
+- Plan. Gate 6 fresh-context review (nit recheck). Verdict:
   Pass. 0 Blockers, 0 Should-Fix, 0 Nits.
 
 ### Findings, Gate 2 PRD review
@@ -107,6 +127,25 @@ review fixes. Line numbers refer to that draft.
 | 10 | Nit | Empty `user` after `@` strip could yield `https://t.me//<m>` | Fixed. Fall through when remaining user is empty |
 | 11 | Nit | Open question 3 said “Signing/API” though Telegram has no signing | Fixed. Wording is Bot API uses trimmed values |
 
+### Findings, Gate 6 plan review
+
+Recorded against the first-pass Plan draft before the
+review fixes. Line numbers refer to that draft.
+
+| # | Severity | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | Should-Fix | T1 success-URL / `202` cases used placeholders instead of Spec fixtures (`abindran_channel`/`42`, `-1001234567890`/`7`) | Fixed. Exact Spec URLs locked in community-announce and distribute T1 rows |
+| 2 | Should-Fix | T1 preview nine-platform expansion tagged under `REQ-XPOST-001` before Gate 12 | Fixed. New Telegram/WhatsApp preview cases use `REQ-TELE-*` / `REQ-WAHELP-001`; XPOST lists revise at D1 |
+| 3 | Nit | `PLATFORM_META` mode left as “for example `announcement`” | Fixed. Exact mode literal `"announcement"` and `handleDistribute` branch locked |
+| 4 | Nit | T1 fallback list omitted explicit missing `result` | Fixed. Missing `result` listed with `401` / `ok: false` / thrown fetch |
+| 5 | Nit | T1 named float `message_id` but not non-integer/float `chat.id` fallthrough | Fixed. Float/non-integer `chat.id` fallthrough locked in T1 and edge cases |
+| 6 | Nit | `status.md` workflow link used `__shared` | Fixed. Link is `_shared` |
+
+| # | Severity | Finding | Disposition |
+| --- | --- | --- | --- |
+| 7 | Nit | Traceability summary for `REQ-TELE-001` / `REQ-TELE-002` omitted `tests/blog/preview.test.ts` while T1 required those tags there | Fixed. Summary lists `preview.test.ts` for both TELE REQs |
+| 8 | Nit | WhatsApp Share preview metadata soft-locked (`shareUrl` or `extraAction`) | Fixed. Optional `shareUrl?: string` only for `whatsapp`; Share renders when present |
+
 ## Validation
 
 Each check is one of `local`, `CI`, `unavailable`, or
@@ -120,6 +159,9 @@ Each check is one of `local`, `CI`, `unavailable`, or
 | Spec draft complete | local |
 | Gate 4 review (fresh context) | local |
 | Gate 4 owner approval | local |
+| Plan draft complete | local |
+| Gate 6 review (fresh context) | local |
+| Gate 6 owner approval | local |
 | `pnpm traceability` | local |
 | `pnpm format:check` | local |
 | `pnpm design:lint` | local |
