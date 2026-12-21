@@ -10,7 +10,7 @@ async function openPreviews(page: import("@playwright/test").Page) {
 }
 
 test(
-  "the preview drawer lists seven platforms with counts and canonical URLs",
+  "the preview drawer lists shipped platforms with counts and canonical URLs",
   { tag: "@REQ-XPOST-001" },
   async ({ page }, testInfo) => {
     await withKeystaticLock(async () => {

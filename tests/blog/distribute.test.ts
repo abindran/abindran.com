@@ -728,6 +728,50 @@ describe("distribute", () => {
     });
   });
 
+  test("[REQ-TELE-001] padded Telegram secrets trim for Bot API chat_id and token path", async () => {
+    let capturedUrl = "";
+    let capturedBody = "";
+    const fetchImpl: typeof fetch = async (input, init) => {
+      capturedUrl = String(input);
+      capturedBody = String(init?.body ?? "");
+      return new Response(
+        JSON.stringify({
+          ok: true,
+          result: {
+            message_id: 42,
+            chat: { username: "abindran_channel" },
+          },
+        }),
+        { status: 200 },
+      );
+    };
+    const response = await handleDistribute({
+      platform: "telegram",
+      request: request(),
+      body: telegramAnnouncementBody,
+      secrets: {
+        TELEGRAM_BOT_TOKEN: "  tele-bot-token-ZZ9  ",
+        TELEGRAM_CHAT_ID: "  @abindran_channel  ",
+      },
+      production: false,
+      fetchImpl,
+      now,
+    });
+    expect(response.status).toBe(202);
+    expect(await response.json()).toEqual({
+      mode: "api",
+      status: "published",
+      url: "https://t.me/abindran_channel/42",
+    });
+    expect(capturedUrl).toBe(
+      "https://api.telegram.org/bottele-bot-token-ZZ9/sendMessage",
+    );
+    expect(JSON.parse(capturedBody)).toEqual({
+      chat_id: "@abindran_channel",
+      text: telegramAnnouncement,
+    });
+  });
+
   test("[REQ-TELE-001] secretsFromLocals reads Telegram keys from runtime then process", () => {
     const fromRuntime = secretsFromLocals(
       {
@@ -923,6 +967,94 @@ describe("distribute", () => {
     );
     expect(json.text).toContain(longCompanion);
     expect(called).toBe(false);
+  });
+
+  test("[REQ-TELE-002] announcement of exactly 4096 code points takes the API path", async () => {
+    const prefix = "Ship notes\n\n";
+    const suffix = "\n\nhttps://blog.abindran.com/posts/ship-notes/";
+    const companion = "x".repeat(4096 - prefix.length - suffix.length);
+    const announcement = `${prefix}${companion}${suffix}`;
+    expect([...announcement].length).toBe(4096);
+    let called = false;
+    const fetchImpl: typeof fetch = async () => {
+      called = true;
+      return new Response(
+        JSON.stringify({
+          ok: true,
+          result: { message_id: 1, chat: { username: "abindran_channel" } },
+        }),
+        { status: 200 },
+      );
+    };
+    const response = await handleDistribute({
+      platform: "telegram",
+      request: request(),
+      body: {
+        ...telegramAnnouncementBody,
+        companion,
+        tags: [],
+      },
+      secrets: telegramSecrets,
+      production: false,
+      fetchImpl,
+      now,
+    });
+    expect(called).toBe(true);
+    expect(response.status).toBe(202);
+  });
+
+  test("[REQ-TELE-002] announcement of 4097 code points is over_limit", async () => {
+    const prefix = "Ship notes\n\n";
+    const suffix = "\n\nhttps://blog.abindran.com/posts/ship-notes/";
+    const companion = "x".repeat(4097 - prefix.length - suffix.length);
+    let called = false;
+    const fetchImpl: typeof fetch = async () => {
+      called = true;
+      return new Response("{}", { status: 200 });
+    };
+    const response = await handleDistribute({
+      platform: "telegram",
+      request: request(),
+      body: {
+        ...telegramAnnouncementBody,
+        companion,
+        tags: [],
+      },
+      secrets: telegramSecrets,
+      production: false,
+      fetchImpl,
+      now,
+    });
+    expect(response.status).toBe(400);
+    expect(((await response.json()) as { error: string }).error).toBe(
+      "over_limit",
+    );
+    expect(called).toBe(false);
+  });
+
+  test("[REQ-WAHELP-001] WhatsApp stays copy for over-length announcement", async () => {
+    const longCompanion = "x".repeat(5000);
+    const response = await handleDistribute({
+      platform: "whatsapp",
+      request: request(),
+      body: {
+        ...telegramAnnouncementBody,
+        companion: longCompanion,
+        tags: [],
+      },
+      secrets: {},
+      production: false,
+      now,
+    });
+    expect(response.status).toBe(200);
+    const json = (await response.json()) as {
+      mode: string;
+      status: string;
+      text: string;
+    };
+    expect(json.mode).toBe("copy");
+    expect(json.status).toBe("copy");
+    expect(json.text).toContain(longCompanion);
   });
 
   test("[REQ-TELE-002] mismatched CSRF returns 401 with no outbound Telegram call", async () => {

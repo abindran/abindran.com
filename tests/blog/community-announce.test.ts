@@ -1,3 +1,4 @@
+import { runInNewContext } from "node:vm";
 import { describe, expect, test } from "vitest";
 import {
   communityAnnouncement,
@@ -138,5 +139,37 @@ describe("community announcement", () => {
     expect(cms).toContain('id: "telegram"');
     expect(cms).toContain('id: "whatsapp"');
     expect(cms).toContain("share: true");
+
+    const helperStart = cms.indexOf("function communityAnnouncement(");
+    const helperEnd = cms.indexOf("function companionWithCanonical(");
+    expect(helperStart).toBeGreaterThan(-1);
+    expect(helperEnd).toBeGreaterThan(helperStart);
+    const helpers = cms.slice(helperStart, helperEnd);
+    const cmsHelpers = runInNewContext(
+      `${helpers}; ({ communityAnnouncement, whatsappShareUrl })`,
+    ) as {
+      communityAnnouncement: (
+        title: string,
+        companion: string,
+        canonicalUrl: string,
+        tags: readonly string[],
+      ) => string;
+      whatsappShareUrl: (announcement: string) => string;
+    };
+    const announcement = cmsHelpers.communityAnnouncement(
+      "Ship notes",
+      "Hook line",
+      canonical,
+      ["linux", "#til"],
+    );
+    expect(announcement).toBe(
+      "Ship notes\n\nHook line\n\nhttps://blog.abindran.com/posts/ship-notes/\n\n#linux #til",
+    );
+    expect(
+      cmsHelpers.communityAnnouncement("T", "C", canonical, ["#", "# "]),
+    ).toBe("T\n\nC\n\nhttps://blog.abindran.com/posts/ship-notes/");
+    expect(cmsHelpers.whatsappShareUrl(announcement)).toBe(
+      `https://wa.me/?text=${encodeURIComponent(announcement)}`,
+    );
   });
 });

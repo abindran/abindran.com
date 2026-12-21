@@ -93,19 +93,20 @@ export function previewRows(input: PreviewInput): PreviewRow[] {
       platform === "medium" || platform === "whatsapp" || limit === null
         ? String(count)
         : `${String(count)}/${String(limit)}`;
-    const row: {
-      -readonly [K in keyof PreviewRow]?: PreviewRow[K];
-    } = {
+    const base = {
       platform,
       label: meta.label,
       button: overLimit && meta.button !== "Copy" ? "Copy" : meta.button,
       countLabel,
       canonical,
       overLimit,
-    };
+    } as const;
     if (platform === "whatsapp") {
-      row.shareUrl = whatsappShareUrl(announcement);
+      return {
+        ...base,
+        shareUrl: whatsappShareUrl(announcement),
+      };
     }
-    return row as PreviewRow;
+    return base;
   });
 }
