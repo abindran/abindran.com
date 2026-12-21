@@ -40,11 +40,11 @@ is written to them.
    companion distribution.
 2. **Double opt-in.** A confirmation link must be opened
    before an address is subscribed.
-3. **Direct API publish** for Dev.to, Hashnode, Bluesky, and
-   X when that platform's secrets are configured.
-   **Copy-ready fallback** for Medium, LinkedIn, and Reddit,
-   and for any API platform whose secret is missing or whose
-   call fails.
+3. **Direct API publish** for Dev.to, Hashnode, Bluesky, X,
+   and Telegram when that platform's secrets are configured.
+   **Copy-ready fallback** for Medium, LinkedIn, Reddit, and
+   WhatsApp, and for any API platform whose secret is missing
+   or whose call fails.
 4. **Structurally token-clean.** This feature invents no
    visual token. `SDD/design/tokens/tokens.json` and
    `SDD/design/DESIGN.md` stay untouched. The visual-theme
@@ -208,7 +208,8 @@ reader page links to them.
 | `POST /api/distribute/<platform>/` | Cross-post or companion publish | B |
 
 `<platform>` is one of `devto`, `hashnode`, `medium`, `x`,
-`linkedin`, `bluesky`, `reddit`. Any other platform is 404.
+`linkedin`, `bluesky`, `reddit`, `telegram`, `whatsapp`.
+Any other platform is 404.
 
 `@keystatic/astro` injects the two Keystatic routes with
 `prerender: false`. `/keystatic/` is the one non-API route
@@ -685,14 +686,24 @@ chapter create or item routes.
 | [Post]                       |
 | Medium            copy       |
 | [Copy]                       |
+| Telegram          N/4096     |
+| [Post]                       |
+| WhatsApp          N          |
+| [Copy] [Share]               |
 +------------------------------+
 ```
 
 The drawer lists Dev.to, Hashnode, Medium, X, LinkedIn,
-Bluesky, and Reddit. Each row shows the preview text, the
-count against the limit, and the canonical URL. Dev.to and
-Hashnode use the button `Cross-post`. X and Bluesky use
-`Post`. Medium, LinkedIn, and Reddit use `Copy`.
+Bluesky, Reddit, Telegram, and WhatsApp. Each row shows
+the preview text, the count against the limit, and the
+canonical URL. Dev.to and Hashnode use the button
+`Cross-post`. X, Bluesky, and Telegram use `Post`. Medium,
+LinkedIn, and Reddit use `Copy`. WhatsApp uses `Copy` plus
+a WhatsApp-only `Share`. Telegram and WhatsApp preview the
+community announcement (title, companion hook, canonical,
+optional tags) from `006-telegram-whatsapp-distribute`
+(`REQ-TELE-001`, `REQ-TELE-002`, `REQ-WAHELP-001`), not
+the companion-only string used by X and Bluesky.
 
 ## Analytics
 
@@ -1156,6 +1167,8 @@ call.
 | LinkedIn | copy only | companion 3000 code points | `Copy` |
 | Bluesky | API, below | companion 300 grapheme clusters | `Post` |
 | Reddit | copy only | title 300 code points, body 10000 code points | `Copy` |
+| Telegram | API, below | announcement 4096 code points | `Post` |
+| WhatsApp | copy / share only | show announcement length, no API limit | `Copy` + `Share` |
 
 Article copy text is the title, a blank line, the
 markdown, a blank line, and the canonical URL. Companion
@@ -1205,10 +1218,35 @@ pass a fixed clock. The success URL is
 `https://bsky.app/profile/<handle>/post/<rkey>`, where
 `rkey` is the last segment of the returned `uri`.
 
+Telegram and WhatsApp: community announcement distribute
+as shipped by `006-telegram-whatsapp-distribute`
+(`REQ-TELE-001`, `REQ-TELE-002`, `REQ-WAHELP-001`). The
+announcement is `title`, a blank line, the raw body
+`companion` (not `companionCopy`), a blank line, and the
+canonical URL, plus an optional blank line and `#tag`
+line from body tags. Telegram uses Cloudflare Pages
+secrets `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`. It is
+configured only when both are non-empty after trim.
+`POST https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/sendMessage`
+with `content-type: application/json` and body
+`{ "chat_id": "<TELEGRAM_CHAT_ID>", "text": "<announcement>" }`
+(`chat_id` as a JSON string; no `parse_mode`). On accept,
+`202` with a non-empty Telegram message or chat URL.
+Unconfigured or failed Telegram returns copy / fallback
+with the announcement as `text`. Configured Telegram over
+4096 announcement code points returns `400` `over_limit`
+with no outbound call. WhatsApp is always copy/share only:
+`200` with the announcement as `text`, no WhatsApp secret,
+and no outbound WhatsApp host. The CMS WhatsApp row adds
+`Share` via `https://wa.me/?text=<urlencoded announcement>`.
+
 Counts use Unicode code points, except Bluesky, which uses
 `Intl.Segmenter` grapheme clusters. If the companion text
 does not contain the canonical URL, the payload appends a
 newline and the URL, and the count includes that append.
+Telegram and WhatsApp count the final announcement string
+instead; they do not append a second canonical via
+`companionCopy`.
 
 | HTTP | Body | When |
 | --- | --- | --- |
@@ -1947,15 +1985,17 @@ plus the error.
 Phase B.
 
 WHILE an entry is open in the CMS, the system shall show
-the seven platform previews with counts, limits, and the
+the nine platform previews with counts, limits, and the
 `blog.abindran.com` canonical URL.
 
 - Given a post draft and a companion of 40 code points
 - When the owner opens the preview drawer on desktop and on
   the iPhone viewport
-- Then each of the seven platforms is visible, X shows
-  `40/280` and the button `Post`, Medium shows `Copy`, and
-  every row shows the canonical URL
+- Then each of the nine platforms is visible, X shows
+  `40/280` and the button `Post`, Medium shows `Copy`,
+  Telegram and WhatsApp show the community announcement
+  preview, WhatsApp shows `Share`, and every row shows the
+  canonical URL
 
 ### REQ-XPOST-002
 
@@ -1983,11 +2023,11 @@ post anywhere else.
 
 Phase B.
 
-WHEN the owner triggers X, LinkedIn, Bluesky, or Reddit,
-the system shall publish or copy that companion
-independently. A failed or unconfigured platform returns
-copy-ready text and does not change a platform that
-succeeded.
+WHEN the owner triggers X, LinkedIn, Bluesky, Reddit,
+Telegram, or WhatsApp, the system shall publish or copy
+that companion or community announcement independently. A
+failed or unconfigured platform returns copy-ready text
+and does not change a platform that succeeded.
 
 - Given Bluesky secrets, no X secret, and both triggers
 - When both requests finish
@@ -2067,11 +2107,13 @@ The agent lists these and does not work around them.
   callback sets OAuth state on Cloudflare Pages.
 - Giscus repository and category ids, if comments should
   appear in production.
-- API secrets for Dev.to, Hashnode, Bluesky, and X, if
-  those direct publishes should run in production. For X,
-  set all four OAuth 1.0a User Context secrets
-  (`X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`,
-  `X_ACCESS_TOKEN_SECRET`) on `abindran-blog`.
+- API secrets for Dev.to, Hashnode, Bluesky, X, and
+  Telegram, if those direct publishes should run in
+  production. For X, set all four OAuth 1.0a User Context
+  secrets (`X_API_KEY`, `X_API_SECRET`, `X_ACCESS_TOKEN`,
+  `X_ACCESS_TOKEN_SECRET`) on `abindran-blog`. For
+  Telegram, set `TELEGRAM_BOT_TOKEN` and
+  `TELEGRAM_CHAT_ID` on `abindran-blog`.
 - The intro bio and `sameAs` links in
   `packages/profile/profile.json`.
 - Naming the Tailwind major line, if [OQ-4](#oq-4) is

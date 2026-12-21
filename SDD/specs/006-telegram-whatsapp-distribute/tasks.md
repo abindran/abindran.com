@@ -31,7 +31,7 @@ helper](spec.md), `REQ-TELE-001`, `REQ-TELE-002`,
       `tests/blog/preview.test.ts`, and attach
       `@REQ-TELE-002` / `@REQ-WAHELP-001` in
       `automation/blog/preview.spec.ts`.
-- [ ] T5. `REQ-TELE-001`, `REQ-TELE-002`, `REQ-WAHELP-001`.
+- [x] T5. `REQ-TELE-001`, `REQ-TELE-002`, `REQ-WAHELP-001`.
       Deliver SDD alignment (plan D1): update `002`
       Distribution / glossary / tech-stack lists, move
       Spec / Plan / Tasks / status to

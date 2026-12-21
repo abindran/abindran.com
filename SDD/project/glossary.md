@@ -17,9 +17,12 @@
 - **Cross-post**: the full article published again on another
   platform. Its canonical URL points at `blog.abindran.com`.
 - **Companion post**: a social post that points at an entry.
-  It is not the full article. Planned platforms are Dev.to,
-  Hashnode, Medium, X (Twitter), LinkedIn, Bluesky, and
-  Reddit.
+  It is not the full article. Platforms are Dev.to,
+  Hashnode, Medium, X (Twitter), LinkedIn, Bluesky,
+  Reddit, Telegram, and WhatsApp. Telegram and WhatsApp
+  use a community announcement (title, companion hook,
+  canonical URL, optional tags) rather than the companion-
+  only string.
 - **Canonical URL**: the preferred URL of an entry. For a
   cross-post it is the `blog.abindran.com` URL. The field
   name is `canonical_url`.

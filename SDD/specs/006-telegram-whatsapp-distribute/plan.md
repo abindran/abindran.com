@@ -7,15 +7,17 @@ status: Approved
 ## Source spec
 
 [Spec 006 Telegram distribute and WhatsApp Community
-helper](spec.md), `status: Approved`. The owner's Gate 4
-words were the pre-approval that takes effect once the
-fresh-context review passes. See [status](status.md).
-PRD: [PRD 006](prd.md), `status: Approved`.
+helper](spec.md), `status: Delivered` after Gate 12. The
+owner's Gate 4 words were the pre-approval that takes
+effect once the fresh-context review passes. See
+[status](status.md).
+PRD: [PRD 006](../../prd/006-telegram-whatsapp-distribute/prd.md),
+`status: Delivered`.
 
 This plan adds no work the spec does not require.
 Commands, routes, status codes, body shapes, CSRF,
 session, limits, and per-platform independence come from
-the shipped [002 Distribution](../../specs/002-blog-v1/spec.md#distribution)
+the shipped [002 Distribution](../002-blog-v1/spec.md#distribution)
 and the approved Spec Telegram / WhatsApp contracts; they
 are not restated here except where this plan names exact
 files and steps. Tools come from
@@ -28,7 +30,7 @@ explanatory comments; TSDoc on exports only.
 Requirements: `REQ-TELE-001`, `REQ-TELE-002`,
 `REQ-WAHELP-001`. Three IDs. Shipped `REQ-XPOST-001`
 through `REQ-XPOST-003` stay; their platform lists and
-counts revise only at Gate 12 Deliver (step D1).
+counts revise at Gate 12 Deliver (step D1).
 
 ## Approach
 
