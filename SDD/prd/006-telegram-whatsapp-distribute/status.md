@@ -10,13 +10,13 @@ File: `SDD/prd/006-telegram-whatsapp-distribute/status.md`.
 
 ## Phase
 
-Current phase: Tasks
+Current phase: Verify
 
 The [PRD](prd.md) is `Approved`. The [spec](spec.md) is
-`Approved`. The [plan](plan.md) is `Approved` after Gate 6
-fresh-context review Pass and the owner's pre-approval that
-takes effect once that review passes. Gate 7 Tasks is next
-and is not in this change. Follow [Review](#review).
+`Approved`. The [plan](plan.md) is `Approved`. Gate 7
+[tasks](tasks.md) T1–T4 are done. Gate 10 code review
+verdict is Pass. Gate 11 Verify / feature PR is next.
+Follow [Review](#review).
 
 ## Approvals
 
@@ -85,6 +85,23 @@ Follow [review](../../_shared/skills/review/SKILL.md).
 - Plan. Gate 6 fresh-context review (nit recheck). Verdict:
   Pass. 0 Blockers, 0 Should-Fix, 0 Nits.
 
+### Code
+
+Verdict: Pass. The Gate 10 fresh-context code review of
+branch `feature__006_telegram_whatsapp_distribute` found
+Changes needed on the first pass (0 Blockers, 2
+Should-Fix, 3 Nits). Those findings were fixed. A second
+independent fresh-context re-review against Spec
+`REQ-TELE-001`, `REQ-TELE-002`, and `REQ-WAHELP-001` at
+tip `3352970` found 0 Blockers, 0 Should-Fix, and 0 Nits.
+Verdict: Pass. The author did not review this code.
+Follow [review](../../_shared/skills/review/SKILL.md).
+
+- Code. Gate 10 fresh-context review (first pass). Verdict:
+  Changes needed. 0 Blockers, 2 Should-Fix, 3 Nits.
+- Code. Gate 10 fresh-context review (recheck after fixes).
+  Verdict: Pass. 0 Blockers, 0 Should-Fix, 0 Nits.
+
 ### Findings, Gate 2 PRD review
 
 Recorded against the first-pass draft before the review
@@ -146,6 +163,24 @@ review fixes. Line numbers refer to that draft.
 | 7 | Nit | Traceability summary for `REQ-TELE-001` / `REQ-TELE-002` omitted `tests/blog/preview.test.ts` while T1 required those tags there | Fixed. Summary lists `preview.test.ts` for both TELE REQs |
 | 8 | Nit | WhatsApp Share preview metadata soft-locked (`shareUrl` or `extraAction`) | Fixed. Optional `shareUrl?: string` only for `whatsapp`; Share renders when present |
 
+### Findings, Gate 10 code review
+
+Recorded against
+`feature__006_telegram_whatsapp_distribute` at
+`7a5cadf`. Line numbers refer to that tip.
+
+| # | Severity | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | Should-Fix | `tests/blog/community-announce.test.ts:132` — cms.js “matches fixtures” case only asserts source substrings; Plan T1 requires locking the duplicated cms.js announcement / Share helpers to the same Spec fixtures as `community-announce.ts` (Share builds text in cms.js without POST) | Fixed. Evaluates cms.js helpers against Spec fixtures via `node:vm` |
+| 2 | Should-Fix | `tests/blog/distribute.test.ts:659` — outbound Telegram cases use already-trimmed secrets; no case covers padded `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` → configured and Bot API uses trimmed values (Spec trimmed-use rule; Plan edge cases) | Fixed. Added padded secret trim case |
+| 3 | Nit | `automation/blog/preview.spec.ts:13` — title still says “seven platforms” after nine-platform chrome landed | Fixed. Title says shipped platforms |
+| 4 | Nit | `tests/blog/distribute.test.ts:898` — missing exact 4096-allowed / 4097-`over_limit` boundary and WhatsApp over-length still-200 cases from Plan edge cases | Fixed. Added boundary and WhatsApp over-length tests |
+| 5 | Nit | `apps/blog/src/cms/preview-rows.ts:96` — mutable `-readonly` cast to attach optional `shareUrl` is noisier than a conditional object build | Fixed. Conditional object return |
+
+| # | Severity | Finding | Disposition |
+| --- | --- | --- | --- |
+| — | — | Recheck at `3352970`: prior findings 1–5 verified fixed; no new findings against `REQ-TELE-001`, `REQ-TELE-002`, or `REQ-WAHELP-001` | Pass |
+
 ## Validation
 
 Each check is one of `local`, `CI`, `unavailable`, or
@@ -162,8 +197,17 @@ Each check is one of `local`, `CI`, `unavailable`, or
 | Plan draft complete | local |
 | Gate 6 review (fresh context) | local |
 | Gate 6 owner approval | local |
+| Gate 10 review (fresh context) | local |
 | `pnpm traceability` | local |
-| `pnpm format:check` | local |
-| `pnpm design:lint` | local |
 | `pnpm tokens:check` | local |
+| `pnpm typecheck` | local |
+| `pnpm lint` | local |
+| `pnpm format:check` | local |
+| `pnpm lint:styles` | local |
+| `pnpm lint:design-values` | local |
+| `pnpm design:lint` | local |
 | `pnpm design:drift` | local |
+| `pnpm test:coverage` | local |
+| `pnpm build` | local |
+| `pnpm e2e` | local |
+| `pnpm seo:test` | local |

@@ -90,6 +90,22 @@
       bodyLimit: 10000,
       api: false,
     },
+    {
+      id: "telegram",
+      label: "Telegram",
+      button: "Post",
+      kind: "announcement",
+      limit: 4096,
+      api: true,
+    },
+    {
+      id: "whatsapp",
+      label: "WhatsApp",
+      button: "Copy",
+      kind: "announcement",
+      api: false,
+      share: true,
+    },
   ];
 
   function csrfToken() {
@@ -114,6 +130,24 @@
       ).length;
     }
     return codePoints(text);
+  }
+
+  function communityAnnouncement(title, companion, canonical, tags) {
+    const tokens = [];
+    for (const tag of tags) {
+      let slug = String(tag).trim();
+      if (slug === "") continue;
+      if (slug.startsWith("#")) slug = slug.slice(1);
+      if (slug === "") continue;
+      tokens.push("#" + slug);
+    }
+    const base = title + "\n\n" + companion + "\n\n" + canonical;
+    if (tokens.length === 0) return base;
+    return base + "\n\n" + tokens.join(" ");
+  }
+
+  function whatsappShareUrl(announcement) {
+    return "https://wa.me/?text=" + encodeURIComponent(announcement);
   }
 
   function companionWithCanonical(companion, canonical) {
@@ -418,6 +452,13 @@
       list = document.createElement("ul");
       drawer.append(list);
     }
+    const announcement = communityAnnouncement(
+      title,
+      companionField.value,
+      canonical,
+      tagsFromForm(),
+    );
+    const announcementCount = codePoints(announcement);
     const rows = [];
     for (const platform of PLATFORMS) {
       const row = document.createElement("li");
@@ -439,18 +480,23 @@
       } else if (platform.kind === "reddit") {
         display = codePoints(title);
         payload = display;
+      } else if (platform.kind === "announcement") {
+        display = announcementCount;
+        payload = announcementCount;
       }
       const bodyOver =
         platform.kind === "reddit" &&
         codePoints(bodyText()) > platform.bodyLimit;
       const overLimit =
         (platform.limit !== undefined &&
-          (platform.kind === "companion"
+          (platform.kind === "companion" || platform.kind === "announcement"
             ? payload > platform.limit
             : display > platform.limit)) ||
         bodyOver;
       count.textContent =
-        platform.id === "medium" || platform.limit === undefined
+        platform.id === "medium" ||
+        platform.id === "whatsapp" ||
+        platform.limit === undefined
           ? String(display)
           : `${display}/${platform.limit}`;
       const url = document.createElement("span");
@@ -489,6 +535,14 @@
           void distribute(platform.id, action);
         });
         actions.append(action);
+      }
+      if (platform.share) {
+        const share = document.createElement("a");
+        share.href = whatsappShareUrl(announcement);
+        share.target = "_blank";
+        share.rel = "noopener noreferrer";
+        share.textContent = "Share";
+        actions.append(document.createTextNode(" "), share);
       }
       nodes.push(actions, result);
       row.append(...nodes);

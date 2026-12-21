@@ -1,3 +1,7 @@
+import {
+  communityAnnouncement,
+  telegramMessageUrl,
+} from "./community-announce.ts";
 import { buildOAuthAuthorizationHeader, oauthNonce } from "./x-oauth.ts";
 
 /**
@@ -11,6 +15,8 @@ export const PLATFORMS = [
   "linkedin",
   "bluesky",
   "reddit",
+  "telegram",
+  "whatsapp",
 ] as const;
 
 /**
@@ -44,6 +50,8 @@ export interface DistributeSecrets {
   readonly X_ACCESS_TOKEN_SECRET?: string;
   readonly BLUESKY_IDENTIFIER?: string;
   readonly BLUESKY_APP_PASSWORD?: string;
+  readonly TELEGRAM_BOT_TOKEN?: string;
+  readonly TELEGRAM_CHAT_ID?: string;
 }
 
 const SECRET_KEYS = [
@@ -56,6 +64,8 @@ const SECRET_KEYS = [
   "X_ACCESS_TOKEN_SECRET",
   "BLUESKY_IDENTIFIER",
   "BLUESKY_APP_PASSWORD",
+  "TELEGRAM_BOT_TOKEN",
+  "TELEGRAM_CHAT_ID",
 ] as const satisfies readonly (keyof DistributeSecrets)[];
 
 function readSecret(
@@ -221,6 +231,18 @@ export const PLATFORM_META = {
     mode: "article",
     limit: 300,
   },
+  telegram: {
+    label: "Telegram",
+    button: "Post",
+    mode: "announcement",
+    limit: 4096,
+  },
+  whatsapp: {
+    label: "WhatsApp",
+    button: "Copy",
+    mode: "announcement",
+    limit: null,
+  },
 } as const;
 
 function json(status: number, body: unknown): Response {
@@ -280,7 +302,10 @@ function isPlatform(value: string): value is Platform {
 
 function copyOnly(platform: Platform): boolean {
   return (
-    platform === "medium" || platform === "linkedin" || platform === "reddit"
+    platform === "medium" ||
+    platform === "linkedin" ||
+    platform === "reddit" ||
+    platform === "whatsapp"
   );
 }
 
@@ -308,6 +333,16 @@ function secretsPresent(
   if (platform === "bluesky") {
     return Boolean(secrets.BLUESKY_IDENTIFIER && secrets.BLUESKY_APP_PASSWORD);
   }
+  if (platform === "telegram") {
+    const token = secrets.TELEGRAM_BOT_TOKEN;
+    const chatId = secrets.TELEGRAM_CHAT_ID;
+    return (
+      typeof token === "string" &&
+      token.trim() !== "" &&
+      typeof chatId === "string" &&
+      chatId.trim() !== ""
+    );
+  }
   return false;
 }
 
@@ -315,6 +350,7 @@ function overApiLimit(
   platform: Platform,
   title: string,
   companion: string,
+  announcement: string,
 ): boolean {
   if (platform === "devto") {
     return codePoints(title) > 128;
@@ -327,6 +363,9 @@ function overApiLimit(
   }
   if (platform === "bluesky") {
     return graphemes(companion) > 300;
+  }
+  if (platform === "telegram") {
+    return codePoints(announcement) > 4096;
   }
   return false;
 }
@@ -524,6 +563,64 @@ async function publishBluesky(
 }
 
 /**
+ * Posts community announcement text to Telegram via Bot API `sendMessage`.
+ *
+ * @param announcement - Community announcement text to post.
+ * @param secrets - Distribute secrets with Telegram token and chat id.
+ * @param fetchImpl - Fetch implementation.
+ * @returns The published message or chat URL.
+ */
+export async function publishTelegram(
+  announcement: string,
+  secrets: DistributeSecrets,
+  fetchImpl: typeof fetch,
+): Promise<{ readonly url: string }> {
+  const token = (secrets.TELEGRAM_BOT_TOKEN ?? "").trim();
+  const chatId = (secrets.TELEGRAM_CHAT_ID ?? "").trim();
+  const endpoint = `https://api.telegram.org/bot${token}/sendMessage`;
+  let response: Response;
+  try {
+    response = await fetchImpl(endpoint, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: announcement,
+      }),
+    });
+  } catch {
+    throw new Error("telegram request failed");
+  }
+  if (!response.ok) {
+    throw new Error(`telegram ${response.status}`);
+  }
+  let payload: unknown;
+  try {
+    payload = await response.json();
+  } catch {
+    throw new Error("telegram not ok");
+  }
+  if (
+    payload === null ||
+    typeof payload !== "object" ||
+    Array.isArray(payload)
+  ) {
+    throw new Error("telegram not ok");
+  }
+  const record = payload as Record<string, unknown>;
+  if (record["ok"] !== true) {
+    throw new Error("telegram not ok");
+  }
+  const result = record["result"];
+  if (result === null || typeof result !== "object" || Array.isArray(result)) {
+    throw new Error("telegram not ok");
+  }
+  return { url: telegramMessageUrl(result, chatId) };
+}
+
+/**
  * Handles one platform distribute request.
  *
  * @param input - Platform, body, secrets, and auth context.
@@ -556,8 +653,19 @@ export async function handleDistribute(
   }
   const article = articleCopy(body.title, body.markdown, canonical);
   const companion = companionCopy(body.companion, canonical);
+  const announcement = communityAnnouncement({
+    title: body.title,
+    companion: body.companion,
+    canonical,
+    tags: body.tags,
+  });
+  const mode = PLATFORM_META[input.platform].mode;
   const text =
-    PLATFORM_META[input.platform].mode === "article" ? article : companion;
+    mode === "article"
+      ? article
+      : mode === "announcement"
+        ? announcement
+        : companion;
   if (
     copyOnly(input.platform) ||
     !secretsPresent(input.platform, input.secrets)
@@ -569,7 +677,7 @@ export async function handleDistribute(
       canonical_url: canonical,
     });
   }
-  if (overApiLimit(input.platform, body.title, companion)) {
+  if (overApiLimit(input.platform, body.title, companion, announcement)) {
     return json(400, {
       error: "over_limit",
       text,
@@ -598,6 +706,8 @@ export async function handleDistribute(
         input.oauthNonce,
         input.oauthTimestamp,
       );
+    } else if (input.platform === "telegram") {
+      published = await publishTelegram(announcement, input.secrets, fetchImpl);
     } else {
       published = await publishBluesky(
         companion,
