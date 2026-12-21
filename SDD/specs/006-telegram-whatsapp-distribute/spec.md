@@ -1,20 +1,26 @@
 ---
-status: Approved
+status: Delivered
 ---
 
 # Spec: Telegram distribute and WhatsApp Community helper
 
-This file holds proposed shipped behavior for Gate 3.
-Follow [workflow](../../_shared/workflow.md). At Gate 12
-Deliver it moves to `SDD/specs/006-telegram-whatsapp-distribute/`.
-Do not edit Delivered `002-blog-v1` Distribution tables in
-this Spec pull request.
+This file is shipped behavior in `SDD/specs/`. The owner
+approved it at Gate 4 on 2026-12-21 with the Gate 4 / Gate 6
+pre-approval once fresh-context review passes. Gate 12
+Deliver moved it here from
+`SDD/prd/006-telegram-whatsapp-distribute/` after the
+Telegram / WhatsApp implementation. Follow
+[workflow](../../_shared/workflow.md).
+`REQ-XPOST-001` through `REQ-XPOST-003` remain; their
+normative platform lists now include `telegram` and
+`whatsapp`.
 
 ## Source PRD
 
 [PRD 006 Telegram distribute and WhatsApp Community
-helper](prd.md), `status: Approved`. The owner's Gate 2
-words were `Approved`. See [status](status.md).
+helper](../../prd/006-telegram-whatsapp-distribute/prd.md),
+`status: Delivered`. The owner's Gate 2 words were
+`Approved`. See [status](status.md).
 
 Tools come from [tech stack](../../project/tech-stack.md).
 Principles come from
@@ -23,7 +29,7 @@ come from [design source](../../design/README.md). Domain
 terms come from [glossary](../../project/glossary.md). The
 distribute route, body schema, CSRF, session, response
 table, and per-platform independence come from
-[002 Distribution](../../specs/002-blog-v1/spec.md#distribution)
+[002 Distribution](../002-blog-v1/spec.md#distribution)
 and `REQ-XPOST-001`–`003`. This Spec does not restate those
 contracts except where Telegram and WhatsApp extend them.
 
@@ -303,6 +309,20 @@ same announcement string the copy path would return.
 `POST /api/distribute/whatsapp/` and write that response
 `text` to the clipboard.
 
+### SDD alignment (at Deliver)
+
+At Deliver, update
+[002 Distribution](../002-blog-v1/spec.md#distribution)
+platform tables, preview-drawer counts, route platform
+ids, and `REQ-XPOST-001`–`003` normative lists so they
+include `telegram` and `whatsapp` without recycling those
+REQ IDs. Update the glossary and
+[tech stack](../../project/tech-stack.md) companion-platform
+lists the same way, and add Telegram Bot API /
+WhatsApp copy-share prose plus Owner-only
+`TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` bullets in 002.
+Gate 12 applied those edits.
+
 ## Requirements
 
 Follow [requirements format](../../_shared/requirements-format.md).
@@ -525,7 +545,7 @@ The agent lists these and does not work around them.
 - Application code in this Gate 3 Spec pull request.
 - Editing Delivered `002-blog-v1` shipped Distribution
   prose, glossary companion-platform lists, or tech-stack
-  seven-platform lists before Deliver of this feature.
+  platform lists outside Gate 12 Deliver of this feature.
 - Gate 5 Plan or implementation in this pull request.
 - Deploy or merge by the agent.
 
@@ -556,9 +576,9 @@ None. Defaults locked by the approved PRD and this Spec:
    Cloud API, no unofficial bridge.
 9. **Auth and CSRF.** Identical to shipped distribute
    routes.
-10. **Shipped 002 / glossary / tech-stack timing.**
-    Platform tables and seven-platform lists update at
-    Gate 12 Deliver; `REQ-XPOST-001`–`003` IDs stay.
+10. **Shipped 002 / glossary / tech-stack timing.** Gate 12
+    Deliver updated platform tables and lists;
+    `REQ-XPOST-001`–`003` IDs stayed.
 11. **Button labels.** Telegram `Post`; WhatsApp `Copy` +
     `Share`.
 

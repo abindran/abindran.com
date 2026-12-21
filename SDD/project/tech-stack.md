@@ -98,7 +98,7 @@ keeps only the Playwright viewports that verify it.
   `blog.abindran.com`.
 - The CMS MUST publish a companion post, with a live preview
   per platform, for Dev.to, Hashnode, Medium, X (Twitter),
-  LinkedIn, Bluesky, and Reddit.
+  LinkedIn, Bluesky, Reddit, Telegram, and WhatsApp.
 
 ## Authoring
 
