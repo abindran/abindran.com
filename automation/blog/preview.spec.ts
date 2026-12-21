@@ -87,9 +87,14 @@ test(
       ).toHaveText("Copy");
       const share = drawer.locator('[data-platform="whatsapp"] a');
       await expect(share).toHaveText("Share");
+      await expect(share).toHaveAttribute(
+        "href",
+        new RegExp(
+          `^https://wa\\.me/\\?text=.*${encodeURIComponent("Hook for communities.")}`,
+        ),
+      );
       const href = await share.getAttribute("href");
       expect(href?.startsWith("https://wa.me/?text=")).toBe(true);
-      expect(href).toContain(encodeURIComponent("Hook for communities."));
       await expect(drawer.locator('[data-platform="medium"] a')).toHaveCount(0);
       await expect(drawer.locator('[data-platform="linkedin"] a')).toHaveCount(
         0,
