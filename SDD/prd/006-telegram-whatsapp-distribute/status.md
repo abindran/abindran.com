@@ -1,5 +1,5 @@
 ---
-status: Ready
+status: Approved
 ---
 
 # Status
@@ -10,18 +10,20 @@ File: `SDD/prd/006-telegram-whatsapp-distribute/status.md`.
 
 ## Phase
 
-Current phase: Review the PRD
+Current phase: Plan
 
-The [PRD](prd.md) is `Ready` for Gate 2 owner approval.
-Fresh-context Gate 2 review verdict is Pass. No Gate 3
-Spec or Gate 5 Plan in this change. Follow
-[Review](#review).
+The [PRD](prd.md) is `Approved`. The [spec](spec.md) is
+`Approved` after Gate 4 fresh-context review Pass and the
+owner's pre-approval that takes effect once that review
+passes. Gate 5 Plan is next and is not in this change.
+Follow [Review](#review).
 
 ## Approvals
 
 | Date | Gate | Owner's words |
 | --- | --- | --- |
-| | | |
+| 2026-12-21 | Gate 2 | Approved |
+| 2026-12-21 | Gate 4 | pre-approved Gates 4 and 6 to proceed through Spec, Plan, Feature, and Deliver once each gate's fresh-context review passes |
 
 ## Review
 
@@ -40,6 +42,29 @@ Follow [review](../../_shared/skills/review/SKILL.md).
 - PRD. Gate 2 fresh-context review (recheck after fixes).
   Verdict: Pass. 0 Blockers, 0 Should-Fix, 0 Nits.
 
+### Spec
+
+Verdict: Pass. The Gate 4 fresh-context Spec review of
+`SDD/prd/006-telegram-whatsapp-distribute/spec.md` found
+Changes needed on the first pass (1 Blocker, 2 Should-Fix,
+3 Nits). Those findings were fixed. A second independent
+fresh-context re-review found 0 Blockers, 1 Should-Fix, and
+2 Nits. Those findings were fixed. A third independent
+fresh-context re-review found 0 Blockers, 0 Should-Fix, and
+2 Nits. Those Nits were fixed. A fourth independent
+fresh-context recheck found 0 Blockers, 0 Should-Fix, and
+0 Nits. Verdict: Pass. The author did not review this Spec.
+Follow [review](../../_shared/skills/review/SKILL.md).
+
+- Spec. Gate 4 fresh-context review (first pass). Verdict:
+  Changes needed. 1 Blocker, 2 Should-Fix, 3 Nits.
+- Spec. Gate 4 fresh-context review (second pass). Verdict:
+  Changes needed. 0 Blockers, 1 Should-Fix, 2 Nits.
+- Spec. Gate 4 fresh-context review (third pass). Verdict:
+  Pass. 0 Blockers, 0 Should-Fix, 2 Nits.
+- Spec. Gate 4 fresh-context review (nit recheck). Verdict:
+  Pass. 0 Blockers, 0 Should-Fix, 0 Nits.
+
 ### Findings, Gate 2 PRD review
 
 Recorded against the first-pass draft before the review
@@ -57,6 +82,31 @@ fixes. Line numbers refer to that draft.
 | 8 | Nit | Open question said “Gate 1 PRD PR” during Gate 2 review | Fixed. Wording is Gate 1–2 PRD PR |
 | 9 | Nit | Changes omitted WhatsApp no-`over_limit` hard-fail stated in Requirements | Fixed. Changes include that rule |
 
+### Findings, Gate 4 spec review
+
+Recorded against the first-pass Spec draft before the
+review fixes. Line numbers refer to that draft.
+
+| # | Severity | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | Blocker | `spec.md` stayed `Draft` while `status.md` was `Ready` for Review the spec | Fixed. Both are `Ready` then `Approved` after Pass + owner pre-approval |
+| 2 | Should-Fix | Fallback redaction plan omitted rejected `fetch` with token-bearing URL and `TELEGRAM_CHAT_ID` exclusion | Fixed. Plan and error contract require non-echo of secrets on thrown fetch |
+| 3 | Should-Fix | Tag construction could emit bare `#` for `"#"` / `"# "` | Fixed. Skip when remaining slug is empty after stripping one `#` |
+| 4 | Nit | Success URL did not require non-null objects / integer `chat.id` | Fixed. Object and `/^-100\d+$/` integer rules locked |
+| 5 | Nit | `window.open` omitted `noopener,noreferrer` options | Fixed. Both Share implementations are security-equivalent |
+| 6 | Nit | Copy phrasing read as clipboard alternative to POST | Fixed. Sequential POST then clipboard |
+
+| # | Severity | Finding | Disposition |
+| --- | --- | --- | --- |
+| 7 | Should-Fix | `message_id` still allowed finite floats in `t.me` URLs | Fixed. Finite integer only |
+| 8 | Nit | Announcement-builder plan omitted bare `#` skip assertion | Fixed. Plan covers `"#"` / `"# "` |
+| 9 | Nit | Message URL did not strip leading `@` on `chat.username` | Fixed. Strip `@`; empty remainder falls through |
+
+| # | Severity | Finding | Disposition |
+| --- | --- | --- | --- |
+| 10 | Nit | Empty `user` after `@` strip could yield `https://t.me//<m>` | Fixed. Fall through when remaining user is empty |
+| 11 | Nit | Open question 3 said “Signing/API” though Telegram has no signing | Fixed. Wording is Bot API uses trimmed values |
+
 ## Validation
 
 Each check is one of `local`, `CI`, `unavailable`, or
@@ -66,6 +116,10 @@ Each check is one of `local`, `CI`, `unavailable`, or
 | --- | --- |
 | PRD draft complete | local |
 | Gate 2 review (fresh context) | local |
+| Gate 2 owner approval | local |
+| Spec draft complete | local |
+| Gate 4 review (fresh context) | local |
+| Gate 4 owner approval | local |
 | `pnpm traceability` | local |
 | `pnpm format:check` | local |
 | `pnpm design:lint` | local |
