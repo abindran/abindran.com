@@ -1,4 +1,8 @@
 import {
+  communityAnnouncement,
+  whatsappShareUrl,
+} from "../lib/community-announce.ts";
+import {
   codePoints,
   companionCopy,
   canonicalUrl,
@@ -17,6 +21,7 @@ export interface PreviewInput {
   readonly title: string;
   readonly companion: string;
   readonly body?: string;
+  readonly tags?: readonly string[];
 }
 
 /**
@@ -29,10 +34,11 @@ export interface PreviewRow {
   readonly countLabel: string;
   readonly canonical: string;
   readonly overLimit: boolean;
+  readonly shareUrl?: string;
 }
 
 /**
- * Builds the seven preview rows for the CMS drawer.
+ * Builds the preview rows for the CMS drawer.
  *
  * @param input - The draft fields used for counts and the canonical URL.
  * @returns One row per platform.
@@ -40,6 +46,13 @@ export interface PreviewRow {
 export function previewRows(input: PreviewInput): PreviewRow[] {
   const canonical = canonicalUrl(input.collection, input.slug || "entry");
   const payloadCompanion = companionCopy(input.companion, canonical);
+  const announcement = communityAnnouncement({
+    title: input.title,
+    companion: input.companion,
+    canonical,
+    tags: input.tags ?? [],
+  });
+  const announcementCount = codePoints(announcement);
   return PLATFORMS.map((platform) => {
     const meta = PLATFORM_META[platform];
     let count = 0;
@@ -59,6 +72,9 @@ export function previewRows(input: PreviewInput): PreviewRow[] {
       count = codePoints(input.title);
       payloadCount = count;
       limit = null;
+    } else if (platform === "telegram" || platform === "whatsapp") {
+      count = announcementCount;
+      payloadCount = announcementCount;
     } else {
       count = codePoints(input.title);
       payloadCount = count;
@@ -69,15 +85,17 @@ export function previewRows(input: PreviewInput): PreviewRow[] {
       (limit !== null &&
         (platform === "x" || platform === "linkedin" || platform === "bluesky"
           ? payloadCount > limit
-          : count > limit)) ||
+          : platform === "telegram"
+            ? announcementCount > limit
+            : count > limit)) ||
       redditBodyOver;
     const countLabel =
-      platform === "medium"
+      platform === "medium" || platform === "whatsapp" || limit === null
         ? String(count)
-        : limit === null
-          ? String(count)
-          : `${String(count)}/${String(limit)}`;
-    return {
+        : `${String(count)}/${String(limit)}`;
+    const row: {
+      -readonly [K in keyof PreviewRow]?: PreviewRow[K];
+    } = {
       platform,
       label: meta.label,
       button: overLimit && meta.button !== "Copy" ? "Copy" : meta.button,
@@ -85,5 +103,9 @@ export function previewRows(input: PreviewInput): PreviewRow[] {
       canonical,
       overLimit,
     };
+    if (platform === "whatsapp") {
+      row.shareUrl = whatsappShareUrl(announcement);
+    }
+    return row as PreviewRow;
   });
 }

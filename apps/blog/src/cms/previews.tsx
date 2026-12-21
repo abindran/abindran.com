@@ -5,7 +5,7 @@ export type { PreviewInput, PreviewRow } from "./preview-rows.ts";
 export { previewRows } from "./preview-rows.ts";
 
 /**
- * Preview drawer for the seven distribution platforms.
+ * Preview drawer for the distribution platforms.
  *
  * @param props - Draft fields and optional result text per platform.
  * @returns The drawer element tree.
@@ -33,6 +33,11 @@ export function PreviewDrawer(props: {
             >
               {row.button}
             </button>
+            {row.shareUrl ? (
+              <a href={row.shareUrl} target="_blank" rel="noopener noreferrer">
+                Share
+              </a>
+            ) : null}
             {props.results?.[row.platform] ? (
               <span>{props.results[row.platform]}</span>
             ) : null}
