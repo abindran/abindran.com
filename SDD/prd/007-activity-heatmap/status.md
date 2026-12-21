@@ -10,14 +10,14 @@ File: `SDD/prd/007-activity-heatmap/status.md`.
 
 ## Phase
 
-Current phase: Spec
+Current phase: Review the plan
 
 The [PRD](prd.md) is `Approved`. The [spec](spec.md) is
-`Approved` after Gate 4 fresh-context review Pass and owner
-pre-approval to proceed through Spec and Plan. Next is Gate
-5 Plan. Pause after Plan for owner review + LeetCode
-username / optional HTB config before Gate 7 Feature.
-Follow [Review](#review).
+`Approved`. The [plan](plan.md) is `Ready` after Gate 6
+fresh-context review Pass. Waiting on owner Gate 6
+approval. Pause after Plan for owner review + LeetCode
+username / optional HTB config before Gate 7 Feature. Do
+not invent an Approvals row. Follow [Review](#review).
 
 ## Approvals
 
@@ -63,6 +63,31 @@ Follow [review](../../_shared/skills/review/SKILL.md).
 - Spec. Gate 4 fresh-context review (recheck after fixes).
   Verdict: Pass. 0 Blockers, 0 Should-Fix, 0 Nits.
 
+### Plan
+
+Verdict: Pass. The Gate 6 fresh-context Plan review of
+`SDD/prd/007-activity-heatmap/plan.md` found Changes needed
+across multiple independent passes (Blockers and
+Should-Fix on workflow git rules, fixture Playwright
+serve/CI path, snapshot PR CI token, production-degrade vs
+live snapshot, Vitest fixture isolation, and related
+items). Those findings were fixed. A final independent
+fresh-context recheck found 0 Blockers, 0 Should-Fix, and
+0 Nits. Verdict: Pass. The author did not review this Plan.
+Follow [review](../../_shared/skills/review/SKILL.md).
+Owner Gate 6 sign-off is still pending.
+
+- Plan. Gate 6 fresh-context review (first pass). Verdict:
+  Changes needed. 1 Blocker, 7 Should-Fix, 3 Nits.
+- Plan. Gate 6 fresh-context review (subsequent passes).
+  Verdict: Changes needed. Findings fixed iteratively
+  (workflow must not push `main`; fixture build/serve/CI
+  path; `ACTIVITY_SNAPSHOT_TOKEN`; SEO budget; ports;
+  Vitest/Playwright empty-fixture isolation; docs bump /
+  live embed).
+- Plan. Gate 6 fresh-context review (final recheck).
+  Verdict: Pass. 0 Blockers, 0 Should-Fix, 0 Nits.
+
 ### Findings, Gate 2 PRD review
 
 Recorded against the first-pass draft before the review
@@ -93,6 +118,26 @@ numbers refer to those drafts.
 | 7 | Should-Fix | Absolute fill-vs-surface WCAG vs locked GitHub-style owner hexes was unsatisfiable | Fixed. Owner hexes as supplied; non-color channel via tooltip (`REQ-HEAT-008` / WCAG 1.4.1) |
 | 8 | Nit | `limitedHistory` schema blurb omitted empty-feed ⇒ false carve-out | Fixed. Schema blurb matches normative rule |
 
+### Findings, Gate 6 Plan review
+
+Recorded against Plan drafts before the review fixes. Line
+numbers refer to those drafts.
+
+| # | Severity | Finding | Disposition |
+| --- | --- | --- | --- |
+| 1 | Blocker | I6 preferred push to `main` / `chore__` fallback; git skill forbids direct `main` and requires `docs__` for `[DOCS]` | Fixed. `docs__activity_heatmap_snapshot` + `[DOCS]` PR; never push `main` |
+| 2 | Should-Fix | Status/phase still Spec; plan Draft; no Gate 6 validation rows | Fixed in this status / plan `Ready` |
+| 3 | Should-Fix | Empty snapshot `generatedAt` used `T00:00:00.000Z` vs Spec `T12:00:00.000Z` | Fixed |
+| 4 | Should-Fix | I5/traceability omitted `REQ-HEAT-003`/`004`/`005` | Fixed |
+| 5 | Should-Fix | T1 omitted Spec padding non-focusable fixture days | Fixed |
+| 6 | Should-Fix | T1 omitted visible focus + pointer hover for `REQ-HEAT-008` | Fixed |
+| 7 | Should-Fix | Fixture Playwright path / CI / `seo` / harness pins incomplete | Fixed. `mainActivity` `4819`, `mainActivityEmpty` `4820`, both builds on e2e/seo/`seo:check`, harness tests named |
+| 8 | Should-Fix | Snapshot PR via default `GITHUB_TOKEN` would not start CI | Fixed. `ACTIVITY_SNAPSHOT_TOKEN` required |
+| 9 | Should-Fix | Production degrade e2e vs I6 live snapshot conflict | Fixed. Unavailable copy on `mainActivityEmpty` only |
+| 10 | Should-Fix | Vitest degrade read committed snapshot (breaks after I6) | Fixed. Inject empty/filled fixtures |
+| 11 | Should-Fix | I4 CLI verify / empty fixture ordering / docs-only release as live freshness | Fixed. I4 creates empty fixture config; `ACTIVITY_SNAPSHOT_OUT` / `ACTIVITY_CONFIG_PATH`; docs bump `none`; live embed waits for bump-worthy release |
+| 12 | Nit | Port / theme / CSS-search / seo pin / OG prepend / home.test copy | Fixed or accepted in later Pass |
+
 ## Validation
 
 Each check is one of `local`, `CI`, `unavailable`, or
@@ -106,6 +151,9 @@ Each check is one of `local`, `CI`, `unavailable`, or
 | Spec draft complete | local |
 | Gate 4 review (fresh context) | local |
 | Gate 4 owner approval | local |
+| Plan draft complete | local |
+| Gate 6 review (fresh context) | local |
+| Gate 6 owner approval | not applicable |
 | `pnpm traceability` | local |
 | `pnpm format:check` | local |
 | `pnpm tokens:check` | local |
