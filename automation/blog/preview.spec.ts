@@ -64,6 +64,54 @@ test(
 );
 
 test(
+  "Telegram and WhatsApp rows show announcement chrome and Share",
+  { tag: ["@REQ-TELE-002", "@REQ-WAHELP-001"] },
+  async ({ page }, testInfo) => {
+    await withKeystaticLock(async () => {
+      const slug = `wave-b-tele-wa-${testInfo.project.name}`;
+      await page.goto(`${cms}collection/posts/create/`);
+      await page.getByLabel("Title").fill(slug);
+      const slugField = page.getByLabel("Slug");
+      if ((await slugField.count()) > 0) {
+        await slugField.fill(slug);
+      }
+      const drawer = await openPreviews(page);
+      await page.getByLabel("Companion").fill("Hook for communities.");
+      await expect(drawer.getByText("Telegram")).toBeVisible();
+      await expect(drawer.getByText("WhatsApp")).toBeVisible();
+      await expect(
+        drawer.locator('[data-platform="telegram"] button').first(),
+      ).toHaveText("Post");
+      await expect(
+        drawer.locator('[data-platform="whatsapp"] button'),
+      ).toHaveText("Copy");
+      const share = drawer.locator('[data-platform="whatsapp"] a');
+      await expect(share).toHaveText("Share");
+      const href = await share.getAttribute("href");
+      expect(href?.startsWith("https://wa.me/?text=")).toBe(true);
+      expect(href).toContain(encodeURIComponent("Hook for communities."));
+      await expect(drawer.locator('[data-platform="medium"] a')).toHaveCount(0);
+      await expect(drawer.locator('[data-platform="linkedin"] a')).toHaveCount(
+        0,
+      );
+      await expect(drawer.locator('[data-platform="reddit"] a')).toHaveCount(0);
+      const telegramCount = drawer.locator(
+        '[data-platform="telegram"] [data-cms-field="count"]',
+      );
+      await expect(telegramCount).toContainText("/");
+      const whatsappCount = drawer.locator(
+        '[data-platform="whatsapp"] [data-cms-field="count"]',
+      );
+      await expect(whatsappCount).not.toContainText("/");
+      await page.locator('[data-platform="telegram"] button').first().click();
+      await expect(
+        page.locator('[data-platform="telegram"] [data-result="telegram"]'),
+      ).not.toHaveText("");
+    });
+  },
+);
+
+test(
   "Dev.to without secrets returns copy text and leaves Hashnode unchanged",
   { tag: "@REQ-XPOST-002" },
   async ({ page }, testInfo) => {

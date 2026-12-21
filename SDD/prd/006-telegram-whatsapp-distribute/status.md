@@ -10,12 +10,12 @@ File: `SDD/prd/006-telegram-whatsapp-distribute/status.md`.
 
 ## Phase
 
-Current phase: Implement
+Current phase: Review the code
 
 The [PRD](prd.md) is `Approved`. The [spec](spec.md) is
 `Approved`. The [plan](plan.md) is `Approved`. Gate 7
-[tasks](tasks.md) are written from the plan. Gate 8
-Implement is in progress (plan I1–I3). Follow
+[tasks](tasks.md) T1–T4 are done (I1–I3 + T1 tests). Gate
+10 fresh-context code review is next. Follow
 [Review](#review).
 
 ## Approvals
