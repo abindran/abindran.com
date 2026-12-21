@@ -10,13 +10,13 @@ File: `SDD/prd/006-telegram-whatsapp-distribute/status.md`.
 
 ## Phase
 
-Current phase: Review the code
+Current phase: Verify
 
 The [PRD](prd.md) is `Approved`. The [spec](spec.md) is
 `Approved`. The [plan](plan.md) is `Approved`. Gate 7
-[tasks](tasks.md) T1–T4 are done (I1–I3 + T1 tests). Gate
-10 fresh-context code review is next. Follow
-[Review](#review).
+[tasks](tasks.md) T1–T4 are done. Gate 10 code review
+verdict is Pass. Gate 11 Verify / feature PR is next.
+Follow [Review](#review).
 
 ## Approvals
 
@@ -199,7 +199,15 @@ Each check is one of `local`, `CI`, `unavailable`, or
 | Gate 6 owner approval | local |
 | Gate 10 review (fresh context) | local |
 | `pnpm traceability` | local |
-| `pnpm format:check` | local |
-| `pnpm design:lint` | local |
 | `pnpm tokens:check` | local |
+| `pnpm typecheck` | local |
+| `pnpm lint` | local |
+| `pnpm format:check` | local |
+| `pnpm lint:styles` | local |
+| `pnpm lint:design-values` | local |
+| `pnpm design:lint` | local |
 | `pnpm design:drift` | local |
+| `pnpm test:coverage` | local |
+| `pnpm build` | local |
+| `pnpm e2e` | local |
+| `pnpm seo:test` | local |
