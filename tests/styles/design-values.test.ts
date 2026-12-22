@@ -259,4 +259,47 @@ describe("lint:design-values", () => {
       ),
     ).toEqual([]);
   });
+
+  test("[REQ-HEAT-009] Activity styles use only owner heatmap tokens for cell fills and no hard-coded colors", () => {
+    const css = readRepoFile("apps/main/src/styles/activity.css");
+    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(css).not.toMatch(/rgba?\(|hsla?\(/);
+    expect(css).not.toMatch(/var\(--[^)]+,\s*[^)]+\)/);
+    const fills = [...css.matchAll(/\.activity-grid > span[^{]*\{([^}]*)\}/g)]
+      .map((match) => /background-color:\s*([^;]+);/.exec(match[1] ?? "")?.[1])
+      .filter((value): value is string => value !== undefined);
+    expect(fills.length).toBeGreaterThanOrEqual(15);
+    for (const fill of fills) {
+      expect(fill).toMatch(/^var\(--color-(dark-)?heatmap-[0-4]\)$/);
+    }
+    for (const level of [0, 1, 2, 3, 4]) {
+      expect(css).toContain(`var(--color-heatmap-${String(level)})`);
+      expect(css).toContain(`var(--color-dark-heatmap-${String(level)})`);
+    }
+    expect(css).toContain(':root[data-theme="dark"] .activity-grid > span');
+    expect(css).toContain("@media (prefers-color-scheme: dark)");
+    expect(css).toContain("min-height: var(--spacing-touch)");
+    const tokens = readRepoJson<{ color: Record<string, string> }>(
+      "SDD/design/tokens/tokens.json",
+    );
+    expect(tokens.color).toMatchObject({
+      "heatmap-0": "#ebedf0",
+      "heatmap-1": "#9be9a8",
+      "heatmap-2": "#40c463",
+      "heatmap-3": "#30a14e",
+      "heatmap-4": "#216e39",
+      "dark-heatmap-0": "#161b22",
+      "dark-heatmap-1": "#0e4429",
+      "dark-heatmap-2": "#006d32",
+      "dark-heatmap-3": "#26a641",
+      "dark-heatmap-4": "#39d353",
+    });
+    const generated = readRepoFile(
+      "packages/design-tokens/generated/tokens.css",
+    );
+    expect(generated).toContain("--color-heatmap-0:");
+    expect(generated).toContain("--color-dark-heatmap-4:");
+    const component = readRepoFile("apps/main/src/components/Activity.astro");
+    expect(component).not.toMatch(/#[0-9a-fA-F]{3,8}\b|rgb\(|hsl\(/);
+  });
 });

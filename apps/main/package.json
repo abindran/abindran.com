@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "node --disable-warning=ExperimentalWarning ../../scripts/og/generate.ts && astro dev",
     "build": "node --disable-warning=ExperimentalWarning ../../scripts/og/generate.ts && astro build",
+    "build:activity-fixture": "ACTIVITY_SNAPSHOT_PATH=../../tests/fixtures/main-activity/activity-snapshot.json ACTIVITY_CONFIG_PATH=../../tests/fixtures/main-activity/activity-config.json BLOG_CONTENT_ROOT=../../tests/fixtures/main-activity/blog-content node --disable-warning=ExperimentalWarning ../../scripts/og/generate.ts && ACTIVITY_SNAPSHOT_PATH=../../tests/fixtures/main-activity/activity-snapshot.json ACTIVITY_CONFIG_PATH=../../tests/fixtures/main-activity/activity-config.json BLOG_CONTENT_ROOT=../../tests/fixtures/main-activity/blog-content astro build --config astro.activity-fixture.config.mjs",
+    "build:activity-empty-fixture": "ACTIVITY_SNAPSHOT_PATH=../../tests/fixtures/main-activity-empty/activity-snapshot.json ACTIVITY_CONFIG_PATH=../../tests/fixtures/main-activity-empty/activity-config.json BLOG_CONTENT_ROOT=../../tests/fixtures/main-activity-empty/blog-content node --disable-warning=ExperimentalWarning ../../scripts/og/generate.ts && ACTIVITY_SNAPSHOT_PATH=../../tests/fixtures/main-activity-empty/activity-snapshot.json ACTIVITY_CONFIG_PATH=../../tests/fixtures/main-activity-empty/activity-config.json BLOG_CONTENT_ROOT=../../tests/fixtures/main-activity-empty/blog-content astro build --config astro.activity-empty-fixture.config.mjs",
     "typecheck": "astro check --minimumFailingSeverity warning"
   },
   "dependencies": {

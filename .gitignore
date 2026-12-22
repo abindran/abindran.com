@@ -13,4 +13,6 @@ test-results/
 playwright-report/
 tests/fixtures/blog-dist/
 tests/fixtures/blog-phase-b-dist/
+tests/fixtures/main-activity-dist/
+tests/fixtures/main-activity-empty-dist/
 tmp/

@@ -36,6 +36,18 @@ export const SITES = {
     port: 4813,
     origin: "https://blog.abindran.com",
   },
+  mainActivity: {
+    name: "mainActivity",
+    root: "tests/fixtures/main-activity-dist",
+    port: 4819,
+    origin: "https://abindran.com",
+  },
+  mainActivityEmpty: {
+    name: "mainActivityEmpty",
+    root: "tests/fixtures/main-activity-empty-dist",
+    port: 4820,
+    origin: "https://abindran.com",
+  },
 } as const satisfies Record<string, ServedSite>;
 
 /**
