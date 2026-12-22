@@ -23,6 +23,11 @@ import {
 export const LEETCODE_URL = "https://leetcode.com/graphql";
 
 /**
+ * Milliseconds each upstream request may run before it aborts.
+ */
+export const UPSTREAM_TIMEOUT_MS = 15_000;
+
+/**
  * LeetCode GraphQL operation for the public submission calendar.
  */
 export const LEETCODE_QUERY =
@@ -55,6 +60,7 @@ export type FetchLike = (
     readonly method: string;
     readonly headers: Readonly<Record<string, string>>;
     readonly body?: string;
+    readonly signal?: AbortSignal;
   },
 ) => Promise<FetchResponse>;
 
@@ -192,6 +198,7 @@ async function leetcodeCalendar(
       query: LEETCODE_QUERY,
       variables,
     }),
+    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
   });
   if (!response.ok) {
     throw new Error("LeetCode response is not OK");
@@ -341,6 +348,7 @@ export async function fetchHtb(
         accept: "application/json",
         authorization: `Bearer ${token}`,
       },
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
     if (!response.ok) {
       return HTB_UNAVAILABLE;

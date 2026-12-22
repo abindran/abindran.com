@@ -58,7 +58,7 @@ describe("activity metrics", () => {
     });
   });
 
-  test("[REQ-HEAT-007] [REQ-HEAT-005] unavailable LeetCode with non-empty days gives streak 0 and activeDays 0", () => {
+  test("[REQ-HEAT-007] [REQ-HEAT-010] unavailable LeetCode with non-empty days gives streak 0 and activeDays 0", () => {
     const leetcode = {
       available: false,
       streak: 12,

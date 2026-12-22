@@ -16,6 +16,7 @@ import {
   LEETCODE_QUERY,
   LEETCODE_UNAVAILABLE,
   LEETCODE_URL,
+  UPSTREAM_TIMEOUT_MS,
   calendarDays,
   fetchHtb,
   fetchLeetcode,
@@ -348,6 +349,30 @@ describe("LeetCode producer", () => {
     expect(
       await fetchLeetcode("u", WINDOW_END, laterFailure.fetchImpl),
     ).toEqual(LEETCODE_UNAVAILABLE);
+  });
+
+  test("[REQ-HEAT-010] [REQ-HEAT-005] every upstream request carries a timeout signal and a timeout degrades the source", async () => {
+    expect(UPSTREAM_TIMEOUT_MS).toBe(15_000);
+    const signals: (AbortSignal | undefined)[] = [];
+    const capture: FetchLike = (_url, init) => {
+      signals.push(init.signal);
+      return Promise.resolve(response({}));
+    };
+    await fetchLeetcode("u", WINDOW_END, capture);
+    await fetchHtb("1", TOKEN, WINDOW_END, capture);
+    expect(signals).toHaveLength(2);
+    for (const signal of signals) {
+      expect(signal).toBeInstanceOf(AbortSignal);
+      expect(signal?.aborted).toBe(false);
+    }
+    const timedOut: FetchLike = () =>
+      Promise.reject(new DOMException("timed out", "TimeoutError"));
+    expect(await fetchLeetcode("u", WINDOW_END, timedOut)).toEqual(
+      LEETCODE_UNAVAILABLE,
+    );
+    expect(await fetchHtb("1", TOKEN, WINDOW_END, timedOut)).toEqual(
+      HTB_UNAVAILABLE,
+    );
   });
 
   test("[REQ-HEAT-003] whitespace username makes no upstream call and writes an unavailable LeetCode block", async () => {

@@ -26,9 +26,11 @@
       Add the server-side producer
       `scripts/activity/snapshot.ts`, root script
       `activity:snapshot`, and the empty fixture config.
-      Run the producer once for `abindranr` with HTB
-      unconfigured and commit the real LeetCode snapshot,
-      per the owner's Gate 6 instruction (plan I4).
+      Verify the producer against a scratch output path
+      for `abindranr` with HTB unconfigured, and for the
+      empty fixture config. The committed
+      `apps/main/src/data/activity-snapshot.json` stays at
+      the Spec empty schema per [plan](plan.md) (plan I4).
 - [x] T5. `REQ-HEAT-001`, `REQ-HEAT-002`, `REQ-HEAT-003`,
       `REQ-HEAT-004`, `REQ-HEAT-005`, `REQ-HEAT-006`,
       `REQ-HEAT-007`, `REQ-HEAT-008`, `REQ-HEAT-009`,
