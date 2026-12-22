@@ -1,5 +1,5 @@
 ---
-status: Ready
+status: Approved
 ---
 
 # Plan: Activity heatmap (LeetCode, Blog, HTB)

@@ -1,0 +1,54 @@
+# Tasks: Activity heatmap (LeetCode, Blog, HTB)
+
+## Source spec
+
+[Spec 007 Activity heatmap](spec.md), `REQ-HEAT-001` through
+`REQ-HEAT-010`. Plan: [plan.md](plan.md).
+
+## Tasks
+
+- [ ] T1. `REQ-HEAT-003`, `REQ-HEAT-005`, `REQ-HEAT-010`.
+      Commit activity config (`leetcodeUsername`
+      `abindranr`, `htbUserId` `""`), the Spec-empty
+      snapshot, and the no-network loaders
+      `apps/main/src/lib/activity-config.ts` and
+      `apps/main/src/lib/activity-snapshot.ts` (plan I1).
+- [ ] T2. `REQ-HEAT-002`, `REQ-HEAT-006`, `REQ-HEAT-007`,
+      `REQ-HEAT-009`. Add pure grid, intensity, merge, and
+      metric helpers in `activity-window.ts`,
+      `activity-intensity.ts`, and `activity-merge.ts`
+      (plan I2).
+- [ ] T3. `REQ-HEAT-004`, `REQ-HEAT-006`, `REQ-HEAT-007`,
+      `REQ-HEAT-010`. Add the build-time Blog day map
+      `activity-blog.ts` and the view model
+      `activity-model.ts` (plan I3).
+- [ ] T4. `REQ-HEAT-003`, `REQ-HEAT-005`, `REQ-HEAT-010`.
+      Add the server-side producer
+      `scripts/activity/snapshot.ts`, root script
+      `activity:snapshot`, and the empty fixture config.
+      Run the producer once for `abindranr` with HTB
+      unconfigured and commit the real LeetCode snapshot,
+      per the owner's Gate 6 instruction (plan I4).
+- [ ] T5. `REQ-HEAT-001`, `REQ-HEAT-002`, `REQ-HEAT-003`,
+      `REQ-HEAT-004`, `REQ-HEAT-005`, `REQ-HEAT-006`,
+      `REQ-HEAT-007`, `REQ-HEAT-008`, `REQ-HEAT-009`,
+      `REQ-HEAT-010`. Add `Activity.astro`,
+      `activity-heatmap.ts`, `activity.css`, and wire
+      Activity after Latest posts and before Connect
+      (plan I5).
+- [ ] T6. `REQ-HEAT-003`, `REQ-HEAT-005`, `REQ-HEAT-010`.
+      Add `.github/workflows/activity-snapshot.yml` with
+      daily cron `0 6 * * *`, `workflow_dispatch`, and the
+      `docs__activity_heatmap_snapshot` docs pull request
+      path (plan I6).
+- [ ] T7. `REQ-HEAT-001` … `REQ-HEAT-010`. Add Gate 9
+      tests per [traceability](../../_shared/traceability.md):
+      Vitest suites under `tests/activity/` and
+      `tests/main/activity-*.test.ts`, activity fixtures and
+      fixture builds, `automation/main/activity.spec.ts`,
+      `automation/main/home.spec.ts`, Playwright fixture
+      sites `mainActivity` / `mainActivityEmpty`, CI and
+      harness pins (plan T1).
+- [ ] T8. `REQ-HEAT-001` … `REQ-HEAT-010`. Run the full
+      local verification suite and record results in
+      [status](status.md).

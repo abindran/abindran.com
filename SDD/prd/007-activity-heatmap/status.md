@@ -10,14 +10,31 @@ File: `SDD/prd/007-activity-heatmap/status.md`.
 
 ## Phase
 
-Current phase: Review the plan
+Current phase: Tasks
 
 The [PRD](prd.md) is `Approved`. The [spec](spec.md) is
-`Approved`. The [plan](plan.md) is `Ready` after Gate 6
-fresh-context review Pass. Waiting on owner Gate 6
-approval. Pause after Plan for owner review + LeetCode
-username / optional HTB config before Gate 7 Feature. Do
-not invent an Approvals row. Follow [Review](#review).
+`Approved`. The [plan](plan.md) is `Approved` after the
+owner's Gate 6 approval. Gate 7 split the plan into
+[tasks](tasks.md). Follow [Review](#review).
+
+### Owner inputs at Gate 6
+
+- `leetcodeUsername` is `abindranr`, from the owner's
+  LeetCode profile URL.
+- The owner asked to include HTB. `htbUserId` stays `""`
+  for now. The shared HTB profile URL carries a UUID, not
+  the numeric `user_id` that
+  `api/v4/profile/activity/{user_id}` needs, and repository
+  secret `HTB_APP_TOKEN` is not configured yet. HTB fetch,
+  parse, `limitedHistory`, and degrade are fully
+  implemented and switch on once the owner supplies both.
+- The owner directed one producer run for `abindranr` to
+  commit real LeetCode data in
+  `apps/main/src/data/activity-snapshot.json` in the
+  Feature pull request. That replaces the plan's
+  empty-first rule for the committed snapshot only.
+  Playwright still asserts unavailable copy only on the
+  `mainActivityEmpty` fixture.
 
 ## Approvals
 
@@ -25,6 +42,7 @@ not invent an Approvals row. Follow [Review](#review).
 | --- | --- | --- |
 | 2026-12-21 | Gate 2 | Explicitly approved Gate 2 with ALL 8 recommended defaults from the PRD, and approved proceeding through Spec and Plan (we will pause after Plan for owner review + LeetCode username / optional HTB config before Gate 7 Feature). |
 | 2026-12-21 | Gate 4 | Explicitly approved Gate 2 with ALL 8 recommended defaults from the PRD, and approved proceeding through Spec and Plan (we will pause after Plan for owner review + LeetCode username / optional HTB config before Gate 7 Feature). |
+| 2026-12-22 | Gate 6 | include HTB. http://leetcode.com/u/abindranr/ https://profile.hackthebox.com/profile/019ed44e-fdce-72cf-a9be-9f2cc840141e?utm_medium=copy_url |
 
 ## Review
 
@@ -75,7 +93,7 @@ items). Those findings were fixed. A final independent
 fresh-context recheck found 0 Blockers, 0 Should-Fix, and
 0 Nits. Verdict: Pass. The author did not review this Plan.
 Follow [review](../../_shared/skills/review/SKILL.md).
-Owner Gate 6 sign-off is still pending.
+Owner Gate 6 sign-off recorded on 2026-12-22.
 
 - Plan. Gate 6 fresh-context review (first pass). Verdict:
   Changes needed. 1 Blocker, 7 Should-Fix, 3 Nits.
@@ -153,7 +171,8 @@ Each check is one of `local`, `CI`, `unavailable`, or
 | Gate 4 owner approval | local |
 | Plan draft complete | local |
 | Gate 6 review (fresh context) | local |
-| Gate 6 owner approval | not applicable |
+| Gate 6 owner approval | local |
+| Tasks draft complete | local |
 | `pnpm traceability` | local |
 | `pnpm format:check` | local |
 | `pnpm tokens:check` | local |
