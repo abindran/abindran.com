@@ -10,7 +10,7 @@ File: `SDD/prd/007-activity-heatmap/status.md`.
 
 ## Phase
 
-Current phase: Tasks
+Current phase: Implement
 
 The [PRD](prd.md) is `Approved`. The [spec](spec.md) is
 `Approved`. The [plan](plan.md) is `Approved` after the
