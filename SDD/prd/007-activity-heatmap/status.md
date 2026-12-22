@@ -10,12 +10,38 @@ File: `SDD/prd/007-activity-heatmap/status.md`.
 
 ## Phase
 
-Current phase: Implement
+Current phase: Review the code
 
 The [PRD](prd.md) is `Approved`. The [spec](spec.md) is
 `Approved`. The [plan](plan.md) is `Approved` after the
 owner's Gate 6 approval. Gate 7 split the plan into
-[tasks](tasks.md). Follow [Review](#review).
+[tasks](tasks.md). Gate 8 (plan I1–I6) and Gate 9 (plan
+T1) are done on `feature__007_activity_heatmap`. Gate 10
+fresh-context code review is pending. Follow
+[Review](#review).
+
+### Gate 8–9 notes
+
+- The producer ran once for `abindranr` with HTB
+  unconfigured. The committed snapshot has
+  `generatedAt` `2026-12-22T06:38:30.682Z`, `windowEnd`
+  `2026-12-22`, `leetcode.available` true, `streak` 1,
+  `totalActiveDays` 1, and one eligible day
+  (`2026-05-20`: 2). `htb.available` is false.
+- The upstream default LeetCode calendar covers only the
+  current UTC year, so the producer also requests each
+  earlier UTC year in the window that is in
+  `activeYears`, and merges those maps.
+- Homepage HTML is 17,758 bytes, under the 30 KiB
+  `SEO_ASSET_BUDGET` cap. Day-cell accessible names,
+  titles, and `tabindex` are applied by the client
+  script from the embedded payload to keep the HTML
+  small.
+- `pnpm test:coverage` fails one `[REQ-HAR-001]`
+  workspace test when started as `pnpm -s test:coverage`,
+  because the silent reporter reaches the nested
+  `pnpm install`. That also fails on the base commit.
+  The CI form `pnpm test:coverage` passes.
 
 ### Owner inputs at Gate 6
 
@@ -173,8 +199,27 @@ Each check is one of `local`, `CI`, `unavailable`, or
 | Gate 6 review (fresh context) | local |
 | Gate 6 owner approval | local |
 | Tasks draft complete | local |
-| `pnpm traceability` | local |
-| `pnpm format:check` | local |
-| `pnpm tokens:check` | local |
-| `pnpm design:lint` | local |
-| `pnpm design:drift` | local |
+| `pnpm traceability` exit 0 (REQ-HEAT-001 … 010 each tagged) | local |
+| `pnpm format:check` exit 0 | local |
+| `pnpm tokens:check` exit 0 | local |
+| `pnpm design:lint` exit 0 | local |
+| `pnpm design:drift` exit 0 | local |
+| Gate 8 implement (plan I1–I6) | local |
+| Gate 9 tests (plan T1) | local |
+| Gate 10 review (fresh context) | unavailable |
+| `pnpm activity:snapshot` (`abindranr`, HTB unconfigured) exit 0 | local |
+| `ACTIVITY_CONFIG_PATH=tests/fixtures/main-activity-empty/activity-config.json ACTIVITY_SNAPSHOT_OUT=/tmp/activity-snapshot-verify.json pnpm activity:snapshot` exit 0 | local |
+| `pnpm typecheck` exit 0 | local |
+| `pnpm lint` exit 0 | local |
+| `pnpm lint:styles` exit 0 | local |
+| `pnpm lint:design-values` exit 0 | local |
+| `pnpm test:coverage` exit 0 (66 files, 358 tests; 97.43% lines, 91.04% branches) | local |
+| `pnpm build` exit 0 | local |
+| `pnpm --filter @abindran/blog build:fixture` exit 0 | local |
+| `pnpm --filter @abindran/blog build:phase-b` exit 0 | local |
+| `pnpm activity:build-fixture` exit 0 | local |
+| `pnpm activity:build-empty-fixture` exit 0 | local |
+| `pnpm e2e` exit 0 (73 passed) | local |
+| `pnpm seo:test` exit 0 (3 passed) | local |
+| `pnpm seo:check` exit 0 (after I5) | local |
+| `git diff -- SDD/design` empty | local |
