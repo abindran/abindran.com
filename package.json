@@ -27,6 +27,7 @@
     "seo:test": "playwright test --project=seo",
     "seo:check": "pnpm build && pnpm --filter @abindran/blog build:fixture && pnpm seo:test",
     "traceability": "node --disable-warning=ExperimentalWarning scripts/traceability/check.ts",
+    "activity:snapshot": "node --disable-warning=ExperimentalWarning scripts/activity/snapshot.ts",
     "release:next-version": "node --disable-warning=ExperimentalWarning scripts/release/next-version.ts",
     "release:preflight": "node --disable-warning=ExperimentalWarning scripts/release/preflight.ts"
   },
