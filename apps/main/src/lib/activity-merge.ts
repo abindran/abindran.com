@@ -193,7 +193,8 @@ export function windowActiveDays(
  *
  * @param sources - Snapshot sources and Blog days.
  * @param view - The selected view.
- * @returns Upstream LeetCode metrics on the LeetCode view when available;
+ * @returns Upstream LeetCode metrics on the LeetCode view when available,
+ * zero metrics for an unavailable LeetCode or Hack The Box view, and
  * computed metrics otherwise.
  */
 export function viewMetrics(
@@ -207,10 +208,7 @@ export function viewMetrics(
           streak: sources.leetcode.streak,
           activeDays: sources.leetcode.totalActiveDays,
         }
-      : {
-          streak: 0,
-          activeDays: windowActiveDays(sources.leetcode.days, windowEnd),
-        };
+      : { streak: 0, activeDays: 0 };
   }
   if (view === "htb" && !sources.htb.available) {
     return { streak: 0, activeDays: 0 };

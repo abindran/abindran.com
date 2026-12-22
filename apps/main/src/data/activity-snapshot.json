@@ -1,13 +1,11 @@
 {
-  "generatedAt": "2026-12-22T06:38:30.682Z",
-  "windowEnd": "2026-12-22",
+  "generatedAt": "2026-12-21T12:00:00.000Z",
+  "windowEnd": "2026-12-21",
   "leetcode": {
-    "available": true,
-    "streak": 1,
-    "totalActiveDays": 1,
-    "days": {
-      "2026-05-20": 2
-    }
+    "available": false,
+    "streak": 0,
+    "totalActiveDays": 0,
+    "days": {}
   },
   "htb": {
     "available": false,

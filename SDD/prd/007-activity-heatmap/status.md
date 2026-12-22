@@ -16,18 +16,22 @@ The [PRD](prd.md) is `Approved`. The [spec](spec.md) is
 `Approved`. The [plan](plan.md) is `Approved` after the
 owner's Gate 6 approval. Gate 7 split the plan into
 [tasks](tasks.md). Gate 8 (plan I1–I6) and Gate 9 (plan
-T1) are done on `feature__007_activity_heatmap`. Gate 10
-fresh-context code review is pending. Follow
+T1) are done on `feature__007_activity_heatmap`. The Gate
+10 fresh-context code review first pass found Changes
+needed. Those fixes are applied. A fresh-context recheck
+is pending. Follow
 [Review](#review).
 
 ### Gate 8–9 notes
 
-- The producer ran once for `abindranr` with HTB
-  unconfigured. The committed snapshot has
-  `generatedAt` `2026-12-22T06:38:30.682Z`, `windowEnd`
-  `2026-12-22`, `leetcode.available` true, `streak` 1,
-  `totalActiveDays` 1, and one eligible day
-  (`2026-05-20`: 2). `htb.available` is false.
+- `pnpm activity:snapshot` was verified against
+  `abindranr` with HTB unconfigured, written to a scratch
+  path. It produced `leetcode.available` true, `streak`
+  1, `totalActiveDays` 1, and `days`
+  `{"2026-05-20": 2}`. The committed
+  `apps/main/src/data/activity-snapshot.json` stays at
+  the Spec empty schema per [plan](plan.md) until the I6
+  snapshot refresh workflow runs.
 - The upstream default LeetCode calendar covers only the
   current UTC year, so the producer also requests each
   earlier UTC year in the window that is in
@@ -54,13 +58,6 @@ fresh-context code review is pending. Follow
   secret `HTB_APP_TOKEN` is not configured yet. HTB fetch,
   parse, `limitedHistory`, and degrade are fully
   implemented and switch on once the owner supplies both.
-- The owner directed one producer run for `abindranr` to
-  commit real LeetCode data in
-  `apps/main/src/data/activity-snapshot.json` in the
-  Feature pull request. That replaces the plan's
-  empty-first rule for the committed snapshot only.
-  Playwright still asserts unavailable copy only on the
-  `mainActivityEmpty` fixture.
 
 ## Approvals
 
@@ -131,6 +128,30 @@ Owner Gate 6 sign-off recorded on 2026-12-22.
   live embed).
 - Plan. Gate 6 fresh-context review (final recheck).
   Verdict: Pass. 0 Blockers, 0 Should-Fix, 0 Nits.
+
+### Code
+
+Verdict: Changes needed. The Gate 10 fresh-context code
+review of `feature__007_activity_heatmap` found 0 Blockers,
+2 Should-fix, and 6 Nits on the first pass. The author did
+not review this code.
+Follow [review](../../_shared/skills/review/SKILL.md).
+
+- Code. Gate 10 fresh-context review (first pass).
+  Verdict: Changes needed. 0 Blockers, 2 Should-fix, 6
+  Nits.
+
+### Findings, Gate 10 code review
+
+Recorded against the first-pass branch before the review
+fixes.
+
+| # | Severity | Finding | Disposition |
+| --- | --- | --- | --- |
+| Should-fix 1 | Should-fix | Committed `activity-snapshot.json` carried live LeetCode data, against the plan's empty-first Feature PR rule | Fixed. Restored the Spec empty snapshot per approved `plan.md`; removed the unsupported owner-direction claim in `status.md` |
+| Should-fix 2 | Should-fix | LeetCode view metrics semantics and labels | Accepted as-is per approved `REQ-HEAT-007`. Code matches the Spec verbatim. Flagged in the PR description for an owner decision on revising LeetCode metric labels or semantics in a follow-up |
+| Nit 5 | Nit | `activity-merge.ts` returned non-zero `activeDays` for an unavailable LeetCode source | Fixed. Returns `activeDays` 0 when `leetcode.available` is false, with a unit test |
+| Nits 1, 2, 3, 4, 6 | Nit | Remaining first-pass nits | Noted. Accepted per Spec and HTML budget |
 
 ### Findings, Gate 2 PRD review
 
@@ -206,14 +227,15 @@ Each check is one of `local`, `CI`, `unavailable`, or
 | `pnpm design:drift` exit 0 | local |
 | Gate 8 implement (plan I1–I6) | local |
 | Gate 9 tests (plan T1) | local |
-| Gate 10 review (fresh context) | unavailable |
-| `pnpm activity:snapshot` (`abindranr`, HTB unconfigured) exit 0 | local |
+| Gate 10 review (fresh context, first pass) | local |
+| Gate 10 review (fresh context, recheck) | unavailable |
+| `ACTIVITY_SNAPSHOT_OUT=<scratch> pnpm activity:snapshot` (`abindranr`, HTB unconfigured) exit 0 | local |
 | `ACTIVITY_CONFIG_PATH=tests/fixtures/main-activity-empty/activity-config.json ACTIVITY_SNAPSHOT_OUT=/tmp/activity-snapshot-verify.json pnpm activity:snapshot` exit 0 | local |
 | `pnpm typecheck` exit 0 | local |
 | `pnpm lint` exit 0 | local |
 | `pnpm lint:styles` exit 0 | local |
 | `pnpm lint:design-values` exit 0 | local |
-| `pnpm test:coverage` exit 0 (66 files, 358 tests; 97.43% lines, 91.04% branches) | local |
+| `pnpm test:coverage` exit 0 (66 files, 359 tests; 97.43% lines, 91.04% branches) | local |
 | `pnpm build` exit 0 | local |
 | `pnpm --filter @abindran/blog build:fixture` exit 0 | local |
 | `pnpm --filter @abindran/blog build:phase-b` exit 0 | local |

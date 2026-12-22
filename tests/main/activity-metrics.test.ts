@@ -56,12 +56,19 @@ describe("activity metrics", () => {
       streak: 12,
       activeDays: 40,
     });
-    expect(
-      viewMetrics(
-        sources({ leetcode: { ...leetcode, available: false } }),
-        "leetcode",
-      ),
-    ).toEqual({ streak: 0, activeDays: 1 });
+  });
+
+  test("[REQ-HEAT-007] [REQ-HEAT-005] unavailable LeetCode with non-empty days gives streak 0 and activeDays 0", () => {
+    const leetcode = {
+      available: false,
+      streak: 12,
+      totalActiveDays: 40,
+      days: { "2026-12-21": 3, "2026-12-01": 1 },
+    };
+    expect(viewMetrics(sources({ leetcode }), "leetcode")).toEqual({
+      streak: 0,
+      activeDays: 0,
+    });
   });
 
   test("[REQ-HEAT-007] HTB metrics are computed when available and zero when unavailable; All is computed on cumulative counts", () => {
