@@ -1,0 +1,69 @@
+---
+import type { ActivityModel } from "../lib/activity-model.ts";
+
+interface Props {
+  model: ActivityModel;
+}
+
+const { model } = Astro.props;
+const selected = model.views[model.defaultView];
+const payload = JSON.stringify(model.payload).replace(/</g, "\\u003c");
+---
+
+<section
+  class="home-section activity"
+  aria-labelledby="home-activity-heading"
+  data-activity
+  data-view={model.defaultView}
+>
+  <h2 id="home-activity-heading">Activity</h2>
+  <div class="activity-views" role="group" aria-label="Activity view">
+    {model.options.map((option) => (
+      <button
+        type="button"
+        class="activity-view"
+        data-view={option.view}
+        aria-pressed={option.view === model.defaultView ? "true" : "false"}
+        aria-label={
+          option.accessibleName === option.label
+            ? undefined
+            : option.accessibleName
+        }
+      >
+        {option.label}
+      </button>
+    ))}
+  </div>
+  <dl class="activity-metrics">
+    <div>
+      <dt>Streak (days)</dt>
+      <dd data-metric="streak">{selected.metrics.streak}</dd>
+    </div>
+    <div>
+      <dt>Active days</dt>
+      <dd data-metric="activeDays">{selected.metrics.activeDays}</dd>
+    </div>
+  </dl>
+  <p class="activity-note" data-activity-note hidden={selected.note === ""}>
+    {selected.note}
+  </p>
+  <div class="activity-scroll">
+    <div
+      class="activity-grid"
+      role="group"
+      aria-label={`Activity from ${model.startWeekSunday} to ${model.windowEnd}`}
+      data-activity-grid
+    >
+      {model.cells.map((cell) => (
+        <span data-l={cell.level} />
+      ))}
+    </div>
+  </div>
+  <p class="activity-detail muted" data-activity-detail aria-live="polite">
+    Hover or focus a day to see its counts.
+  </p>
+  <script type="application/json" data-activity-model set:html={payload} />
+</section>
+<script>
+  import "../scripts/activity-heatmap.ts";
+</script>
