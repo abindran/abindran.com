@@ -10,17 +10,16 @@ File: `SDD/prd/007-activity-heatmap/status.md`.
 
 ## Phase
 
-Current phase: Review the code
+Current phase: Verify
 
 The [PRD](prd.md) is `Approved`. The [spec](spec.md) is
 `Approved`. The [plan](plan.md) is `Approved` after the
 owner's Gate 6 approval. Gate 7 split the plan into
 [tasks](tasks.md). Gate 8 (plan I1–I6) and Gate 9 (plan
-T1) are done on `feature__007_activity_heatmap`. The Gate
-10 fresh-context code review first and second passes
-found Changes needed. The fixes listed in
-[Findings, Gate 10 code review](#findings-gate-10-code-review)
-are applied. A third fresh-context recheck is next. Follow
+T1) are done on `feature__007_activity_heatmap`. Gate 10
+fresh-context code review passed on the third pass (0
+Blockers, 0 Should-fix, 3 Nits). Ready for Gate 11 pull
+request verification and owner merge. Follow
 [Review](#review).
 
 ### Gate 8–9 notes
@@ -132,14 +131,14 @@ Owner Gate 6 sign-off recorded on 2026-12-22.
 
 ### Code
 
-Verdict: Changes needed. The Gate 10 fresh-context code
-review of `feature__007_activity_heatmap` found 0 Blockers,
-2 Should-fix, and 6 Nits on the first pass. Those findings
-were fixed or dispositioned. A second independent
-fresh-context recheck found 0 Blockers, 1 Should-fix, and
-6 Nits. Should-fix 1 and Nits 1, 5, and 6 from that pass
-are fixed. A third fresh-context recheck is next. The
-author did not review this code.
+Verdict: Pass. The Gate 10 fresh-context code review of
+`feature__007_activity_heatmap` found 0 Blockers, 2
+Should-fix, and 6 Nits on the first pass, and 0 Blockers,
+1 Should-fix, and 6 Nits on the second pass. All
+Should-fix items were resolved or dispositioned. A third
+independent fresh-context recheck found 0 Blockers, 0
+Should-fix, and 3 Nits. Verdict: Pass. The author did not
+review this code.
 Follow [review](../../_shared/skills/review/SKILL.md).
 
 - Code. Gate 10 fresh-context review (first pass).
@@ -148,7 +147,8 @@ Follow [review](../../_shared/skills/review/SKILL.md).
 - Code. Gate 10 fresh-context review (second pass).
   Verdict: Changes needed. 0 Blockers, 1 Should-fix, 6
   Nits.
-- Code. Gate 10 fresh-context review (third pass). Next.
+- Code. Gate 10 fresh-context review (third pass).
+  Verdict: Pass. 0 Blockers, 0 Should-fix, 3 Nits.
 
 ### Findings, Gate 10 code review
 
@@ -160,18 +160,21 @@ review fixes. Line numbers refer to that branch.
 | P1 Should-fix 1 | Should-fix | `apps/main/src/data/activity-snapshot.json:1`, `status.md:57`, `plan.md:223`, `plan.md:511` | Committed snapshot carried live LeetCode data, against the plan's empty-first Feature PR rule, with an unsupported owner-direction claim | Fixed. Restored the Spec empty snapshot per approved `plan.md`; removed the owner-direction claim in `status.md` |
 | P1 Should-fix 2 | Should-fix | `apps/main/src/components/Activity.astro:39`, `scripts/activity/snapshot.ts:248-249` | LeetCode `Streak (days)` and `Active days` use upstream values whose meaning differs from the other views | Accepted as-is per approved `REQ-HEAT-007`. Code matches the Spec verbatim. Flagged in the PR description for an owner decision on LeetCode labels or semantics in a follow-up |
 | P1 Nit 1 | Nit | `apps/main/src/components/Activity.astro:57-58` | Without JavaScript, day cells have no accessible name or focus | Accepted. Client script applies names, titles, and `tabindex` to stay under the 30 KiB HTML budget; Playwright covers the DOM |
-| P1 Nit 2 | Nit | `apps/main/src/lib/activity-model.ts:341-343`, `:350` | `ViewModel.counts`, `ModelCell.focusable`, and `ModelCell.detail` are unused in production | Accepted. Kept as the tested Spec view model |
-| P1 Nit 3 | Nit | `apps/main/src/components/Activity.astro:62`, `apps/main/src/lib/activity-heatmap.ts:170-171` | `aria-live` detail line repeats the focused cell's name | Noted. Not changed in this pull request; candidate follow-up |
+| P1 Nit 2 | Nit | `apps/main/src/lib/activity-model.ts` (`focusable`, `detail`, `counts`) | `ViewModel.counts`, `ModelCell.focusable`, and `ModelCell.detail` are unused in production | Accepted. Kept as the tested Spec view model |
+| P1 Nit 3 | Nit | `apps/main/src/components/Activity.astro:62`, `apps/main/src/scripts/activity-heatmap.ts` | `aria-live` detail line repeats the focused cell's name | Noted. Not changed in this pull request; candidate follow-up |
 | P1 Nit 4 | Nit | `.github/workflows/activity-snapshot.yml:57` | `generatedAt` changes every run, so the change check is always true | Accepted. The Spec freshness marker is `generatedAt`; a daily refresh PR update is expected |
 | P1 Nit 5 | Nit | `apps/main/src/lib/activity-merge.ts:212` | Unavailable LeetCode returned non-zero `activeDays` | Fixed. Returns `activeDays` 0 when `leetcode.available` is false, with a unit test |
 | P1 Nit 6 | Nit | `scripts/activity/snapshot.ts:244` | Year merge uses `Object.assign` and overwrites instead of summing | Accepted. Overlapping year responses carry the same counts for the same timestamp |
 | P2 Should-fix 1 | Should-fix | `SDD/prd/007-activity-heatmap/tasks.md:28-31` | T4 still said the real LeetCode snapshot was committed per an owner Gate 6 instruction | Fixed. T4 states the producer was verified against a scratch output path for `abindranr` and the empty fixture, and the committed snapshot stays at the Spec empty schema per `plan.md` |
 | P2 Nit 1 | Nit | `tests/main/activity-metrics.test.ts:61` | Unavailable-LeetCode test tagged `[REQ-HEAT-005]` (HTB) | Fixed. Tagged `[REQ-HEAT-007]` `[REQ-HEAT-010]` |
-| P2 Nit 2 | Nit | `apps/main/src/lib/activity-merge.ts:205-211`, `spec.md:452`, `spec.md:506` | Spec disagrees with itself on LeetCode active days when unavailable; code follows `spec.md:506` | Open. Owner decision pending; flagged in the PR description. No visible effect because the producer writes empty `days` when unavailable |
-| P2 Nit 3 | Nit | `apps/main/src/lib/activity-model.ts:470-474`, `apps/main/src/components/Activity.astro:57-59` | Model `focusable` and `detail` are not rendered; no-JS cells lack focus and names | Accepted. Same as P1 Nits 1 and 2 |
+| P2 Nit 2 | Nit | `apps/main/src/lib/activity-merge.ts:205-211`, `spec.md:438`, `spec.md:492` | Spec disagrees with itself on LeetCode active days when unavailable; code follows `spec.md:492` | Open. Owner decision pending; flagged in the PR description. No visible effect because the producer writes empty `days` when unavailable |
+| P2 Nit 3 | Nit | `apps/main/src/lib/activity-model.ts`, `apps/main/src/components/Activity.astro:57-59` | Model `focusable` and `detail` are not rendered; no-JS cells lack focus and names | Accepted. Same as P1 Nits 1 and 2 |
 | P2 Nit 4 | Nit | `.github/workflows/activity-snapshot.yml:54-61` | Change detection always true because `generatedAt` changes | Accepted. Same as P1 Nit 4 |
 | P2 Nit 5 | Nit | `scripts/activity/snapshot.ts:187`, `:338` | LeetCode and HTB requests had no timeout | Fixed. Both pass `signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS)` (15 s); a timeout degrades that source; unit test added |
 | P2 Nit 6 | Nit | `SDD/prd/007-activity-heatmap/status.md:144` | First-pass Nits were lumped into one row without `file:line` | Fixed. This table lists each pass 1 and pass 2 finding with `file:line` and disposition |
+| P3 Nit 1 | Nit | `SDD/prd/007-activity-heatmap/status.md:163-171` | Stale line numbers and script path in pass 1–2 rows | Fixed in this table |
+| P3 Nit 2 | Nit | `apps/main/src/styles/activity.css:134-137`, `:215-217` | Outer edge of 2 px focus outline on columns 0 and 51 clipped by `overflow-x: auto` | Accepted for this pull request; focus remains visible on 3 sides; candidate polish follow-up |
+| P3 Nit 3 | Nit | `apps/main/src/lib/activity-merge.ts:205-211`, `spec.md:438`, `spec.md:492` | Spec self-contradiction on unavailable LeetCode active days (same as P2 Nit 2) | Open. Flagged in PR description for owner decision |
 
 ### Findings, Gate 2 PRD review
 
@@ -249,7 +252,7 @@ Each check is one of `local`, `CI`, `unavailable`, or
 | Gate 9 tests (plan T1) | local |
 | Gate 10 review (fresh context, first pass) | local |
 | Gate 10 review (fresh context, second pass) | local |
-| Gate 10 review (fresh context, third pass) | unavailable |
+| Gate 10 review (fresh context, third pass) | local |
 | `ACTIVITY_SNAPSHOT_OUT=<scratch> pnpm activity:snapshot` (`abindranr`, HTB unconfigured) exit 0 | local |
 | `ACTIVITY_CONFIG_PATH=tests/fixtures/main-activity-empty/activity-config.json ACTIVITY_SNAPSHOT_OUT=/tmp/activity-snapshot-verify.json pnpm activity:snapshot` exit 0 | local |
 | `pnpm typecheck` exit 0 | local |
