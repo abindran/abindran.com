@@ -19,6 +19,7 @@
   const companionField = document.createElement("textarea");
   companionField.setAttribute("aria-label", "Companion");
   companionField.rows = 3;
+  companionField.placeholder = "Short hook for social posts";
   companionField.value = "";
   const store = "drafts";
   let platformResults = {};
