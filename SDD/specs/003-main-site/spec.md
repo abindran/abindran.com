@@ -333,7 +333,10 @@ measure. Stack order:
 4. Latest posts (`REQ-MAIN-004`): heading `Latest from
    Abindran Blog`, then up to three cards or the empty
    state above.
-5. Social and contact (`REQ-MAIN-005`): heading `Connect`,
+5. Activity (`REQ-HEAT-001`): heading `Activity`, then the
+   view switcher and heatmap grid from
+   [007 Activity heatmap](../007-activity-heatmap/spec.md).
+6. Social and contact (`REQ-MAIN-005`): heading `Connect`,
    then links from `sameAs` (accessible labels derived from
    hostname when no richer label map exists) and optional
    `mailto:<email>` labeled `Email` when `email` is set.
@@ -360,6 +363,10 @@ Wireframe:
 | [Post] Title                 |
 | date                         |
 | summary                      |
++------------------------------+
+| Activity                     |
+| All · LeetCode · Blog · HTB  |
+| heatmap grid                 |
 +------------------------------+
 | Connect                      |
 | GitHub · X · Email           |
@@ -600,9 +607,10 @@ contracts above.
 ### REQ-MAIN-001
 
 The system shall render the `abindran.com` homepage as one
-pre-rendered editorial page with four core sections in this
+pre-rendered editorial page with five core sections in this
 order: bio and intro, featured projects, latest posts from
-Abindran Blog, and social and contact links. The page shall
+Abindran Blog, Activity, and social and contact links. The
+page shall
 keep a Blog navigation link to `https://blog.abindran.com`
 with visible text `Blog`, and shall label that blog as
 Abindran Blog in the latest-posts heading and empty state.
@@ -611,7 +619,7 @@ Abindran Blog in the latest-posts heading and empty state.
   and blog fixtures
 - When a visitor opens `https://abindran.com/`
 - Then the document order is bio/intro, featured projects,
-  latest posts, then connect; the nav contains
+  latest posts, activity, then connect; the nav contains
   `a[href="https://blog.abindran.com"]` with text `Blog`;
   and the latest-posts heading contains `Abindran Blog`
 

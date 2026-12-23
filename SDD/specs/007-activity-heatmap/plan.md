@@ -6,14 +6,15 @@ status: Approved
 
 ## Source spec
 
-[Spec 007 Activity heatmap](spec.md), `status: Approved`
-after Gate 4. The owner's Gate 2 / Gate 4 words were:
+[Spec 007 Activity heatmap](spec.md), `status: Delivered`
+after Gate 12. The owner's Gate 2 / Gate 4 words were:
 Explicitly approved Gate 2 with ALL 8 recommended defaults
 from the PRD, and approved proceeding through Spec and
 Plan (we will pause after Plan for owner review + LeetCode
 username / optional HTB config before Gate 7 Feature). See
 [status](status.md).
-PRD: [PRD 007](prd.md), `status: Approved`.
+PRD: [PRD 007](../../prd/007-activity-heatmap/prd.md),
+`status: Delivered`.
 
 This plan adds no work the spec does not require.
 Schemas, window geometry, intensity thresholds, producer

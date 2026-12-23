@@ -1,23 +1,23 @@
 ---
-status: Approved
+status: Delivered
 ---
 
 # Spec: Activity heatmap (LeetCode, Blog, HTB)
 
-Gate 3 Spec under `SDD/prd/007-activity-heatmap/` until
-Gate 12 Deliver moves it to
-`SDD/specs/007-activity-heatmap/` (same path rule as
+This file is shipped behavior in `SDD/specs/`. The owner
+approved it at Gate 4 on 2026-12-21. Gate 12 Deliver moved
+it here from `SDD/prd/007-activity-heatmap/` after the
+activity heatmap implementation (same path rule as
 `006-telegram-whatsapp-distribute`). Follow
-[workflow](../../_shared/workflow.md). Do not write
-production application code from this draft until Gate 6
-plan approval and later implementation gates. Owner-supplied
+[workflow](../../_shared/workflow.md). Owner-supplied
 heatmap color leaves in `SDD/design/tokens/tokens.json` and
 `SDD/design/DESIGN.md` land with this Spec so Implement can
 consume them without inventing values.
 
 ## Source PRD
 
-[PRD 007 Activity heatmap](prd.md), `status: Approved`. The
+[PRD 007 Activity heatmap](../../prd/007-activity-heatmap/prd.md),
+`status: Delivered`. The
 owner's Gate 2 words were: Explicitly approved Gate 2 with
 ALL 8 recommended defaults from the PRD, and approved
 proceeding through Spec and Plan (we will pause after Plan
@@ -30,9 +30,9 @@ Principles come from
 come from [design source](../../design/README.md). Domain
 terms come from [glossary](../../project/glossary.md). Main
 homepage composition comes from
-[003 Main site](../../specs/003-main-site/spec.md). Blog
+[003 Main site](../003-main-site/spec.md). Blog
 content shape comes from
-[002 Blog v1](../../specs/002-blog-v1/spec.md). This Spec
+[002 Blog v1](../002-blog-v1/spec.md). This Spec
 does not restate those files except where Activity extends
 them.
 
@@ -45,9 +45,9 @@ defaults. This Spec hardens them.
    `abindran.com` (`apps/main`). No heatmap on
    `blog.abindran.com` reader chrome in this feature.
 2. **Homepage order.** Activity sits after Latest posts and
-   before Connect. At Gate 12 Deliver, revise shipped
-   `REQ-MAIN-001` four-section prose to five sections in
-   that order without recycling the ID.
+   before Connect. At Gate 12 Deliver, shipped
+   `REQ-MAIN-001` four-section prose was revised to five
+   sections in that order without recycling the ID.
 3. **Ingestion path.** A scheduled / CI snapshot producer
    writes committed snapshot JSON. The static `apps/main`
    Astro build embeds that snapshot plus first-party Blog
@@ -501,10 +501,11 @@ posts, or Connect when external sources fail.
 ### SDD alignment (at Deliver)
 
 At Gate 12 Deliver, update
-[003 homepage composition](../../specs/003-main-site/spec.md)
+[003 homepage composition](../003-main-site/spec.md)
 so `REQ-MAIN-001` lists Activity as the fifth section after
 Latest posts and before Connect without recycling that ID.
 Move this Spec tree to `SDD/specs/007-activity-heatmap/`.
+Gate 12 applied those edits.
 
 ## Requirements
 
@@ -833,7 +834,7 @@ None. Defaults locked by the approved PRD and this Spec:
 
 1. **Primary surface.** `abindran.com` only.
 2. **Homepage order.** After Latest posts, before Connect;
-   `REQ-MAIN-001` prose revises at Deliver.
+   `REQ-MAIN-001` prose revised at Deliver.
 3. **Ingestion.** Committed snapshot from
    `scripts/activity/snapshot.ts`; Blog at build; no Astro
    or browser upstream fetches.
