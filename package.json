@@ -25,8 +25,11 @@
     "serve:static": "node --disable-warning=ExperimentalWarning scripts/serve/static.ts",
     "e2e": "playwright test --project=desktop-chromium --project=iphone-webkit",
     "seo:test": "playwright test --project=seo",
-    "seo:check": "pnpm build && pnpm --filter @abindran/blog build:fixture && pnpm seo:test",
+    "seo:check": "pnpm build && pnpm --filter @abindran/blog build:fixture && pnpm activity:build-fixture && pnpm activity:build-empty-fixture && pnpm seo:test",
     "traceability": "node --disable-warning=ExperimentalWarning scripts/traceability/check.ts",
+    "activity:snapshot": "node --disable-warning=ExperimentalWarning scripts/activity/snapshot.ts",
+    "activity:build-fixture": "pnpm --filter @abindran/main build:activity-fixture",
+    "activity:build-empty-fixture": "pnpm --filter @abindran/main build:activity-empty-fixture",
     "release:next-version": "node --disable-warning=ExperimentalWarning scripts/release/next-version.ts",
     "release:preflight": "node --disable-warning=ExperimentalWarning scripts/release/preflight.ts"
   },

@@ -1,0 +1,112 @@
+name: Activity snapshot
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: activity-snapshot
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SNAPSHOT_PATH: apps/main/src/data/activity-snapshot.json
+      SNAPSHOT_BRANCH: docs__activity_heatmap_snapshot
+      SNAPSHOT_TITLE: "[DOCS] Refresh activity heatmap snapshot"
+    steps:
+      - name: Require snapshot token
+        env:
+          ACTIVITY_SNAPSHOT_TOKEN: ${{ secrets.ACTIVITY_SNAPSHOT_TOKEN }}
+        run: |
+          if [ -z "$ACTIVITY_SNAPSHOT_TOKEN" ]; then
+            echo "activity-snapshot: secret ACTIVITY_SNAPSHOT_TOKEN is missing or empty" >&2
+            exit 1
+          fi
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          token: ${{ secrets.ACTIVITY_SNAPSHOT_TOKEN }}
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .nvmrc
+      - name: Enable corepack
+        run: corepack enable
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Produce snapshot
+        env:
+          HTB_APP_TOKEN: ${{ secrets.HTB_APP_TOKEN }}
+        run: pnpm activity:snapshot
+      - name: Detect change
+        id: change
+        run: |
+          if git diff --quiet -- "$SNAPSHOT_PATH"; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Commit snapshot branch
+        if: steps.change.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin "+refs/heads/$SNAPSHOT_BRANCH:refs/remotes/origin/$SNAPSHOT_BRANCH" || true
+          git switch -C "$SNAPSHOT_BRANCH"
+          git add -- "$SNAPSHOT_PATH"
+          git commit -m "$SNAPSHOT_TITLE"
+          git push --force-with-lease="$SNAPSHOT_BRANCH" origin "HEAD:refs/heads/$SNAPSHOT_BRANCH"
+      - name: Open or update pull request
+        if: steps.change.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.ACTIVITY_SNAPSHOT_TOKEN }}
+        run: |
+          generated="$(node -p "require('./$SNAPSHOT_PATH').generatedAt")"
+          window_end="$(node -p "require('./$SNAPSHOT_PATH').windowEnd")"
+          body="$RUNNER_TEMP/activity-snapshot-pr.md"
+          cat > "$body" <<EOF
+          # Pull request
+
+          ## Spec
+
+          - Spec: \`SDD/prd/007-activity-heatmap/spec.md\` (or \`SDD/specs/007-activity-heatmap/spec.md\` after Deliver)
+          - Requirements: REQ-HEAT-003, REQ-HEAT-005, REQ-HEAT-010
+
+          ## Summary
+
+          Refresh the committed activity heatmap snapshot from the scheduled producer.
+          \`generatedAt\` is \`$generated\` and \`windowEnd\` is \`$window_end\`.
+          The live site embeds this snapshot only after a later bump-worthy release.
+
+          ## QA
+
+          - REQ-HEAT-003: the LeetCode view reflects snapshot \`leetcode\` days and streak.
+          - REQ-HEAT-005: Hack The Box shows snapshot \`htb\` days, or the unavailable state.
+          - REQ-HEAT-010: unavailable sources degrade without breaking the homepage.
+
+          ## Validation
+
+          | Check | Record |
+          | --- | --- |
+          | \`pnpm activity:snapshot\` | CI |
+          | \`CI / ci-pass\` | CI |
+          EOF
+          number="$(gh pr list --head "$SNAPSHOT_BRANCH" --base main --state open --json number --jq '.[0].number // empty')"
+          if [ -z "$number" ]; then
+            gh pr create --base main --head "$SNAPSHOT_BRANCH" --title "$SNAPSHOT_TITLE" --body-file "$body"
+          else
+            gh pr edit "$number" --title "$SNAPSHOT_TITLE" --body-file "$body"
+          fi

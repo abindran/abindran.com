@@ -63,7 +63,7 @@ describe("playwright config", () => {
     expect(project("seo")?.testMatch).toEqual(["automation/seo/**/*.spec.ts"]);
   });
 
-  test("[REQ-HAR-006] webServer serves static ports 4810 to 4813 and the blog dev server on 4814", () => {
+  test("[REQ-HAR-006] webServer serves static ports 4810 to 4813 plus activity fixtures on 4819 and 4820, and the blog dev server on 4814", () => {
     expect(
       webServers.map((server) => ({
         command: server?.command,
@@ -76,6 +76,8 @@ describe("playwright config", () => {
         ["apps/blog/dist", 4811],
         ["tests/fixtures/seo-site", 4812],
         ["tests/fixtures/blog-dist", 4813],
+        ["tests/fixtures/main-activity-dist", 4819],
+        ["tests/fixtures/main-activity-empty-dist", 4820],
       ].map(([root, port]) => ({
         command: `node --disable-warning=ExperimentalWarning scripts/serve/static.ts --root ${String(root)} --port ${String(port)} --host 127.0.0.1`,
         url: `http://127.0.0.1:${String(port)}/`,
@@ -98,6 +100,10 @@ describe("playwright config", () => {
     expect(siteUrl("blog")).toBe("http://127.0.0.1:4811");
     expect(siteUrl("fixture")).toBe("http://127.0.0.1:4812");
     expect(siteUrl("blogFixtures")).toBe("http://127.0.0.1:4813");
+    expect(siteUrl("mainActivity")).toBe("http://127.0.0.1:4819");
+    expect(siteUrl("mainActivityEmpty")).toBe("http://127.0.0.1:4820");
+    expect(SITES.mainActivity.origin).toBe("https://abindran.com");
+    expect(SITES.mainActivityEmpty.origin).toBe("https://abindran.com");
     expect(SITES.main.origin).toBe("https://abindran.com");
     expect(SITES.blog.origin).toBe("https://blog.abindran.com");
   });
@@ -130,7 +136,7 @@ describe("playwright config", () => {
     );
     expect(scripts["seo:test"]).toBe("playwright test --project=seo");
     expect(scripts["seo:check"]).toBe(
-      "pnpm build && pnpm --filter @abindran/blog build:fixture && pnpm seo:test",
+      "pnpm build && pnpm --filter @abindran/blog build:fixture && pnpm activity:build-fixture && pnpm activity:build-empty-fixture && pnpm seo:test",
     );
   });
 });
